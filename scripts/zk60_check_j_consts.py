@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Byte-for-byte checker for formal/ZK60Formal/Lib/SegmentRun/JPrivacy/JDeployedConstsJ.lean.
 
-Regenerates JDeployedConstsJ.lean in memory using scripts/zk60_gen_j_consts.py,
-verifies hygiene (only the required nonVacuitySpec/nonVacuity witness, no other
-theorem/lemma/axiom, no sorry, no trivial `premises _ := True`, no local paths),
-and compares byte for byte against the committed Lean file. Exits 0 on exact
-match and non-zero on any difference.
+Regenerates JDeployedConstsJ.lean in memory using scripts/zk60_gen_j_consts.py
+from the J v2 PRODUCTION export by default (D113, schema `zk60-j-config-export/2`;
+`--input` selects another export, schema `/1` or `/2`), verifies hygiene (only
+the required nonVacuitySpec/nonVacuity witness, no other theorem/lemma/axiom, no
+sorry, no trivial `premises _ := True`, no local paths), and compares byte for
+byte against the committed Lean file. Exits 0 on exact match and non-zero on any
+difference.
 """
 
 from __future__ import annotations
@@ -13,6 +15,7 @@ from __future__ import annotations
 import argparse
 import difflib
 import hashlib
+import json
 import re
 import sys
 from pathlib import Path
@@ -54,7 +57,7 @@ def check_hygiene(text: str) -> list[str]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Check JDeployedConstsJ.lean byte-for-byte against j_v2_config.json.")
+    parser = argparse.ArgumentParser(description="Check JDeployedConstsJ.lean byte-for-byte against the J config export (default: the J v2 production export).")
     parser.add_argument("--input", type=Path, default=gen.DEFAULT_JSON, help="Input config JSON path.")
     parser.add_argument("--target", type=Path, default=gen.DEFAULT_OUT, help="Committed Lean file path to verify.")
     args = parser.parse_args(argv)
@@ -98,8 +101,10 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     sha = hashlib.sha256(actual_bytes).hexdigest()
-    json_sha = hashlib.sha256(args.input.read_bytes()).hexdigest()
-    print(f"PASS: {args.target.name} matches byte for byte ({len(actual_bytes)} B, sha256={sha}; json sha256={json_sha})")
+    json_bytes = args.input.read_bytes()
+    json_sha = hashlib.sha256(json_bytes).hexdigest()
+    schema = json.loads(json_bytes.decode("utf-8")).get("schema")
+    print(f"PASS: {args.target.name} matches byte for byte ({len(actual_bytes)} B, sha256={sha}; json {args.input.name} schema {schema} sha256={json_sha})")
     return 0
 
 

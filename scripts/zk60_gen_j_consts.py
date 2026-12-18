@@ -2,10 +2,18 @@
 """Generate formal/ZK60Formal/Lib/SegmentRun/JPrivacy/JDeployedConstsJ.lean
 from the deployed Profile J v2 config JSON exported by zk60_export_j_config.
 
+The default input is the J v2 PRODUCTION export (D113: run profile
+`...-w16b6j-prod-jv2/1`, schema `zk60-j-config-export/2`). Schema `/1` (the
+development exports) is still accepted and renders exactly the schema `/1`
+file; schema `/2` renders the same sections plus section 7, generated from the
+top-level `d113` object (classifier profile, policies, joint and block towers,
+joint-mode stage geometry, decoder query counts, the longest hash input and the
+request-header family).
+
 The generated Lean file holds exported deployed constants (`def` byte lists,
-`Nat`s, `Bool`s, and `List`s thereof), a header comment naming the input JSON's
-SHA-256, and the single `ZK60.Lib.NonVacuitySpec` / `nonVacuity` witness
-required by `ops/zkp-mvp/gpu-metal/checks/src/lean_gates.rs`. No other
+`Nat`s, `Int`s, `Bool`s, and `List`s thereof), a header comment naming the
+input JSON's SHA-256, and the single `ZK60.Lib.NonVacuitySpec` / `nonVacuity`
+witness required by `ops/zkp-mvp/gpu-metal/checks/src/lean_gates.rs`. No other
 theorems, no `sorry`, no root imports, no timestamps, no local filesystem paths.
 Output is 100% deterministic.
 """
@@ -15,15 +23,22 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 from typing import Any
 
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_JSON = REPO_ROOT / "results/zk60_agy_j_config_export_20261207/j_v2_config.json"
+DEFAULT_JSON = REPO_ROOT / "results/zk60_claude_d113_prof_20261217/j_v2prod_config.json"
 DEFAULT_OUT = REPO_ROOT / "formal/ZK60Formal/Lib/SegmentRun/JPrivacy/JDeployedConstsJ.lean"
 
+SCHEMA_V1 = "zk60-j-config-export/1"
+SCHEMA_V2 = "zk60-j-config-export/2"
+
 ROLE_ORDER = ("a", "h", "joint", "w2", "w3", "w4", "baseMask")
+
+# The registered category policies, by the id's category word (`...-moderate-<word>/<n>`).
+POLICY_ID_RE = re.compile(r"-moderate-([a-z]+)/[0-9]+$")
 
 
 def hex_to_bytes(h: str, label: str, expected_len: int | None = None) -> bytes:
@@ -80,9 +95,325 @@ def emit_bool_def(out: list[str], name: str, val: bool, doc: str | None = None) 
     out.append("")
 
 
+def want_nat(val: Any, label: str) -> int:
+    if isinstance(val, bool) or not isinstance(val, int) or val < 0:
+        raise ValueError(f"{label}: expected a non-negative integer, got {val!r}")
+    return val
+
+
+def want_int(val: Any, label: str) -> int:
+    if isinstance(val, bool) or not isinstance(val, int):
+        raise ValueError(f"{label}: expected an integer, got {val!r}")
+    return val
+
+
+def want_bool(val: Any, label: str) -> bool:
+    if not isinstance(val, bool):
+        raise ValueError(f"{label}: expected a boolean, got {val!r}")
+    return val
+
+
+def fmt_int(v: int) -> str:
+    return str(v) if v >= 0 else f"({v})"
+
+
+def emit_nat(out: list[str], name: str, val: Any, doc: str | None = None) -> None:
+    emit_nat_def(out, name, want_nat(val, name), doc)
+
+
+def emit_int(out: list[str], name: str, val: Any, doc: str | None = None) -> None:
+    v = want_int(val, name)
+    if doc:
+        out.append(f"/-- {doc} -/")
+    out.append(f"def {name} : Int := {fmt_int(v)}")
+    out.append("")
+
+
+def emit_bool(out: list[str], name: str, val: Any, doc: str | None = None) -> None:
+    emit_bool_def(out, name, want_bool(val, name), doc)
+
+
+def emit_nat_list(out: list[str], name: str, vals: Any, doc: str | None = None) -> None:
+    if not isinstance(vals, list):
+        raise ValueError(f"{name}: expected a list, got {vals!r}")
+    nums = [want_nat(v, f"{name}[{i}]") for i, v in enumerate(vals)]
+    if doc:
+        out.append(f"/-- {doc} -/")
+    out.append(f"def {name} : List Nat := {fmt_nat_list(nums)}")
+    out.append("")
+
+
+def emit_bool_list(out: list[str], name: str, vals: list[bool], doc: str | None = None) -> None:
+    if doc:
+        out.append(f"/-- {doc} -/")
+    out.append(f"def {name} : List Bool := [" + ", ".join(fmt_bool(v) for v in vals) + "]")
+    out.append("")
+
+
+def name_key(name: Any, label: str) -> str:
+    """A rung / group / source name as a Lean identifier part: `BASE` -> `Base`, `W2` -> `W2`, `J` -> `J`."""
+    if not isinstance(name, str) or not re.fullmatch(r"[A-Z][A-Z0-9]*", name):
+        raise ValueError(f"{label}: unexpected name {name!r}")
+    return name.capitalize() if name.isalpha() else name
+
+
+def policy_key(policy_id: Any) -> str:
+    m = POLICY_ID_RE.search(policy_id) if isinstance(policy_id, str) else None
+    if not m:
+        raise ValueError(f"unexpected policy id {policy_id!r}")
+    return m.group(1).capitalize()
+
+
+def emit_rung(out: list[str], prefix: str, r: dict[str, Any]) -> None:
+    """One tower rung in `ZK60.B6b.Rung` field order: width, pads, checks, code log, rows, fold rounds."""
+    key = name_key(r["name"], prefix)
+    width = want_nat(r["width"], f"{prefix}{key}.width")
+    if width != 1 << want_nat(r["width_log"], f"{prefix}{key}.width_log"):
+        raise ValueError(f"{prefix}{key}: width is not 2^width_log")
+    emit_nat(out, f"{prefix}{key}Width", width, f"`{r['name']}`: data words per row (`2^{r['width_log']}`).")
+    emit_nat(out, f"{prefix}{key}Pads", r["pads"])
+    emit_nat(out, f"{prefix}{key}Checks", r["checks"])
+    emit_nat(out, f"{prefix}{key}CodeLog", r["code_log"])
+    emit_nat(out, f"{prefix}{key}Rows", r["rows"])
+    if r.get("fold_rounds") is not None:
+        emit_nat(out, f"{prefix}{key}FoldRounds", r["fold_rounds"])
+
+
+def emit_dim(out: list[str], prefix: str, dim: dict[str, Any]) -> None:
+    """A `wire::Dim` in `ZK60.Exec.Block.Dim` field order: checks, vec, encoded columns, path (Merkle depth)."""
+    emit_nat(out, f"{prefix}Checks", dim["checks"])
+    emit_nat(out, f"{prefix}Vec", dim["vec"])
+    emit_nat(out, f"{prefix}EncCols", dim["enc_cols"])
+    emit_nat(out, f"{prefix}MerkleDepth", dim["merkle_depth"])
+
+
+def emit_stage(out: list[str], prefix: str, st: dict[str, Any]) -> None:
+    emit_nat(out, f"{prefix}SegmentIndex", st["segment_index"])
+    emit_nat(out, f"{prefix}SegmentTotal", st["segment_total"])
+    emit_nat(out, f"{prefix}SegmentLen", st["segment_len"])
+    emit_bool(out, f"{prefix}HasBRoot", st["has_b_root"])
+    emit_nat(out, f"{prefix}LogN", st["log_n"])
+    emit_nat(out, f"{prefix}MRows", st["m_rows"])
+    emit_nat(out, f"{prefix}ARows", st["a_rows"])
+    emit_nat(out, f"{prefix}HRows", st["h_rows"])
+    emit_nat(out, f"{prefix}AGroups", st["a_groups"])
+    emit_nat(out, f"{prefix}HGroups", st["h_groups"])
+    emit_dim(out, f"{prefix}Dim", st["stage_dim"])
+    closes = st["closes"]
+    emit_nat(out, f"{prefix}CloseCount", len(closes), "Number of closing openings.")
+    for c in closes:
+        key = name_key(c["name"], f"{prefix}close")
+        emit_nat(out, f"{prefix}Close{key}Groups", c["groups"])
+        emit_nat(out, f"{prefix}Close{key}Rows", c["rows"])
+        emit_dim(out, f"{prefix}Close{key}Dim", c["dim"])
+
+
+def emit_decoder_groups(out: list[str], prefix: str, dq: dict[str, Any]) -> None:
+    total = 0
+    for g in dq["groups"]:
+        key = name_key(g["name"], f"{prefix}group")
+        emit_nat(out, f"{prefix}Group{key}Rows", g["rows"])
+        emit_nat(out, f"{prefix}Group{key}CheckedCols", g["checked_cols"])
+        emit_nat(out, f"{prefix}Group{key}MerkleDepth", g["merkle_depth"])
+        emit_nat(out, f"{prefix}Group{key}Queries", g["queries"])
+        total += want_nat(g["queries"], f"{prefix}{key}.queries")
+    if total != want_nat(dq["queries"], f"{prefix}.queries"):
+        raise ValueError(f"{prefix}: group queries do not sum to the total")
+    emit_nat(out, f"{prefix}Queries", dq["queries"], "Total decoder queries (sum of the groups).")
+
+
+def render_d113(out: list[str], d113: dict[str, Any]) -> None:
+    """Section 7: the schema `/2` `d113` object (D113 production extension)."""
+    out.extend([
+        "/-! ## 7. D113 Production Extension (schema `/2`, the `d113` object) -/",
+        "",
+        "/-! ### 7.1 The classifier profile at the exported request -/",
+        "",
+    ])
+    cp = d113["classifier_profile"]
+    fn = cp["final_norm"]
+    emit_nat(out, "jClsN", cp["n"], "Content length `n` of the exported request.")
+    emit_int(out, "jClsC", cp["c"], "Verdict threshold `c`.")
+    emit_nat(out, "jClsLimbs", cp["limbs"], "Margin limbs (`ClassifierProfile::new`).")
+    emit_nat(out, "jClsWindowBits", cp["window_bits"])
+    emit_nat(out, "jClsDMax", cp["d_max"])
+    emit_nat(out, "jClsWrho", cp["wrho"])
+    emit_int(out, "jClsFinalNormG0", fn["g0"], "Final norm `g0`.")
+    emit_int(out, "jClsFinalNormCn", fn["cn"], "Final norm `Cn`.")
+    emit_int(out, "jClsFinalNormCeps", fn["ceps"], "Final norm `Ceps`.")
+    emit_nat(out, "jClsFinalNormTn", fn["tn"], "Final norm `tn`.")
+    emit_nat(out, "jClsNumSpecial", cp["ns_num_special"])
+    emit_nat(out, "jClsV", cp["v"])
+    emit_nat(out, "jClsD", cp["d"])
+    emit_nat(out, "jClsBos", cp["bos"])
+    emit_nat(out, "jClsPadId", cp["pad_id"])
+    emit_nat(out, "jClsYesId", cp["yes_id"])
+    emit_nat(out, "jClsNoId", cp["no_id"])
+    emit_nat(out, "jClsP0", cp["p0"], "Template prefix length `P0`.")
+    emit_nat(out, "jClsS", cp["s"], "Template suffix length `S`.")
+    emit_nat(out, "jClsTokens", cp["tokens"])
+    emit_nat(out, "jClsItemLength", cp["item_length"])
+    emit_nat(out, "jClsPadPositions", cp["pad_positions"])
+    emit_nat(out, "jClsVerdictRow", cp["verdict_row"])
+    emit_nat_list(out, "jClsTemplatePrefixIds", cp["template_prefix_ids"])
+    emit_nat_list(out, "jClsTemplateSuffixIds", cp["template_suffix_ids"])
+    emit_nat_list(out, "jClsKap", cp["kap_u64"], "`ClassifierProfile::kappa` at the 128 positions.")
+    flags = cp["is_template_01"]
+    if not isinstance(flags, list) or any(v not in (0, 1) or isinstance(v, bool) for v in flags):
+        raise ValueError("is_template_01: expected a list of 0/1")
+    emit_bool_list(out, "jClsIsTemplate", [v == 1 for v in flags], "`ClassifierProfile::is_template` at the 128 positions.")
+
+    out.extend(["/-! ### 7.2 The registered category policies -/", ""])
+    policies = d113["policies"]
+    emit_nat(out, "jPolicyCount", len(policies))
+    seen: set[str] = set()
+    for p in policies:
+        key = policy_key(p["policy_id"])
+        if key in seen:
+            raise ValueError(f"duplicate policy key {key}")
+        seen.add(key)
+        pre = f"jPol{key}"
+        emit_nat(out, f"{pre}P0", p["p0"], f"Policy `{p['policy_id']}`.")
+        emit_nat(out, f"{pre}S", p["s"])
+        emit_nat(out, f"{pre}NMax", p["n_max"])
+        emit_nat(out, f"{pre}ChunkSize", p["chunk_size"])
+        emit_nat(out, f"{pre}ChunkOverlap", p["chunk_overlap"])
+        emit_int(out, f"{pre}C", p["c"])
+        emit_nat(out, f"{pre}YesId", p["yes_id"])
+        emit_nat(out, f"{pre}NoId", p["no_id"])
+        emit_nat(out, f"{pre}PadId", p["pad_id"])
+        emit_nat(out, f"{pre}NumSpecial", p["ns_num_special"])
+        emit_nat(out, f"{pre}V", p["v"])
+        emit_nat_list(out, f"{pre}TemplatePrefixIds", p["template_prefix_ids"])
+        emit_nat_list(out, f"{pre}TemplateSuffixIds", p["template_suffix_ids"])
+
+    out.extend(["/-! ### 7.3 The joint tower (`installed_tower_for`) -/", ""])
+    jt = d113["joint_tower"]
+    cfg = jt["config"]
+    emit_nat(out, "jJointCfgBlocks", cfg["blocks"])
+    emit_nat(out, "jJointCfgPlanes", cfg["planes"])
+    emit_nat(out, "jJointCfgSites", cfg["sites"])
+    emit_nat(out, "jJointCfgWidthLog", cfg["width_log"])
+    emit_nat(out, "jJointCfgLogicalRows", cfg["logical_rows"])
+    emit_nat(out, "jJointCfgPhysicalRows", cfg["physical_rows"])
+    emit_nat(out, "jJointCfgSourcePads", cfg["source_pads"])
+    emit_nat(out, "jJointCfgSourceCodeLog", cfg["source_code_log"])
+    emit_nat(out, "jJointCfgFoldRounds", cfg["fold_rounds"])
+    emit_nat_list(out, "jJointTowerFoldRounds", jt["fold_rounds"])
+    for r in jt["rungs"]:
+        emit_rung(out, "jJointRung", r)
+
+    out.extend(["/-! ### 7.4 The block tower (`block_compact::tower`, every block) -/", ""])
+    bt = d113["block_tower"]
+    emit_bool(out, "jBlockTowerRevision2", bt["revision2"])
+    emit_bool(out, "jBlockTowerAllBlocksSame", bt["all_blocks_same_tower"])
+    lay = bt["layout"]
+    emit_nat(out, "jBlockLayoutLogCols", lay["log_cols"])
+    emit_nat(out, "jBlockLayoutADataRows", lay["a_data_rows"])
+    emit_nat(out, "jBlockLayoutAMaskBase", lay["a_mask_base"])
+    emit_nat(out, "jBlockLayoutASites", lay["a_sites"])
+    emit_nat(out, "jBlockLayoutARows", lay["a_rows"])
+    emit_nat(out, "jBlockLayoutHDataRows", lay["h_data_rows"])
+    emit_nat(out, "jBlockLayoutHMaskBase", lay["h_mask_base"])
+    emit_nat(out, "jBlockLayoutHSites", lay["h_sites"])
+    emit_nat(out, "jBlockLayoutHRows", lay["h_rows"])
+    emit_nat(out, "jBlockLayoutMRows", lay["m_rows"])
+    emit_nat_list(out, "jBlockTowerSourcesRows", bt["sources_rows"])
+    emit_nat_list(out, "jBlockTowerFoldRounds", bt["fold_rounds"])
+    for r in bt["rungs"]:
+        emit_rung(out, "jBlockRung", r)
+    for s in bt["source_shapes"]:
+        key = name_key(s["name"], "jBlockSrc")
+        emit_nat(out, f"jBlockSrc{key}WidthLog", s["width_log"])
+        emit_rung(out, "jBlockSrc", s)
+
+    out.extend(["/-! ### 7.5 Stage geometry in joint mode -/", ""])
+    sg = d113["stage_geometry_joint_mode"]
+    emit_stage(out, "jStageInC", sg["in_c"])
+    emit_stage(out, "jStageOutC", sg["out_c"])
+    ep = sg["input_endpoint"]
+    emit_nat(out, "jStageEpDataRows", ep["ep_data_rows"], "Input endpoint data rows (`IncGeo.epDataRows`).")
+    emit_nat(out, "jStageEpRows", ep["ep_rows"], "Input endpoint commitment rows (`IncGeo.epRows`).")
+    emit_nat(out, "jStageEpLogN", ep["ep_log_n"])
+    emit_nat(out, "jStageEpInvRate", ep["inv_rate"])
+    emit_nat(out, "jStageEpCheckedCols", ep["checked_cols"])
+    emit_nat(out, "jStageEpWords", ep["words"])
+    emit_bool(out, "jStageSequentialBoundariesOpened", sg["sequential_boundaries_opened"])
+
+    out.extend(["/-! ### 7.6 Decoder query counts (leaf queries per opened column, plus the path) -/", ""])
+    dq = d113["decoder_queries"]
+    emit_nat(out, "jDecLeafQueriesPerColumn", dq["leaf_queries_per_column"])
+    bm = dq["block_m"]
+    emit_nat(out, "jDecBlockMRows", bm["rows"])
+    emit_nat(out, "jDecBlockMCheckedCols", bm["checked_cols"])
+    emit_nat(out, "jDecBlockMMerkleDepth", bm["merkle_depth"])
+    emit_nat(out, "jDecBlockMQueries", bm["queries"], "Block frame decoder (M only).")
+    emit_decoder_groups(out, "jDecInC", dq["in_c"])
+    emit_decoder_groups(out, "jDecOutC", dq["out_c"])
+
+    out.extend(["/-! ### 7.7 The longest single keyed BLAKE3 input -/", ""])
+    lk = d113["longest_keyed_blake3_input"]
+    mx = lk["max"]
+    emit_nat(out, "jLongestHashInputBytes", mx["bytes"], "Bytes of the longest listed keyed BLAKE3 input.")
+    label = mx["label"]
+    if not isinstance(label, str) or not label.isascii():
+        raise ValueError("longest input label: expected ASCII")
+    emit_bytes_def(out, "jLongestHashInputLabelBytes", label.encode("ascii"), "Its transcript label (ASCII).")
+    cands = [want_nat(c["bytes"], "candidate.bytes") for c in lk["candidates"]]
+    if max(cands) != mx["bytes"]:
+        raise ValueError("longest input: max is not the candidates' maximum")
+    emit_nat_list(out, "jLongestHashInputCandidatesBytes", cands, "Bytes of every listed candidate.")
+
+    out.extend(["/-! ### 7.8 The request-header family (every policy, `n` and chunk) -/", ""])
+    hf = d113["header_family"]
+    for word, key in (("shape_len_range", "ShapeLen"), ("params_len_range", "ParamsLen"), ("chunk_len_range", "ChunkLen")):
+        lo, hi = hf[word]
+        emit_nat(out, f"jHdrFam{key}Min", lo)
+        emit_nat(out, f"jHdrFam{key}Max", hi)
+    emit_nat(out, "jHdrFamHeaderFitsLhsMax", hf["header_fits_lhs_max"])
+    emit_nat(out, "jHdrFamLqMin", hf["lq_min"])
+    er = hf["exported_request"]
+    emit_nat(out, "jHdrFamExportedN", er["n"])
+    emit_nat_list(out, "jHdrFamExportedChunkWords", er["chunk"])
+    emit_nat(out, "jHdrFamExportedHeaderFitsLhs", er["header_fits_lhs"])
+    for p in hf["policies"]:
+        key = policy_key(p["policy_id"])
+        pre = f"jHdrFam{key}"
+        by_n = p["by_n"]
+        ns = [want_nat(b["n"], f"{pre}.n") for b in by_n]
+        if ns != list(range(p["n_min"], p["n_max"] + 1)):
+            raise ValueError(f"{pre}: by_n does not cover n_min..n_max in order")
+        for b in by_n:
+            if (b["shape_len"], b["chunk_len"]) != (hf["shape_len_range"][0], hf["chunk_len_range"][0]):
+                raise ValueError(f"{pre}: shape or chunk length varies")
+        plens = [want_nat(b["params_len"], f"{pre}.params_len") for b in by_n]
+        fits = [want_nat(b["header_fits_lhs"], f"{pre}.header_fits_lhs") for b in by_n]
+        ch = p["chunks"]
+        emit_nat(out, f"{pre}NMin", p["n_min"], f"Policy `{p['policy_id']}`.")
+        emit_nat(out, f"{pre}NMax", p["n_max"])
+        emit_nat(out, f"{pre}P0", p["p0"])
+        emit_nat(out, f"{pre}S", p["s"])
+        emit_nat(out, f"{pre}ChunkSize", p["chunk_size"])
+        emit_nat(out, f"{pre}ChunkOverlap", p["chunk_overlap"])
+        emit_nat(out, f"{pre}ParamsLenMin", min(plens))
+        emit_nat(out, f"{pre}ParamsLenMax", max(plens))
+        emit_nat(out, f"{pre}HeaderFitsLhsMin", min(fits))
+        emit_nat(out, f"{pre}HeaderFitsLhsMax", max(fits))
+        emit_nat_list(out, f"{pre}ParamsLenByN", plens, "Parameter-line length at `n = NMin, ..., NMax`.")
+        emit_bool(out, f"{pre}ParamsSubstitutionOk", p["params_substitution_ok"])
+        emit_bool(out, f"{pre}MultiChunkHeaderEqualsNMaxHeader", p["multi_chunk_header_equals_n_max_header"])
+        emit_nat(out, f"{pre}ChunkTotalMax", ch["total_range"][1])
+        emit_nat(out, f"{pre}ChunkCountMax", ch["count_range"][1])
+        emit_bool(out, f"{pre}EveryChunkHoldsMin", ch["every_chunk_holds_min_of_total_and_size"])
+
+
 def render_lean(raw_json_bytes: bytes, data: dict[str, Any]) -> str:
-    if data.get("schema") != "zk60-j-config-export/1":
-        raise ValueError(f"unsupported JSON schema: {data.get('schema')!r}")
+    schema = data.get("schema")
+    if schema not in (SCHEMA_V1, SCHEMA_V2):
+        raise ValueError(f"unsupported JSON schema: {schema!r}")
+    is_v2 = schema == SCHEMA_V2
+    if is_v2 and not isinstance(data.get("d113"), dict):
+        raise ValueError("schema /2 export without a `d113` object")
 
     json_sha256 = hashlib.sha256(raw_json_bytes).hexdigest()
     prof_ver = data["profile_version"]
@@ -112,10 +443,23 @@ def render_lean(raw_json_bytes: bytes, data: dict[str, Any]) -> str:
         f"Block profile:       {data['block_profile']}",
         f"Policy:              {data['policy_id']}",
         f"Leaf rule:           {data['leaf_rule']}",
-        "",
-        "DEFINITIONS + REQUIRED NON-VACUITY WITNESS: byte lists (`List UInt8`),",
-        "`Nat`s, `Bool`s, lists thereof, and the `ZK60.Lib.NonVacuity` spec/witness",
-        "required by `lean_gates.rs`. No other theorems, no `sorry`.",
+    ]
+    if is_v2:
+        out.extend([
+            f"Schema:              {schema} (section 7: the `d113` object)",
+            "",
+            "DEFINITIONS + REQUIRED NON-VACUITY WITNESS: byte lists (`List UInt8`),",
+            "`Nat`s, `Int`s, `Bool`s, lists thereof, and the `ZK60.Lib.NonVacuity`",
+            "spec/witness required by `lean_gates.rs`. No other theorems, no `sorry`.",
+        ])
+    else:
+        out.extend([
+            "",
+            "DEFINITIONS + REQUIRED NON-VACUITY WITNESS: byte lists (`List UInt8`),",
+            "`Nat`s, `Bool`s, lists thereof, and the `ZK60.Lib.NonVacuity` spec/witness",
+            "required by `lean_gates.rs`. No other theorems, no `sorry`.",
+        ])
+    out.extend([
         "-/",
         "import ZK60Formal.Lib.NonVacuity",
         "",
@@ -125,7 +469,7 @@ def render_lean(raw_json_bytes: bytes, data: dict[str, Any]) -> str:
         "",
         "/-! ## 1. Provenance and Statement Identity -/",
         "",
-    ]
+    ])
 
     emit_bytes_def(
         out,
@@ -347,10 +691,14 @@ def render_lean(raw_json_bytes: bytes, data: dict[str, Any]) -> str:
     emit_nat_def(out, "jInCPartLen", inc_len["total_ops"], "IN-C part transcript operation count (`602`).")
     emit_nat_def(out, "jInCFarReplayOps", inc_len["far_replay_total_ops"], "Far replay operation count `1 + 8 + 2 + 602 = 613`.")
 
+    if is_v2:
+        render_d113(out, data["d113"])
+
     st_tk_head = hex_to_bytes(st_tag["transcript_key_hex"], "stage.transcript", 32)[:4]
     st_tk_head_lit = fmt_byte_list(st_tk_head)
+    nv_section = "8" if is_v2 else "7"
     out.extend([
-        "/-! ## 7. Non-Vacuity Spec and Witness (`ZK60.Lib.NonVacuity`) -/",
+        f"/-! ## {nv_section}. Non-Vacuity Spec and Witness (`ZK60.Lib.NonVacuity`) -/",
         "",
         "/-- Non-vacuity spec tied to the exported deployed Profile J constants, with",
         "explicit failure controls (`domainLen != 35`, `inRow != 32` per FINDING-CFG-1,",
