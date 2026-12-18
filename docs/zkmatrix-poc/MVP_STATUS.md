@@ -69,7 +69,9 @@ earlier design and are kept as history.
       example was reviewed by GPT Astra only (PASS).
     - The 127 Lean modules named after agents were given neutral names on Dec 18 before publishing. The
       change is names only: undoing the name map gives back the earlier files byte for byte, apart from one
-      corrected comment (`results/zk60_claude_neutral_rename_20261218/`).
+      corrected comment (`results/zk60_claude_neutral_rename_20261218/`). The full Lean gate passed on the
+      renamed files, and GPT Astra and GPT Sol each confirmed the names-only claim with their own tools
+      (both PASS, no finding).
 
 **2. How fast, against the target?** The governing measure is the overhead factor: raw inference
 throughput (no proving running) over proof throughput, same model and machine. For the final
