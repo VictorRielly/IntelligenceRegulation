@@ -57,8 +57,10 @@ earlier design and are kept as history.
     - Done, testing and not proof: one honest production receipt was proved and accepted (97 bits,
       31.3 MB).
     - In progress: the production-shaped Lean example.
-    - Still needed before production: the Lean work of Dec 17-18 was audited by a fresh Claude reviewer
-      only (no FAIL); a different model must re-audit it (D107).
+    - Reviewed (D107): the Lean changes merged so far for this were audited by a fresh Claude reviewer
+      (no FAIL) and, independently, by GPT Astra on Dec 18 (PASS, no proof finding). The link from the
+      Rust export to the Lean constants is outside evidence, not a Lean proof. The production-shaped
+      example gets the same two reviews when it is done.
 
 **2. How fast, against the target?** The governing measure is the overhead factor: raw inference
 throughput (no proving running) over proof throughput, same model and machine. For the final
