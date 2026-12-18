@@ -48,9 +48,9 @@ earlier design and are kept as history.
       receipt. It computes none, and that example has synthetic weights.
     - The theorem is about a model: the hash is a random oracle, the prover's coins are ideal, and the
       match with the Rust rests on tests, exports and reading, not on proof.
-    - Where several positions share the largest softmax score, the model's honest prover may mark any
-      of them, while the Rust marks the first. Completeness, zero knowledge and semantic hiding are
-      proved for the model's choice; soundness and binding do not depend on it.
+    - The model's honest prover takes its internal values as a solution of the constraints. That they
+      are the values the Rust computes rests on reading, not on a uniqueness theorem. (Until 2026-12-18 the
+      two could differ on a softmax tie; the model now marks the first maximum, as the Rust does.)
 
   **D63 is met for J v2 SUV, with limits (Victor, Dec 18, D114).** The limits are the six items
   above (wording corrected 2026-12-18, after reviews by GPT Sol and GPT Astra). The ruling covers this
