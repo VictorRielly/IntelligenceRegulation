@@ -201,7 +201,7 @@ theorem hpS_deployed (R : ClassifyRunPublicP shieldS0) (Lq : ℕ) (hL20 : 2 ^ 20
     JHdrPinS (jDeployedConfigS R).hw ∧ decodeLink (startMsg (jDeployedConfigS R).domain) = none
       ∧ (startMsg (jDeployedConfigS R).domain).length ≤ Lq := by
   obtain ⟨-, hs, hl⟩ := jDeployedConfigS_dom R
-  refine ⟨fun h => ?_, hs, ?_⟩
+  refine ⟨FarDepSJ.pinS_of_exported _ fun h => ?_, hs, ?_⟩
   · obtain ⟨a, b, c, -⟩ := jDeployedConfigS_hdr R hL20 h
     exact ⟨a, b, c⟩
   · rw [hl]

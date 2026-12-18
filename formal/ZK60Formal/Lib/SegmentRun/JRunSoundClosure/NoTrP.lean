@@ -6,7 +6,7 @@ public inputs and three of the hashing steps' triples at S's objects**.
   and whose message fits `Lq` meets `NoTrG.OpOK`);
 * **`hkeyNT`** (`hkey`: S's run key `some jV2StageTranscript` is not the joint key `jJointOpeningTranscript`, from the
   pinned v2 keys `JDeployedConfigS.hkeys`), `jointKeyS` (S's joint key is statement-free);
-* **`hhdrS`** (`hhdr`: the eight header absorbs fit `Lq ≥ 2^20` at the exported header words `FarDepSJ.JHdrPinS`, no
+* **`hhdrS`** (`hhdr`: the eight header absorbs fit `Lq ≥ 2^20` under the header pin `FarDepSJ.JHdrPinS`, no
   label a trailing bind label), **`hbindS`** (`bind_root`'s two absorbs), `hstageS` (a block's two stage absorbs);
 * `hsrcS` (a source shape's six absorbs), `jcSqOC_trp` (one squeeze by query);
 * at `XsS.XsS Lq cfg s`: **`xsS_pos`** (`NoTrK.NTX.pos`), **`xsS_bindRoot`**, **`xsS_absorbStage`**,
@@ -79,23 +79,22 @@ theorem hstageS {Lq : ℕ} (hL20 : 2 ^ 20 ≤ Lq) (k : ℕ) (d : Dig) : ∀ op �
   · exact opOK_abs _ _ (by decide)
       (by rw [digLenN]; simp only [ZK60.ProtocolClassify.labRunBlock, List.length_cons, List.length_nil]; omega)
 
-/-- **The eight header absorbs meet `OpOK`** at the exported header words and `Lq ≥ 2^20`. -/
+/-- **The eight header absorbs meet `OpOK`** under the header pin's lengths and `Lq ≥ 2^20`. -/
 theorem hhdrS {Hdr : Type} {Lq : ℕ} (hw : Hdr → ClsHdrW) (hp : JHdrPinS hw) (hL20 : 2 ^ 20 ≤ Lq) :
     ∀ s : ClsStmt Hdr, ∀ op ∈ clsHdrOf hw s, OpOK Lq op := by
   intro s op hop
-  obtain ⟨h1, h2, h3⟩ := hp s.hdr
-  obtain ⟨l1, l2, l3⟩ := hdrLensS
+  obtain ⟨h1, h2, h3⟩ := FarDepSJ.pinLensS hp s.hdr
   simp only [clsHdrOf, clsHdrOps, List.mem_cons, List.mem_nil_iff, or_false] at hop
   rcases hop with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact opOK_abs _ _ (by decide) (by rw [h1, l1]; simp only [abLabShape, List.length_cons, List.length_nil]; omega)
+  · exact opOK_abs _ _ (by decide) (by simp only [abLabShape, List.length_cons, List.length_nil]; omega)
   · exact opOK_abs _ _ (by decide)
       (by rw [abExpMsg_length]; simp only [abLabExp, List.length_cons, List.length_nil]; omega)
   · exact opOK_abs _ _ (by decide) (by rw [digLenN]; simp only [abLabPub, List.length_cons, List.length_nil]; omega)
-  · exact opOK_abs _ _ (by decide) (by rw [h2, l2]; simp only [abLabPar, List.length_cons, List.length_nil]; omega)
+  · exact opOK_abs _ _ (by decide) (by simp only [abLabPar, List.length_cons, List.length_nil]; omega)
   · exact opOK_abs _ _ (by decide) (by rw [digLenN]; simp only [abLabCal, List.length_cons, List.length_nil]; omega)
   · exact opOK_abs _ _ (by decide) (by rw [digLenN]; simp only [abLabSch, List.length_cons, List.length_nil]; omega)
   · exact opOK_abs _ _ (by decide) (by simp only [abLabVer, List.length_cons, List.length_nil]; omega)
-  · exact opOK_abs _ _ (by decide) (by rw [h3, l3]; simp only [abLabChk, List.length_cons, List.length_nil]; omega)
+  · exact opOK_abs _ _ (by decide) (by simp only [abLabChk, List.length_cons, List.length_nil]; omega)
 
 
 /-- **A source shape's six absorbs meet `OpOK`** at `Lq ≥ 2^20` (labels `A` / `H`, then the five shape words). -/

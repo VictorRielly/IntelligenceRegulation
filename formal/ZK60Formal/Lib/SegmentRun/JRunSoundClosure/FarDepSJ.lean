@@ -10,12 +10,13 @@ case's public facts, with every count evaluated and the key separation and heade
   query realisation of the leaf rule); `decOS`, `decOS_bounded` (`14,080` queries);
 * **`jRtIVL`**: `FarDepJ.jRtIV` at the rule-`lr` record (`hin` by `RtIncLJ.jInc_opsR`);
 * `shdP_K_card`; **`keySepS`**: `KeySep` from the configuration's pinned v2 keys (no premise);
-* `JHdrPinS` (the header words are the exported ones, `JDeployedConstsJ`), `hdrLensS`, **`hhf_of_pinS`**; the
+* `JHdrPinS` (every header's words fit the production header family's byte lengths, D113 (2)), `hdrLensS`,
+  `hdrFamMaxS`, `pinLensS`, `pinS_of_exported` (the exported header words meet the pin), **`hhf_of_pinS`**; the
   exported run domain: `hsDomS`, `startLenDomS`, `hs_of_domS`, `hL_of_domS`;
 * **`farFactsS_dep`**: `FarFactsS` at `Vi := viDS cfg`, `prt := pDS cfg`, `Ics := icsDS hL20 cfg`, from
   `Lq < 2^64`, the header fits `hhf` and the IN-C decoder's canonicity `hcan` only. Count:
   `1 + 8 + 2 + 14,080 + 2 + 602 = 14,695 ≤ 15,719`; **`farFactsS_pin`**: the same from the exported run domain and
-  header words, leaving `Lq < 2^64` and `hcan`.
+  the header pin `JHdrPinS`, leaving `Lq < 2^64` and `hcan`.
 
 Non-vacuity (`nonVacuitySpec`, `nonVacuity`): at `Lq = 2^20` the exported header fits, the count holds and the pinned
 v2 stage tag is key-separated from the pinned run key. Failure control `fx_keySep_fails`: a run key equal to the stage
@@ -46,7 +47,8 @@ open ZK60.Lib.SegmentRun.JPrivacy.LeafRuleExec (LeafRule lrV2 shdP_incVR)
 open ZK60.Lib.SegmentRun.JPrivacy.QLTree (LeafOC lrV2OC)
 open ZK60.Lib.SegmentRun.JPrivacy.DeployedV2 (JDeployedConfigS)
 open ZK60.Lib.SegmentRun.JPrivacy.DeployedV2Keys (jV2StageTag jV2StageTranscript jV2StageColumn)
-open ZK60.Lib.SegmentRun.JPrivacy.JDeployedConstsJ (jHdrShapeBytes jHdrParamsBytes jHdrChunkBytes jRunDomainBytes)
+open ZK60.Lib.SegmentRun.JPrivacy.JDeployedConstsJ (jHdrShapeBytes jHdrParamsBytes jHdrChunkBytes jRunDomainBytes
+  jHdrFamShapeLenMax jHdrFamParamsLenMax jHdrFamChunkLenMax)
 open ZK60.Lib.SegmentRun.JRunSoundClosure.RtIncLJ (RtIncL shdP_IinR jInc_opsR)
 open ZK60.Lib.SegmentRun.JRunSoundClosure.SigAd (SigJ gIn)
 open ZK60.Lib.SegmentRun.JRunSoundClosure.RelInst (iI)
@@ -183,20 +185,49 @@ theorem keySepS (cfg : JDeployedConfigS Hdr PB Θ R) : KeySep cfg.P₀.stageTag 
   rw [cfg.hkeys.stageTag, cfg.hkeys.key]
   exact ⟨by decide, by decide, by decide, by decide, by decide, by decide⟩
 
-/-- **The header words are the exported ones** (`JDeployedConstsJ`: shape, parameter line, chunk) at every header. -/
+/-- **Every request header's words fit the production header family's byte lengths** (D113 (2)): at every header the
+shape word has at most `jHdrFamShapeLenMax` (`88`) bytes, the parameter line at most `jHdrFamParamsLenMax` (`2,472`)
+and the chunk word at most `jHdrFamChunkLenMax` (`56`). Every production request header meets it (the three policies,
+every `n`, every chunk: `HdrFamS.pinS_of_fam`), the exported one included (`pinS_of_exported`). Its users read only
+these upper bounds: the eight header absorbs and the header block fit `Lq ≥ 2^20`. -/
 def JHdrPinS (hw : Hdr → ClsHdrW) : Prop :=
-  ∀ h, (hw h).shape = jHdrShapeBytes ∧ (hw h).params = jHdrParamsBytes ∧ (hw h).chunk = jHdrChunkBytes
+  ∀ h, (hw h).shape.length ≤ jHdrFamShapeLenMax ∧ (hw h).params.length ≤ jHdrFamParamsLenMax
+    ∧ (hw h).chunk.length ≤ jHdrFamChunkLenMax
 
 /-- The exported header lengths: `88`, `2,469`, `56`. -/
 theorem hdrLensS : jHdrShapeBytes.length = 88 ∧ jHdrParamsBytes.length = 2469 ∧ jHdrChunkBytes.length = 56 := by
   decide +kernel
 
-/-- **The header fits from the pin**: `64 + (88 + 2,469 + 56 + 84) = 2,761 ≤ 2^20 ≤ Lq`. -/
+/-- The header family's largest word lengths: `88`, `2,472`, `56`. -/
+theorem hdrFamMaxS : jHdrFamShapeLenMax = 88 ∧ jHdrFamParamsLenMax = 2472 ∧ jHdrFamChunkLenMax = 56 :=
+  ⟨rfl, rfl, rfl⟩
+
+/-- **The pin's bounds at one header**: `|shape| ≤ 88`, `|params| ≤ 2,472`, `|chunk| ≤ 56`. -/
+theorem pinLensS {hw : Hdr → ClsHdrW} (hp : JHdrPinS hw) (h : Hdr) :
+    (hw h).shape.length ≤ 88 ∧ (hw h).params.length ≤ 2472 ∧ (hw h).chunk.length ≤ 56 := by
+  obtain ⟨h1, h2, h3⟩ := hp h
+  obtain ⟨m1, m2, m3⟩ := hdrFamMaxS
+  rw [m1] at h1
+  rw [m2] at h2
+  rw [m3] at h3
+  exact ⟨h1, h2, h3⟩
+
+/-- **The exported header words meet the pin**: a header map whose words are the exported ones (`JDeployedConstsJ`)
+at every header satisfies `JHdrPinS` (`88 ≤ 88`, `2,469 ≤ 2,472`, `56 ≤ 56`). -/
+theorem pinS_of_exported (hw : Hdr → ClsHdrW)
+    (hx : ∀ h, (hw h).shape = jHdrShapeBytes ∧ (hw h).params = jHdrParamsBytes ∧ (hw h).chunk = jHdrChunkBytes) :
+    JHdrPinS hw := by
+  intro h
+  obtain ⟨h1, h2, h3⟩ := hx h
+  obtain ⟨l1, l2, l3⟩ := hdrLensS
+  obtain ⟨m1, m2, m3⟩ := hdrFamMaxS
+  rw [h1, h2, h3, l1, l2, l3, m1, m2, m3]
+  exact ⟨le_rfl, by norm_num, le_rfl⟩
+
+/-- **The header fits from the pin**: `64 + (88 + 2,472 + 56 + 84) = 2,764 ≤ 2^20 ≤ Lq`. -/
 theorem hhf_of_pinS {Lq : ℕ} (hw : Hdr → ClsHdrW) (hp : JHdrPinS hw) (hL20 : 2 ^ 20 ≤ Lq) (s : ClsStmt Hdr) :
     64 + ((hw s.hdr).shape.length + (hw s.hdr).params.length + (hw s.hdr).chunk.length + 84) ≤ Lq := by
-  obtain ⟨h1, h2, h3⟩ := hp s.hdr
-  obtain ⟨l1, l2, l3⟩ := hdrLensS
-  rw [h1, h2, h3, l1, l2, l3]
+  obtain ⟨h1, h2, h3⟩ := pinLensS hp s.hdr
   omega
 
 /-- The exported run domain gives a start message that is not a link (`decodeLink … = none`). -/
@@ -273,8 +304,9 @@ noncomputable def farFactsS_dep (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq) (hL64 : Lq < 2
     rw [jIncLen_S lrV2 cfg.P₀.stageTag cfg.P₀.statement cfg.P₀.embeddingDigest cfg.P₀.embeddingFold cfg.P₀.inRow]
     norm_num
 
-/-- **`FarFactsS` at S from the pinned export**: the run domain and header words are the exported ones
-(`JDeployedConstsJ`); the remaining public premises are `Lq < 2^64` and the IN-C decoder's canonicity `hcan`. -/
+/-- **`FarFactsS` at S from the pinned export**: the run domain is the exported one and the header words meet the
+header pin `JHdrPinS` (`JDeployedConstsJ`); the remaining public premises are `Lq < 2^64` and the IN-C decoder's
+canonicity `hcan`. -/
 noncomputable def farFactsS_pin (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq) (hL64 : Lq < 2 ^ 64)
     (R : ClassifyRunPublicP shieldS0) (cfg : JDeployedConfigS Hdr PB Θ R)
     (hdom : cfg.domain = jRunDomainBytes) (hp : JHdrPinS cfg.hw)

@@ -103,7 +103,7 @@ def PositionPremisesAtS (R : ClassifyRunPublicP shieldS0) : Prop :=
 theorem positionPremises_atS (R : ClassifyRunPublicP shieldS0) : PositionPremisesAtS R := by
   refine ⟨?_, (jDeployedConfigS_dom R).2.1, ?_, by norm_num, by norm_num,
     (SBHs2.d0F_hd0 (⟨[], [], true⟩ : BlockSrc)).1, (SBHs2.d0F_hd0 (⟨[], [], true⟩ : BlockSrc)).2⟩
-  · intro h
+  · refine FarDepSJ.pinS_of_exported _ fun h => ?_
     have hp := jDeployedConfigS_hdr (R := R) (Lq := 2 ^ 20) (le_refl _) h
     exact ⟨hp.1, hp.2.1, hp.2.2.1⟩
   · rw [(jDeployedConfigS_dom R).2.2]

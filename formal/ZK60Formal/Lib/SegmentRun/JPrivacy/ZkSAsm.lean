@@ -148,13 +148,11 @@ theorem hdomS (hdom : cfg.domain = jRunDomainBytes) : (startMsg cfg.domain).leng
   hL_of_domS hdom hL20
 
 include hL20 in
-/-- The pinned header fits (`64 + (88 + 2,469 + 56 + 84) = 2,761 ≤ 2 ^ 20 ≤ Lq`), from the seal's public `hp`. -/
+/-- The pinned header fits (`64 + (88 + 2,472 + 56 + 84) = 2,764 ≤ 2 ^ 20 ≤ Lq`), from the seal's public `hp`. -/
 theorem hfitS (hp : JHdrPinS cfg.hw) :
     64 + ((cfg.hw cfg.hdr).shape.length + (cfg.hw cfg.hdr).params.length + (cfg.hw cfg.hdr).chunk.length + 84)
       ≤ Lq := by
-  obtain ⟨h1, h2, h3⟩ := hp cfg.hdr
-  obtain ⟨l1, l2, l3⟩ := hdrLensS
-  rw [h1, h2, h3, l1, l2, l3]
+  obtain ⟨h1, h2, h3⟩ := ZK60.Lib.SegmentRun.JRunSoundClosure.FarDepSJ.pinLensS hp cfg.hdr
   omega
 
 /-- **Piece [B] at the seal's public premises** (`hPins`, `hdom`, `hp`). -/
