@@ -1,0 +1,177 @@
+{
+  "binary_bytes": 4458704,
+  "binary_sha256": "4c6bab180e8968e08aa207a72e90998ad621280332b8b841b5cef9e56d576c70",
+  "export_kind": "verifier-export-w16r2-94643880 (A29 uniform-calibration T128 export)",
+  "prove_export_profile_sha256": "9464388091d8095f8491f2990fde54e3b1f2b06f2a5c6ad1e72eff09cd4ce20a",
+  "verify_export_profile_sha256": "9464388091d8095f8491f2990fde54e3b1f2b06f2a5c6ad1e72eff09cd4ce20a",
+  "owner_private_content_sha256": "ba6e5de65586f7e74913cf95611999e473022af1125e4b83da3691064009b8d1",
+  "owner_private_activation_files": 52,
+  "owner_private_activation_bytes": 40894464,
+  "owner_private_activation_manifest_sha256": "20998d6214a77a02223f65d2004f7848c698d63a9d983ebe2aeaafdd109f7808",
+  "owner_private_activation_complete_sha256": "512cc3826e8cea10d298a6c3ddeb3b23e5092c8492f7197c6ea67a155f4e103f",
+  "policy": "shieldstral-1.0-3b-moderate-sexual/1",
+  "label": "zk60-classify-verdict",
+  "command_templates": {
+    "prove": "<binary> prove --export <prove-export> --tables <prove-export>/token_io --policy shieldstral-1.0-3b-moderate-sexual/1 --label zk60-classify-verdict <profile-switch> --content-file <content-file> --chunk 0 --seq-dir <seq-dir> --out <work>/<case>/public/receipt --owner-dir <work>/<case>/owner",
+    "verify": "<binary> verify --export <verify-export> --tables <verify-export>/token_io --policy shieldstral-1.0-3b-moderate-sexual/1 --label zk60-classify-verdict <profile-switch> --expect-statement <pinned-identity> --min-bits 97 --artifact <work>/<case>/public/receipt",
+    "input_owner": "<binary> input-owner --export <verify-export> --tables <verify-export>/token_io --policy shieldstral-1.0-3b-moderate-sexual/1 --label zk60-classify-verdict <profile-switch> --expect-statement <pinned-identity> --min-bits 97 --artifact <work>/<case>/public/receipt --decommitment <work>/<case>/owner/input.dec --content-file <content-file>"
+  },
+  "pinned_statement_identities": {
+    "j_v2_prod": "18522b33a09a3d24ce6b065791d1c7a1b9cff03d267dc60ed8ad7e92d2feb6b8",
+    "j_v2_dev": "8df5458e787f58e47f36ec372dbf4a357a8be2e177df9e1aa37d818e3382915b"
+  },
+  "runs": {
+    "j_v2_prod": {
+      "flag": "--w16b6j-v2-production",
+      "statement_identity": "18522b33a09a3d24ce6b065791d1c7a1b9cff03d267dc60ed8ad7e92d2feb6b8",
+      "prove_seconds": 53.278,
+      "verify_seconds": 39.739,
+      "input_owner_seconds": 39.126,
+      "proved_event": {
+        "event": "proved",
+        "run": "<work>/j_v2_prod/public/receipt",
+        "owner_dir": "<work>/j_v2_prod/owner",
+        "verdict": "not-flagged",
+        "policy": "shieldstral-1.0-3b-moderate-sexual/1",
+        "chunk": 0,
+        "chunks": 1,
+        "segments": 28,
+        "receipt_bytes": 31305796,
+        "prove_seconds": 21.976,
+        "whole_run_floor_bits": 97,
+        "total_seconds": 53.243,
+        "statement": "UNVERIFIED until zk60_classify verify publishes <run>/statement/"
+      },
+      "verified_event": {
+        "event": "classified",
+        "verdict": "not-flagged",
+        "chunk": 0,
+        "chunks": 1,
+        "policy": "shieldstral-1.0-3b-moderate-sexual/1",
+        "trained_statement_identity": "18522b33a09a3d24ce6b065791d1c7a1b9cff03d267dc60ed8ad7e92d2feb6b8",
+        "input_token_endpoint_root": "93fce923068a20bcc91010751f3bf496644af676173e6c7c8ac85373e8b5edfd",
+        "verify_seconds": 10.37,
+        "whole_run_floor_bits": 97,
+        "published_by": "this verifier"
+      },
+      "input_owner_event": {
+        "event": "content-checked",
+        "content_total": 35,
+        "chunk": 0,
+        "range": [
+          0,
+          35
+        ],
+        "verdict": "not-flagged",
+        "checked_against": "the verified statement's input root, re-verified against every segment in this process"
+      },
+      "receipt": {
+        "segment_count": 28,
+        "total_segment_bytes": 31305796,
+        "total_dir_bytes": 31311493,
+        "frame_inventory_sha256": "d1c5011a728de2d2483d644f49232cb7d08246989c8a6cf8ff99befa6e332603",
+        "receipt_manifest_sha256": "32913a5b635c014d3711d55f0a7d615c9de3462ce578487e0f1317ee2ccce648",
+        "statement_sha256": "b53e36983e5abd376160dd6a453e2521037519f8a1674420cd32ab19cc03fcdf",
+        "segment_000_bytes": 1123720,
+        "segment_001_bytes": 1054988,
+        "segment_027_bytes": 2703156,
+        "verified_statement": {
+          "run_profile": "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16b6j-prod-jv2/1",
+          "trained_statement_identity": "18522b33a09a3d24ce6b065791d1c7a1b9cff03d267dc60ed8ad7e92d2feb6b8",
+          "whole_run_floor_bits": 97,
+          "T": 128,
+          "blocks": 26,
+          "content_length_n": 35,
+          "verdict": "not-flagged",
+          "policy": "shieldstral-1.0-3b-moderate-sexual/1"
+        }
+      }
+    },
+    "j_v2_dev": {
+      "flag": "--dev-w16b6j-v2-public-content-only",
+      "statement_identity": "8df5458e787f58e47f36ec372dbf4a357a8be2e177df9e1aa37d818e3382915b",
+      "prove_seconds": 52.077,
+      "verify_seconds": 39.032,
+      "input_owner_seconds": 39.132,
+      "proved_event": {
+        "event": "proved",
+        "run": "<work>/j_v2_dev/public/receipt",
+        "owner_dir": "<work>/j_v2_dev/owner",
+        "verdict": "not-flagged",
+        "policy": "shieldstral-1.0-3b-moderate-sexual/1",
+        "chunk": 0,
+        "chunks": 1,
+        "segments": 28,
+        "receipt_bytes": 31325988,
+        "prove_seconds": 21.123,
+        "whole_run_floor_bits": 97,
+        "total_seconds": 52.04,
+        "statement": "UNVERIFIED until zk60_classify verify publishes <run>/statement/"
+      },
+      "verified_event": {
+        "event": "classified",
+        "verdict": "not-flagged",
+        "chunk": 0,
+        "chunks": 1,
+        "policy": "shieldstral-1.0-3b-moderate-sexual/1",
+        "trained_statement_identity": "8df5458e787f58e47f36ec372dbf4a357a8be2e177df9e1aa37d818e3382915b",
+        "input_token_endpoint_root": "ba469e65d648427b96c2e4bd9d4d36b7d56e5c17244fbc134a26476a20f5fb42",
+        "verify_seconds": 9.78,
+        "whole_run_floor_bits": 97,
+        "published_by": "this verifier"
+      },
+      "input_owner_event": {
+        "event": "content-checked",
+        "content_total": 35,
+        "chunk": 0,
+        "range": [
+          0,
+          35
+        ],
+        "verdict": "not-flagged",
+        "checked_against": "the verified statement's input root, re-verified against every segment in this process"
+      },
+      "receipt": {
+        "segment_count": 28,
+        "total_segment_bytes": 31325988,
+        "total_dir_bytes": 31331352,
+        "frame_inventory_sha256": "225b0fa2105ceca90d4f86f93c24307ade89102b67f5065a543d47ce0c181d82",
+        "receipt_manifest_sha256": "b6c9804b6f21c8702d9282abf5ebe0f30a6c84d1eb2c7c62fba46840f2b123fb",
+        "statement_sha256": "13237cb994092ea39927791fd9e0e94167910c72d5f0c3be2bf2ec66c02f9005",
+        "segment_000_bytes": 1123000,
+        "segment_001_bytes": 1054924,
+        "segment_027_bytes": 2704404,
+        "verified_statement": {
+          "run_profile": "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16b6j-dev-only/2",
+          "trained_statement_identity": "8df5458e787f58e47f36ec372dbf4a357a8be2e177df9e1aa37d818e3382915b",
+          "whole_run_floor_bits": 97,
+          "T": 128,
+          "blocks": 26,
+          "content_length_n": 35,
+          "verdict": "not-flagged",
+          "policy": "shieldstral-1.0-3b-moderate-sexual/1"
+        }
+      }
+    }
+  },
+  "cross_version_refusals": {
+    "prod_receipt_under_dev_v2_verifier": {
+      "exit_code": 1,
+      "seconds": 29.413,
+      "refused_event": {
+        "event": "refused",
+        "command": "classify-verify",
+        "error": "<work>/j_v2_prod/public/receipt/statement/statement.json: not byte for byte the canonical statement of this run under the verifier's own inputs (B-3: the margin vector, ids, threshold, template and model are re-derived, never taken from the statement)"
+      }
+    },
+    "dev_v2_receipt_under_prod_verifier": {
+      "exit_code": 1,
+      "seconds": 29.481,
+      "refused_event": {
+        "event": "refused",
+        "command": "classify-verify",
+        "error": "<work>/j_v2_dev/public/receipt/statement/statement.json: not byte for byte the canonical statement of this run under the verifier's own inputs (B-3: the margin vector, ids, threshold, template and model are re-derived, never taken from the statement)"
+      }
+    }
+  }
+}
