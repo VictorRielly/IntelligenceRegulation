@@ -115,6 +115,8 @@ impl TiedSource {
             super::super::run::RUN_PROFILE_CLASSIFY_R13_SHIELD_T128 | super::super::run::RUN_PROFILE_CLASSIFY_R13_SHIELD_T256 => Ok(TiedSource::Shieldstral),
             // [A25] the W16R2 development classifier run profile (unregistered): the same model
             super::super::run::RUN_PROFILE_CLASSIFY_W16R2_SHIELD_T128_DEV | super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV | super::super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV_V2 | super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV | super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV_V2 => Ok(TiedSource::Shieldstral),
+            // [D113] the J v2 production classifier run profile: the same model
+            super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_PROD_JV2 => Ok(TiedSource::Shieldstral),
             p => Err(format!("classifier (R-C2): no tied source is registered for the classifier run profile {p}")),
         }
     }

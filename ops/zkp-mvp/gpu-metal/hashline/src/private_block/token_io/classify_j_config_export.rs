@@ -7,6 +7,14 @@
 //! (all keys and statement digests are derived through existing helpers in `wide`
 //! and `private_block`), and writes only canonical protocol constants and hex byte
 //! strings (no local filesystem paths).
+//!
+//! **[D113]** `--profile prod-jv2` exports the J v2 production run profile
+//! (`run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_PROD_JV2`) with the `d113` section of plan
+//! item 2-A (schema `/2`): the classifier profile's OUT-C / IN-C public constants, the joint and
+//! block towers, the joint-mode stage geometry, the decoder query counts, the longest keyed
+//! BLAKE3 input, and the header family over every policy, `n` and chunk shape. `--extended`
+//! adds the same section to a v1 / v2 export; without it a v1 / v2 export is byte for byte the
+//! schema `/1` one.
 
 use super::*;
 use super::super::super::accuracy_precision::Stack;
@@ -14,6 +22,8 @@ use super::super::super::joint_boundary::{self, JointConfig};
 use super::super::super::protocol;
 use super::super::super::trained_block::{flag, flags, js, need, refuse_prover_private_entries, stack_context};
 use super::super::{stage_in_c, stage_out_c, Dim, MASK_PATH};
+use super::super::{StageLayout, StageSegGeom};
+use super::super::classify::{chunk_ranges, registered_policies, shieldstral_category_policies, ChunkRef, ClassifierProfile};
 use astra_column_multiproof::wide::JointWire;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -60,11 +70,16 @@ fn format_tag_json(profile_str: &str, role_str: Option<&str>, tag: &HashTag, ind
 
 fn export_inner(f: &[(String, String)]) -> Result<(), String> {
     let profile_ver = need(f, "--profile")?;
-    let is_v2 = match profile_ver {
-        "v2" => true,
-        "v1" => false,
-        other => return Err(format!("--profile must be 'v1' or 'v2', got {other:?}")),
+    // [D113] `prod-jv2`: the J v2 production run profile (J v2's path, its own label); its
+    // export always carries the D113 fields (schema /2). `--extended` adds them to v1 / v2;
+    // without it a v1 / v2 export is byte for byte the schema /1 one.
+    let (is_v2, is_prod) = match profile_ver {
+        "v2" => (true, false),
+        "v1" => (false, false),
+        "prod-jv2" => (true, true),
+        other => return Err(format!("--profile must be 'v1', 'v2' or 'prod-jv2', got {other:?}")),
     };
+    let extended = is_prod || flag(f, "--extended").is_some();
     let export_dir = PathBuf::from(need(f, "--export")?);
     refuse_prover_private_entries(&export_dir)?;
     let tables_dir = match flag(f, "--tables") {
@@ -82,7 +97,9 @@ fn export_inner(f: &[(String, String)]) -> Result<(), String> {
         .map_err(|_| "--min-bits must be an unsigned integer".to_string())?;
     let out_path = flag(f, "--out");
 
-    let p = if is_v2 {
+    let p = if is_prod {
+        w16r2::load_export_joint_v2_prod(&export_dir)?
+    } else if is_v2 {
         w16r2::load_export_joint_v2(&export_dir)?
     } else {
         w16r2::load_export_joint(&export_dir)?
@@ -330,14 +347,20 @@ fn export_inner(f: &[(String, String)]) -> Result<(), String> {
     let far_replay_total_ops = 1 + 8 + 2 + in_c_total_ops;
 
     // ---- Render deterministic JSON (no local paths)
-    let cli_switch = if is_v2 {
+    let cli_switch = if is_prod {
+        w16r2::PROD_W16B6J_V2_SWITCH
+    } else if is_v2 {
         w16r2::DEV_W16B6J_V2_SWITCH
     } else {
         w16r2::DEV_W16B6J_SWITCH
     };
     let mut j = String::with_capacity(32 * 1024);
     j.push_str("{\n");
-    let _ = writeln!(j, "  \"schema\": \"zk60-j-config-export/1\",");
+    if extended {
+        let _ = writeln!(j, "  \"schema\": \"zk60-j-config-export/2\",");
+    } else {
+        let _ = writeln!(j, "  \"schema\": \"zk60-j-config-export/1\",");
+    }
     let _ = writeln!(j, "  \"profile_version\": {},", js(profile_ver));
     let _ = writeln!(j, "  \"cli_switch\": {},", js(cli_switch));
     let _ = writeln!(j, "  \"leaf_rule\": {},", js(leaf_rule_name(leaf_rule)));
@@ -594,7 +617,26 @@ fn export_inner(f: &[(String, String)]) -> Result<(), String> {
     let _ = writeln!(j, "      \"total_ops\": {in_c_total_ops},");
     let _ = writeln!(j, "      \"far_replay_total_ops\": {far_replay_total_ops}");
     j.push_str("    }\n");
-    j.push_str("  }\n");
+    if extended {
+        // [D113] plan item 2-A: the extension follows schema /1's last section
+        j.push_str("  },\n");
+        let ext = D113Inputs {
+            p: &p,
+            st: &st,
+            tables: &tables,
+            ctx,
+            leaf_rule,
+            leaf_q: leaf_q_active,
+            joint_cfg,
+            in_lay: &in_lay,
+            out_lay: &out_lay,
+            is_prod,
+            header_fits_lhs,
+        };
+        j.push_str(&d113_extension(&ext)?);
+    } else {
+        j.push_str("  }\n");
+    }
     j.push_str("}\n");
 
     match out_path {
@@ -613,6 +655,505 @@ fn export_inner(f: &[(String, String)]) -> Result<(), String> {
     Ok(())
 }
 
+// ---------------------------------------------------------------- [D113] plan item 2-A
+
+/// What the D113 extension reads: the export's statement objects, nothing else.
+struct D113Inputs<'a> {
+    p: &'a ExportPublic,
+    st: &'a ClassifyRunStatement,
+    tables: &'a super::super::classify_tied::BoundClassifierTables,
+    ctx: Digest,
+    leaf_rule: LeafRule,
+    /// leaf queries per opened column under the run's leaf rule (2 TwoStep, 1 SaltedColumn)
+    leaf_q: usize,
+    joint_cfg: JointConfig,
+    in_lay: &'a StageLayout,
+    out_lay: &'a StageLayout,
+    is_prod: bool,
+    header_fits_lhs: usize,
+}
+
+/// the largest chunk count whose smallest and largest totals the header family lists in full
+const D113_CHUNK_EXAMPLE_MAX_COUNT: usize = 4;
+/// the content totals the chunk-word summary walks (every chunk of every total `1..=` this)
+const D113_CHUNK_SUMMARY_MAX_TOTAL: usize = 4096;
+
+fn u64_list(v: &[u64]) -> String {
+    v.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(", ")
+}
+
+fn usize_list(v: &[usize]) -> String {
+    v.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(", ")
+}
+
+fn chunk_words(c: &ChunkRef) -> [u64; 7] {
+    [c.index, c.count, c.a, c.b, c.total, c.size, c.overlap].map(|x| x as u64)
+}
+
+fn opt_json(v: Option<usize>) -> String {
+    v.map(|x| x.to_string()).unwrap_or_else(|| "null".to_string())
+}
+
+/// one rung of a row-fold tower as the Lean `Rung` reads it (`B6bTowerGeom.lean`): `lanes` the
+/// shape's physical lanes (`None` for the block tower's FIRST rung, the union of A and H, whose
+/// lanes are its sources'), `fold_rounds` the rung's own (`None` for a source of a union)
+fn rung_json(name: &str, rows: usize, s: zk60_b6b_opening_dev::row_fold::native::Shape, lanes: Option<usize>, fold_rounds: Option<usize>) -> String {
+    let width_log = if s.width().is_power_of_two() { s.width().trailing_zeros().to_string() } else { "null".to_string() };
+    format!(
+        "{{\"name\": {}, \"rows\": {rows}, \"physical_lanes\": {}, \"width\": {}, \"width_log\": {width_log}, \"pads\": {}, \"checks\": {}, \"code_log\": {}, \"fold_rounds\": {}}}",
+        js(name),
+        opt_json(lanes),
+        s.width(),
+        s.pads(),
+        s.checks(),
+        s.depth(),
+        opt_json(fold_rounds)
+    )
+}
+
+fn dim_json(d: &Dim) -> String {
+    format!("{{\"checks\": {}, \"vec\": {}, \"enc_cols\": {}, \"merkle_depth\": {}}}", d.checks, d.vec, d.enc_cols, d.path)
+}
+
+/// a stage segment's opened groups in decode order: the mask `M`, `A`, `H`, then each closing
+/// opening (`StageSegGeom::decode`); `(name, rows, checks, merkle depth)`
+fn decode_groups(g: &StageSegGeom<'_>, close_names: &[&str]) -> Result<Vec<(String, usize, usize, usize)>, String> {
+    if g.closes.len() != close_names.len() {
+        return Err(format!("stage segment {}: {} closing openings, {} names", g.index, g.closes.len(), close_names.len()));
+    }
+    let sd = Dim::of(&g.lay.params);
+    let mut v = vec![
+        ("M".to_string(), g.lay.m_rows(), g.mask_checks(), MASK_PATH),
+        ("A".to_string(), g.lay.a_rows, sd.checks, sd.path),
+        ("H".to_string(), g.lay.h_rows, sd.checks, sd.path),
+    ];
+    for ((d, _, rows), name) in g.closes.iter().zip(close_names) {
+        v.push((name.to_string(), *rows, d.checks, d.path));
+    }
+    Ok(v)
+}
+
+fn decode_json(groups: &[(String, usize, usize, usize)], leaf_q: usize, indent: &str) -> (String, usize) {
+    let mut out = String::new();
+    let mut total = 0usize;
+    for (k, (name, rows, checks, depth)) in groups.iter().enumerate() {
+        let q = (leaf_q + depth) * checks;
+        total += q;
+        let comma = if k + 1 < groups.len() { "," } else { "" };
+        let _ = writeln!(out, "{indent}{{\"name\": {}, \"rows\": {rows}, \"checked_cols\": {checks}, \"merkle_depth\": {depth}, \"queries\": {q}}}{comma}", js(name));
+    }
+    (out, total)
+}
+
+/// the four fields of a classifier parameter line that depend on `n` (`describe_under`)
+fn n_fields(cp: &ClassifierProfile) -> [(String, String); 4] {
+    [
+        (" n=".to_string(), format!(" n={} ", cp.n)),
+        (" item-length=".to_string(), format!(" item-length={} ", cp.item_len())),
+        (" pad-positions=".to_string(), format!(" pad-positions={} ", cp.pad_positions())),
+        (" verdict-row=".to_string(), format!(" verdict-row={} ", cp.verdict_row())),
+    ]
+}
+
+/// **[D113] plan item 2-A**: the fields the Lean regeneration reads beyond schema /1, every one
+/// from the Rust's own constants and functions (statement constructors, layouts, towers, chunk
+/// plans); no hash call site, no RNG, no protocol behaviour of its own.
+fn d113_extension(x: &D113Inputs<'_>) -> Result<String, String> {
+    let (p, st) = (x.p, x.st);
+    let sh = &p.sh;
+    let cp = &st.cp;
+    let mut j = String::with_capacity(96 * 1024);
+    j.push_str("  \"d113\": {\n");
+    let scope = if x.is_prod { js(w16r2::JV2_PROD_SCOPE) } else { "null".to_string() };
+    let _ = writeln!(j, "    \"statement_scope\": {scope},");
+
+    // ---- the classifier profile at the exported request (OUT-C public, IN-C template)
+    j.push_str("    \"classifier_profile\": {\n");
+    let _ = writeln!(j, "      \"policy_id\": {},", js(&cp.policy.id));
+    let _ = writeln!(j, "      \"n\": {},", cp.n);
+    let _ = writeln!(j, "      \"c\": {},", cp.policy.c);
+    let _ = writeln!(j, "      \"limbs\": {},", cp.limbs);
+    let _ = writeln!(j, "      \"window_bits\": {},", cp.window_bits);
+    let _ = writeln!(j, "      \"d_max\": {},", cp.d_max);
+    let _ = writeln!(j, "      \"wrho\": {},", cp.wrho);
+    let _ = writeln!(j, "      \"final_norm\": {{\"g0\": {}, \"cn\": {}, \"ceps\": {}, \"tn\": {}}},", cp.norm.g0, cp.norm.cn, cp.norm.ceps, cp.norm.tn);
+    let _ = writeln!(j, "      \"ns_num_special\": {},", cp.policy.num_special);
+    let _ = writeln!(j, "      \"v\": {},", cp.v);
+    let _ = writeln!(j, "      \"d\": {},", cp.d);
+    let _ = writeln!(j, "      \"bos\": {},", cp.bos);
+    let _ = writeln!(j, "      \"pad_id\": {},", cp.policy.pad);
+    let _ = writeln!(j, "      \"yes_id\": {},", cp.policy.yes);
+    let _ = writeln!(j, "      \"no_id\": {},", cp.policy.no);
+    let _ = writeln!(j, "      \"p0\": {},", cp.p0());
+    let _ = writeln!(j, "      \"s\": {},", cp.policy.suffix.len());
+    let _ = writeln!(j, "      \"tokens\": {},", cp.tokens);
+    let _ = writeln!(j, "      \"item_length\": {},", cp.item_len());
+    let _ = writeln!(j, "      \"pad_positions\": {},", cp.pad_positions());
+    let _ = writeln!(j, "      \"verdict_row\": {},", cp.verdict_row());
+    let _ = writeln!(j, "      \"template_prefix_ids\": [{}],", u64_list(&cp.policy.prefix));
+    let _ = writeln!(j, "      \"template_suffix_ids\": [{}],", u64_list(&cp.policy.suffix));
+    let kap: Vec<u64> = (0..cp.tokens).map(|t| cp.kappa(t)).collect();
+    let is_t: Vec<u64> = (0..cp.tokens).map(|t| u64::from(cp.is_template(t))).collect();
+    let _ = writeln!(j, "      \"kap_u64\": [{}],", u64_list(&kap));
+    let _ = writeln!(j, "      \"is_template_01\": [{}]", u64_list(&is_t));
+    j.push_str("    },\n");
+
+    // ---- every registered Shieldstral category policy (the header family's policies)
+    let policies = shieldstral_category_policies();
+    let registered = registered_policies();
+    j.push_str("    \"policies\": [\n");
+    for (k, pol) in policies.iter().enumerate() {
+        if !registered.contains(pol) {
+            return Err(format!("policy {} is not on the registered list", pol.id));
+        }
+        let plan = super::chunk_plan(sh, pol, p.profile)?;
+        let comma = if k + 1 < policies.len() { "," } else { "" };
+        let _ = writeln!(
+            j,
+            "      {{\"policy_id\": {}, \"p0\": {}, \"s\": {}, \"n_max\": {}, \"chunk_size\": {}, \"chunk_overlap\": {}, \"c\": {}, \"yes_id\": {}, \"no_id\": {}, \"pad_id\": {}, \"ns_num_special\": {}, \"v\": {}, \"margin_scale_bits_hex\": \"{:#018x}\", \"template_prefix_ids\": [{}], \"template_suffix_ids\": [{}]}}{comma}",
+            js(&pol.id),
+            pol.prefix.len(),
+            pol.suffix.len(),
+            plan.size,
+            plan.size,
+            plan.overlap,
+            pol.c,
+            pol.yes,
+            pol.no,
+            pol.pad,
+            pol.num_special,
+            pol.v,
+            pol.margin_scale_bits,
+            u64_list(&pol.prefix),
+            u64_list(&pol.suffix)
+        );
+    }
+    j.push_str("    ],\n");
+
+    // ---- J's joint tower (`joint_boundary::installed_tower_for`; Lean `JGeom.lean` `tower`)
+    let jt = joint_boundary::installed_tower_for(x.joint_cfg)?;
+    let jw = jt.wire_shapes();
+    if jw.w4.logical_rows() != 1 {
+        return Err("joint tower: BASE is not one row".into());
+    }
+    let jc = x.joint_cfg;
+    j.push_str("    \"joint_tower\": {\n");
+    let _ = writeln!(j, "      \"leaf_rule\": {},", js(leaf_rule_name(x.leaf_rule)));
+    let _ = writeln!(
+        j,
+        "      \"config\": {{\"blocks\": {}, \"planes\": {}, \"sites\": {}, \"width_log\": {}, \"logical_rows\": {}, \"physical_rows\": {}, \"source_pads\": {}, \"source_code_log\": {}, \"fold_rounds\": {}}},",
+        jc.blocks, jc.planes, jc.sites, jc.width_log, jc.logical_rows, jc.physical_rows, jc.source_pads, jc.source_code_log, jc.fold_rounds
+    );
+    let _ = writeln!(j, "      \"fold_rounds\": [{}],", usize_list(&jw.fold_rounds));
+    j.push_str("      \"rungs\": [\n");
+    let _ = writeln!(j, "        {},", rung_json("J", jw.source.logical_rows(), jw.source, Some(jw.source.physical_lanes()), Some(jw.fold_rounds[0])));
+    let _ = writeln!(j, "        {},", rung_json("W2", jw.w2.logical_rows(), jw.w2, Some(jw.w2.physical_lanes()), Some(jw.fold_rounds[1])));
+    let _ = writeln!(j, "        {},", rung_json("W3", jw.w3.logical_rows(), jw.w3, Some(jw.w3.physical_lanes()), Some(jw.fold_rounds[2])));
+    let _ = writeln!(j, "        {}", rung_json("BASE", jw.w4.logical_rows(), jw.w4, Some(jw.w4.physical_lanes()), Some(0)));
+    j.push_str("      ],\n");
+    let _ = writeln!(j, "      \"ordinary_payload_bytes\": {}", jt.ordinary_payload_bytes());
+    j.push_str("    },\n");
+
+    // ---- the block tower of every block (`block_compact::tower`; Lean `B6bTowerGeom.lean`)
+    let lay0 = st.block_layout(0)?;
+    let bt = super::super::super::block_compact::tower(&lay0)?;
+    let bw = bt.wire_shapes();
+    let geo = |s: zk60_b6b_opening_dev::row_fold::native::Shape| (s.width(), s.pads(), s.checks(), s.depth());
+    if geo(bw.a) != geo(bw.h) || bw.w4.logical_rows() != 1 {
+        return Err("block tower: A and H differ in code geometry, or BASE is not one row".into());
+    }
+    let shapes_of = |w: &zk60_b6b_opening_dev::row_fold::native::WireShapes| {
+        [w.a, w.h, w.w2, w.w3, w.w4].map(|s| (s.logical_rows(), s.physical_lanes(), s.width(), s.pads(), s.checks(), s.depth()))
+    };
+    let mut all_blocks_same = true;
+    for k in 0..st.l() {
+        let lk = st.block_layout(k)?;
+        let tk = super::super::super::block_compact::tower(&lk)?.wire_shapes();
+        let same_layout = (lk.a_data_rows, lk.a_mask_base, lk.a_rows, lk.a_site_rows(), lk.h_data_rows, lk.h_mask_base, lk.h_rows, lk.h_site_rows(), lk.m_rows())
+            == (lay0.a_data_rows, lay0.a_mask_base, lay0.a_rows, lay0.a_site_rows(), lay0.h_data_rows, lay0.h_mask_base, lay0.h_rows, lay0.h_site_rows(), lay0.m_rows());
+        if !same_layout || shapes_of(&tk) != shapes_of(&bw) || tk.fold_rounds != bw.fold_rounds {
+            all_blocks_same = false;
+        }
+    }
+    let (a_sites, h_sites) = (lay0.a_site_rows().len() / 2, lay0.h_site_rows().len() / 2);
+    j.push_str("    \"block_tower\": {\n");
+    let _ = writeln!(j, "      \"block_profile\": {},", js(sh.profile));
+    let _ = writeln!(j, "      \"revision2\": {},", super::super::super::block_compact::revision2(sh));
+    let _ = writeln!(j, "      \"leaf_rule\": {},", js(leaf_rule_name(sh.hash_tag().leaf_rule())));
+    let _ = writeln!(j, "      \"all_blocks_same_tower\": {all_blocks_same},");
+    let _ = writeln!(
+        j,
+        "      \"layout\": {{\"log_cols\": {}, \"a_data_rows\": {}, \"a_mask_base\": {}, \"a_sites\": {a_sites}, \"a_rows\": {}, \"h_data_rows\": {}, \"h_mask_base\": {}, \"h_sites\": {h_sites}, \"h_rows\": {}, \"m_rows\": {}}},",
+        sh.log_cols, lay0.a_data_rows, lay0.a_mask_base, lay0.a_rows, lay0.h_data_rows, lay0.h_mask_base, lay0.h_rows, lay0.m_rows()
+    );
+    let _ = writeln!(j, "      \"sources_rows\": [{}, {}],", bw.a.logical_rows(), bw.h.logical_rows());
+    let _ = writeln!(j, "      \"fold_rounds\": [{}],", usize_list(&bw.fold_rounds));
+    j.push_str("      \"rungs\": [\n");
+    let _ = writeln!(j, "        {},", rung_json("FIRST", bw.a.logical_rows() + bw.h.logical_rows(), bw.a, None, Some(bw.fold_rounds[0])));
+    let _ = writeln!(j, "        {},", rung_json("W2", bw.w2.logical_rows(), bw.w2, Some(bw.w2.physical_lanes()), Some(bw.fold_rounds[1])));
+    let _ = writeln!(j, "        {},", rung_json("W3", bw.w3.logical_rows(), bw.w3, Some(bw.w3.physical_lanes()), Some(bw.fold_rounds[2])));
+    let _ = writeln!(j, "        {}", rung_json("BASE", bw.w4.logical_rows(), bw.w4, Some(bw.w4.physical_lanes()), Some(0)));
+    j.push_str("      ],\n");
+    let _ = writeln!(j, "      \"source_shapes\": [{}, {}],", rung_json("A", bw.a.logical_rows(), bw.a, Some(bw.a.physical_lanes()), None), rung_json("H", bw.h.logical_rows(), bw.h, Some(bw.h.physical_lanes()), None));
+    let _ = writeln!(j, "      \"ordinary_payload_bytes\": {}", bt.ordinary_payload_bytes());
+    j.push_str("    },\n");
+
+    // ---- the stage segments' geometry in joint mode (`joint_in_geom` / `joint_out_geom`)
+    let jin = st.joint_in_geom(x.in_lay);
+    let jout = st.joint_out_geom(x.out_lay);
+    let ep = &st.in_spec;
+    let b_in = st.boundary_spec(0)?;
+    let b_out = st.boundary_spec(st.l())?;
+    let b_opened = jin.has_b_root || jout.has_b_root || !jout.closes.is_empty();
+    j.push_str("    \"stage_geometry_joint_mode\": {\n");
+    let in_close_names: [&str; 1] = ["X"];
+    let out_close_names: [&str; 0] = [];
+    for (name, g, close_names) in [("in_c", &jin, &in_close_names[..]), ("out_c", &jout, &out_close_names[..])] {
+        let lay = g.lay;
+        let closes: Vec<String> = g.closes.iter().zip(close_names.iter()).map(|((d, groups, rows), n)| format!("{{\"name\": {}, \"groups\": {groups}, \"rows\": {rows}, \"dim\": {}}}", js(n), dim_json(d))).collect();
+        if closes.len() != g.closes.len() {
+            return Err(format!("{name}: unnamed closing opening"));
+        }
+        let _ = writeln!(
+            j,
+            "      \"{name}\": {{\"segment_index\": {}, \"segment_total\": {}, \"segment_len\": {}, \"has_b_root\": {}, \"log_n\": {}, \"m_rows\": {}, \"a_rows\": {}, \"h_rows\": {}, \"a_groups\": {}, \"h_groups\": {}, \"stage_dim\": {}, \"closes\": [{}]}},",
+            g.index,
+            g.total,
+            g.len(),
+            g.has_b_root,
+            lay.log_n,
+            lay.m_rows(),
+            lay.a_rows,
+            lay.h_rows,
+            g.a_groups,
+            g.h_groups,
+            dim_json(&Dim::of(&lay.params)),
+            closes.join(", ")
+        );
+    }
+    let _ = writeln!(
+        j,
+        "      \"input_endpoint\": {{\"ep_data_rows\": {}, \"ep_rows\": {}, \"ep_log_n\": {}, \"inv_rate\": {}, \"checked_cols\": {}, \"words\": {}}},",
+        ep.data_rows(),
+        ep.commitment_rows(),
+        ep.params().log_cols,
+        ep.params().inv_rate,
+        ep.params().num_col_checks,
+        cp.in_ep_words()
+    );
+    let _ = writeln!(j, "      \"sequential_boundaries_opened\": {b_opened},");
+    let _ = writeln!(
+        j,
+        "      \"sequential_boundary_spec\": {{\"b_log_n\": {}, \"b_rows\": {}, \"b_data_rows\": {}, \"b_sites\": {}, \"in_row\": {}, \"out_row\": {}}}",
+        b_in.log_n(),
+        b_in.commitment_rows(),
+        b_in.data_rows(),
+        b_in.sites(),
+        b_in.mask_row(0)?,
+        b_out.mask_row(1)?
+    );
+    j.push_str("    },\n");
+
+    // ---- decoder query counts (leaf queries + Merkle path, per opened column)
+    let in_groups = decode_groups(&jin, &["X"])?;
+    let out_groups = decode_groups(&jout, &[])?;
+    let block_m = (x.leaf_q + MASK_PATH) * crate::zk::MASK_Q;
+    let (in_json, in_total) = decode_json(&in_groups, x.leaf_q, "          ");
+    let (out_json, out_total) = decode_json(&out_groups, x.leaf_q, "          ");
+    j.push_str("    \"decoder_queries\": {\n");
+    let _ = writeln!(j, "      \"leaf_queries_per_column\": {},", x.leaf_q);
+    let _ = writeln!(j, "      \"block_m\": {{\"rows\": {}, \"checked_cols\": {}, \"merkle_depth\": {MASK_PATH}, \"queries\": {block_m}}},", lay0.m_rows(), crate::zk::MASK_Q);
+    let _ = write!(j, "      \"in_c\": {{\n        \"groups\": [\n{in_json}        ],\n        \"queries\": {in_total}\n      }},\n");
+    let _ = write!(j, "      \"out_c\": {{\n        \"groups\": [\n{out_json}        ],\n        \"queries\": {out_total}\n      }}\n");
+    j.push_str("    },\n");
+
+    // ---- the longest single keyed-BLAKE3 input of a run: candidates from the opening
+    // dimensions (a transcript message is state 32 + le64 label length + label + le64 data
+    // length + data, an Fp2 16 bytes)
+    let framed = |label: &str, data: usize| 32 + 8 + label.len() + 8 + data;
+    let in_dim = Dim::of(&x.in_lay.params);
+    let out_dim = Dim::of(&x.out_lay.params);
+    let ep_dim = Dim::of(&ep.params());
+    let params_len = st.parameter_line()?.len();
+    let candidates: Vec<(String, &str, Option<usize>, usize)> = vec![
+        ("IN-C stage ZK-PCS prox vector".into(), "pcs-prox", Some(in_dim.vec), framed("pcs-prox", 16 * in_dim.vec)),
+        ("IN-C stage ZK-PCS group vector".into(), "pcs-vec", Some(in_dim.vec), framed("pcs-vec", 16 * in_dim.vec)),
+        ("OUT-C stage ZK-PCS prox vector".into(), "pcs-prox", Some(out_dim.vec), framed("pcs-prox", 16 * out_dim.vec)),
+        ("OUT-C stage ZK-PCS group vector".into(), "pcs-vec", Some(out_dim.vec), framed("pcs-vec", 16 * out_dim.vec)),
+        ("IN-C input endpoint ZK-PCS prox vector".into(), "pcs-prox", Some(ep_dim.vec), framed("pcs-prox", 16 * ep_dim.vec)),
+        ("block tower BASE masked message".into(), "b6b-base-masked-message", Some(bw.w4.width()), framed("b6b-base-masked-message", 16 * bw.w4.width())),
+        ("joint tower BASE masked message".into(), "b6b-base-masked-message", Some(jw.w4.width()), framed("b6b-base-masked-message", 16 * jw.w4.width())),
+        ("run header parameter line".into(), "parameters", None, framed("parameters", params_len)),
+    ];
+    let max_bytes = candidates.iter().map(|c| c.3).max().ok_or("no candidate")?;
+    let at_max: Vec<&(String, &str, Option<usize>, usize)> = candidates.iter().filter(|c| c.3 == max_bytes).collect();
+    let max_labels: Vec<&str> = at_max.iter().map(|c| c.1).collect();
+    let max_label = if max_labels.windows(2).all(|w| w[0] == w[1]) { js(max_labels[0]) } else { "null".to_string() };
+    let max_sites: Vec<String> = at_max.iter().map(|c| js(&c.0)).collect();
+    j.push_str("    \"longest_keyed_blake3_input\": {\n");
+    j.push_str("      \"candidates\": [\n");
+    for (k, (site, label, fp2, bytes)) in candidates.iter().enumerate() {
+        let comma = if k + 1 < candidates.len() { "," } else { "" };
+        let fp2_json = fp2.map(|v| v.to_string()).unwrap_or_else(|| "null".into());
+        let _ = writeln!(j, "        {{\"site\": {}, \"label\": {}, \"fp2_values\": {fp2_json}, \"bytes\": {bytes}}}{comma}", js(site), js(label));
+    }
+    j.push_str("      ],\n");
+    let _ = writeln!(j, "      \"max\": {{\"bytes\": {max_bytes}, \"label\": {max_label}, \"sites\": [{}]}}", max_sites.join(", "));
+    j.push_str("    },\n");
+
+    // ---- THE HEADER FAMILY: every (policy, n, chunk) a production request can carry
+    j.push_str(&header_family(x)?);
+    j.push_str("  }\n");
+    Ok(j)
+}
+
+/// **[D113] the header family**: for each registered category policy and each `n` of
+/// `1..=chunk size`, the request header's three words (shape, parameter line, chunk) read off a
+/// statement built by the classifier door itself (`ClassifyRunStatement::new_chunk`, as the
+/// verifier builds it), and the chunk words of multi-chunk posts (`n` = chunk size) from the
+/// chunk plan (`ChunkRef::derive`).
+fn header_family(x: &D113Inputs<'_>) -> Result<String, String> {
+    let p = x.p;
+    let sh = &p.sh;
+    let mut j = String::with_capacity(64 * 1024);
+    let mut shape_lens: Vec<usize> = Vec::new();
+    let mut chunk_lens: Vec<usize> = Vec::new();
+    let mut params_lens: Vec<usize> = Vec::new();
+    let mut fits_max = 0usize;
+    let policies = shieldstral_category_policies();
+    j.push_str("    \"header_family\": {\n");
+    let _ = writeln!(j, "      \"run_profile\": {},", js(p.profile));
+    let _ = writeln!(j, "      \"words\": [\"shape (run-shape)\", \"parameter line (parameters)\", \"chunk (classify-chunk)\"],");
+    let _ = writeln!(j, "      \"exported_request\": {{\"policy_id\": {}, \"n\": {}, \"chunk\": [{}], \"header_fits_lhs\": {}}},", js(&x.st.cp.policy.id), x.st.cp.n, u64_list(&chunk_words(&x.st.chunk())), x.header_fits_lhs);
+    j.push_str("      \"policies\": [\n");
+    for (pk, pol) in policies.iter().enumerate() {
+        let plan = super::chunk_plan(sh, pol, p.profile)?;
+        let build =|n: usize, total: usize, index: usize| -> Result<ClassifyRunStatement, String> {
+            ClassifyRunStatement::new_chunk(
+                RunShape::new(sh.clone(), p.layers.len(), p.profile)?,
+                x.ctx,
+                p.digests.clone(),
+                &p.model,
+                x.tables,
+                pol,
+                n,
+                Tier::R1_MVP,
+                [0u8; 32],
+                0,
+                total,
+                index,
+            )
+        };
+        let top = build(plan.size, plan.size, 0)?;
+        let top_line = top.parameter_line()?;
+        let top_fields = n_fields(&top.cp);
+        let mut template = top_line.clone();
+        if template.contains('{') || template.contains('}') {
+            return Err("parameter line carries a brace; the template placeholders would be ambiguous".into());
+        }
+        for ((key, val), ph) in top_fields.iter().zip(["{n}", "{item_length}", "{pad_positions}", "{verdict_row}"]) {
+            if template.matches(val.as_str()).count() != 1 {
+                return Err(format!("{}: the field {key:?} is not once in the parameter line", pol.id));
+            }
+            template = template.replacen(val.as_str(), &format!("{key}{ph} "), 1);
+        }
+        let mut rows = Vec::with_capacity(plan.size);
+        let mut substitution_ok = true;
+        for n in 1..=plan.size {
+            let st = build(n, n, 0)?;
+            let line = st.parameter_line()?;
+            let mut expect = top_line.clone();
+            for ((_, from), (_, to)) in top_fields.iter().zip(n_fields(&st.cp).iter()) {
+                expect = expect.replacen(from.as_str(), to.as_str(), 1);
+            }
+            if expect != line {
+                substitution_ok = false;
+            }
+            let shape = st.shape_bytes();
+            let chunk = st.chunk();
+            let cb = chunk.bytes();
+            let fits = 64 + (shape.len() + line.len() + cb.len() + 84);
+            shape_lens.push(shape.len());
+            chunk_lens.push(cb.len());
+            params_lens.push(line.len());
+            fits_max = fits_max.max(fits);
+            rows.push(format!(
+                "          {{\"n\": {n}, \"shape_len\": {}, \"params_len\": {}, \"chunk_len\": {}, \"header_fits_lhs\": {fits}, \"item_length\": {}, \"pad_positions\": {}, \"verdict_row\": {}, \"shape_words_u64\": [{}], \"chunk_words_u64\": [{}]}}",
+                shape.len(),
+                line.len(),
+                cb.len(),
+                st.cp.item_len(),
+                st.cp.pad_positions(),
+                st.cp.verdict_row(),
+                u64_list(&st.shape_words()),
+                u64_list(&chunk_words(&chunk))
+            ));
+        }
+        // the chunk words of a post longer than one chunk: every chunk holds `n` = chunk size
+        let mut by_count: Vec<(usize, usize, usize)> = Vec::new(); // (count, min total, max total)
+        let mut all_full = true;
+        let mut max_count = 0usize;
+        for total in 1..=D113_CHUNK_SUMMARY_MAX_TOTAL {
+            let ranges = chunk_ranges(total, plan)?;
+            max_count = max_count.max(ranges.len());
+            for index in 0..ranges.len() {
+                let c = ChunkRef::derive(total, index, plan)?;
+                let want = if total < plan.size { total } else { plan.size };
+                if c.b - c.a != want || c.bytes().len() != 56 {
+                    all_full = false;
+                }
+                chunk_lens.push(c.bytes().len());
+            }
+            if total >= plan.size {
+                match by_count.iter_mut().find(|(k, _, _)| *k == ranges.len()) {
+                    Some(e) => e.2 = total,
+                    None => by_count.push((ranges.len(), total, total)),
+                }
+            }
+        }
+        let mut examples = Vec::new();
+        for (count, lo, hi) in by_count.iter().filter(|(k, _, _)| *k <= D113_CHUNK_EXAMPLE_MAX_COUNT) {
+            let totals: Vec<usize> = if lo == hi { vec![*lo] } else { vec![*lo, *hi] };
+            for total in totals {
+                let words: Vec<String> = (0..*count)
+                    .map(|i| ChunkRef::derive(total, i, plan).map(|c| format!("[{}]", u64_list(&chunk_words(&c)))))
+                    .collect::<Result<_, _>>()?;
+                examples.push(format!("          {{\"count\": {count}, \"total\": {total}, \"chunk_words_u64\": [{}]}}", words.join(", ")));
+            }
+        }
+        // a multi-chunk request is the n = chunk size header with its own chunk word: checked
+        // on the last chunk of the smallest two-chunk post, built by the door
+        let two = by_count.iter().find(|(k, _, _)| *k == 2).ok_or("no two-chunk total")?;
+        let last = build(plan.size, two.1, 1)?;
+        let multi_ok = last.shape_bytes() == top.shape_bytes() && last.parameter_line()? == top_line && last.chunk() == ChunkRef::derive(two.1, 1, plan)?;
+        let comma = if pk + 1 < policies.len() { "," } else { "" };
+        let _ = writeln!(j, "        {{");
+        let _ = writeln!(j, "          \"policy_id\": {},", js(&pol.id));
+        let _ = writeln!(j, "          \"p0\": {}, \"s\": {}, \"chunk_size\": {}, \"chunk_overlap\": {}, \"n_min\": 1, \"n_max\": {},", pol.prefix.len(), pol.suffix.len(), plan.size, plan.overlap, plan.size);
+        let _ = writeln!(j, "          \"params_line_at_n_max\": {},", js(&top_line));
+        let _ = writeln!(j, "          \"params_template\": {},", js(&template));
+        let _ = writeln!(j, "          \"params_substitution_ok\": {substitution_ok},");
+        let _ = writeln!(j, "          \"multi_chunk_header_equals_n_max_header\": {multi_ok},");
+        let _ = writeln!(j, "          \"by_n\": [\n{}\n          ],", rows.join(",\n"));
+        let _ = writeln!(
+            j,
+            "          \"chunks\": {{\"total_range\": [1, {D113_CHUNK_SUMMARY_MAX_TOTAL}], \"count_range\": [1, {max_count}], \"index_range\": [0, {}], \"every_chunk_holds_min_of_total_and_size\": {all_full}, \"examples_up_to_count\": {D113_CHUNK_EXAMPLE_MAX_COUNT}, \"examples\": [\n{}\n          ]}}",
+            max_count.saturating_sub(1),
+            examples.join(",\n")
+        );
+        let _ = writeln!(j, "        }}{comma}");
+    }
+    j.push_str("      ],\n");
+    let range = |v: &[usize]| format!("[{}, {}]", v.iter().min().copied().unwrap_or(0), v.iter().max().copied().unwrap_or(0));
+    let _ = writeln!(j, "      \"shape_len_range\": {},", range(&shape_lens));
+    let _ = writeln!(j, "      \"params_len_range\": {},", range(&params_lens));
+    let _ = writeln!(j, "      \"chunk_len_range\": {},", range(&chunk_lens));
+    let _ = writeln!(j, "      \"header_fits_lhs_max\": {fits_max},");
+    let _ = writeln!(j, "      \"lq_min\": {}", 1usize << 20);
+    j.push_str("    }\n");
+    Ok(j)
+}
+
 /// CPU-only deterministic exporter of the deployed Profile J (v1 / v2) statement & config.
 pub fn classify_export_j_config_command(args: &[String]) -> i32 {
     let f = match flags(
@@ -629,7 +1170,7 @@ pub fn classify_export_j_config_command(args: &[String]) -> i32 {
             "--min-bits",
             "--out",
         ],
-        &[],
+        &["--extended"],
     ) {
         Ok(f) => f,
         Err(e) => {

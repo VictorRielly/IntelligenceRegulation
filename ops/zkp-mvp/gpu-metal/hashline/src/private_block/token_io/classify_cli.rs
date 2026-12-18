@@ -306,6 +306,9 @@ pub(crate) fn load_export(path: &Path) -> Result<ExportPublic, String> {
 fn load_export_for(path: &Path, f: &[(String, String)]) -> Result<ExportPublic, String> {
     if let Some(block) = w16r2::selected_w16b6b_block(f)? {
         w16r2::load_export_w16b6b(path, block)
+    } else if w16r2::wants_joint_v2_prod(f) {
+        // [D113] the J v2 production run profile, only behind its own explicit switch
+        w16r2::load_export_joint_v2_prod(path)
     } else if w16r2::wants_joint_v2(f) {
         w16r2::load_export_joint_v2(path)
     } else if w16r2::wants_joint(f) {
@@ -429,7 +432,8 @@ fn render(p: &ExportPublic, st: &ClassifyRunStatement, label: &str, writer: Writ
         "{{\n \"schema\": {},\n \"scope\": {},\n \"statement_written_by\": {},\n \"run_profile\": {},\n \"block_profile\": {},\n \"blocks\": {},\n \"export_variant\": {},\n \"trained_statement_identity\": {},\n \"policy\": {},\n \"verdict\": {},\n \"verdict_bit\": {},\n \"threshold_c\": {},\n \"yes_id\": {},\n \"no_id\": {},\n \"template_prefix_ids\": {},\n \"template_suffix_ids\": {},\n \"content_length_n\": {},\n \"chunk\": {{\"index\": {}, \"count\": {}, \"range\": [{}, {}], \"content_total\": {}, \"chunk_size\": {}, \"overlap\": {}, \"split\": \"end-aligned (DESIGN v2.2 13.1); a short content is one chunk of its length (v2.4 15)\"}},\n \"T\": {},\n \"item_length\": {},\n \"pad_id\": {},\n \"pad_positions\": {},\n \"verdict_row\": {},\n \"control_ids_below\": {},\n \"tokenizer\": {},\n \"margin_vector_digest\": {},\n \"margin_scale\": {:e},\n \"tied_source\": {},\n \"embedding_digest\": {},\n \"bos\": {},\n \"final_norm\": {{\"g0\": {}, \"cn\": {}, \"tn\": {}, \"ceps\": {}}},\n \"classifier_profile_digest\": {},\n \"rulings\": {},\n \"context_label\": {},\n \"context\": {},\n \"input_token_endpoint_root\": {},\n \"whole_run_floor_bits\": {},\n \"parameter_line\": {}\n}}\n",
         js(CLASSIFY_STATEMENT_SCHEMA),
         // [A25] a W16R2 development profile's statement says what it is
-        js(if st.is_joint() { "W16B6J public-content development proof using compact revision 2 blocks and one joint boundary opening." } else if super::super::shape::is_w16b6b_profile(st.sh().profile) {w16r2::B6B_DEV_SCOPE} else if w16r2::is_dev(st.profile()) { w16r2::DEV_SCOPE } else { "a classifier proof (DESIGN_CLASSIFIER v2.4, rung R-C3): the approved integer model's verdict on hidden content under a pre-registered policy; the margin row and the embedding re-derived from the pinned tied tensor; one external endpoint; the verdict bit and the content length are public (D45); a short item's trailing positions hold the public pad id; NOT a privacy acceptance" }),
+        // ([D113] the J v2 production profile's, checked first; every other scope is unchanged)
+        js(if st.profile() == super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_PROD_JV2 { w16r2::JV2_PROD_SCOPE } else if st.is_joint() { "W16B6J public-content development proof using compact revision 2 blocks and one joint boundary opening." } else if super::super::shape::is_w16b6b_profile(st.sh().profile) {w16r2::B6B_DEV_SCOPE} else if w16r2::is_dev(st.profile()) { w16r2::DEV_SCOPE } else { "a classifier proof (DESIGN_CLASSIFIER v2.4, rung R-C3): the approved integer model's verdict on hidden content under a pre-registered policy; the margin row and the embedding re-derived from the pinned tied tensor; one external endpoint; the verdict bit and the content length are public (D45); a short item's trailing positions hold the public pad id; NOT a privacy acceptance" }),
         js(writer.text()),
         js(st.profile()),
         js(st.sh().profile),
@@ -776,7 +780,7 @@ pub fn classify_prove_command(args: &[String]) -> i32 {
         eprintln!("zk60_classify prove: {CONTENT_ON_COMMAND_LINE}");
         return 2;
     }
-    let f = match flags(args, &["--export", "--tables", "--policy", "--content-file", "--chunk", "--seq", "--seq-dir", "--out", "--owner-dir", "--label"], &[w16r2::DEV_W16R2_SWITCH,w16r2::DEV_W16B6B_SWITCH,w16r2::DEV_W16B6B_V2_SWITCH,w16r2::DEV_W16B6J_SWITCH,w16r2::DEV_W16B6J_V2_SWITCH]) {
+    let f = match flags(args, &["--export", "--tables", "--policy", "--content-file", "--chunk", "--seq", "--seq-dir", "--out", "--owner-dir", "--label"], &[w16r2::DEV_W16R2_SWITCH,w16r2::DEV_W16B6B_SWITCH,w16r2::DEV_W16B6B_V2_SWITCH,w16r2::DEV_W16B6J_SWITCH,w16r2::DEV_W16B6J_V2_SWITCH,w16r2::PROD_W16B6J_V2_SWITCH]) {
         Ok(f) => f,
         Err(e) => {
             eprintln!("zk60_classify prove: {e}");
@@ -1286,7 +1290,7 @@ fn door_statement(p: &ExportPublic, tables: &super::classify_tied::BoundClassifi
 
 /// `zk60_classify verify ...`
 pub fn classify_verify_command(args: &[String]) -> i32 {
-    let f = match flags(args, &["--export", "--tables", "--policy", "--artifact", "--expect-statement", "--label", "--min-bits"], &[w16r2::DEV_W16R2_SWITCH,w16r2::DEV_W16B6B_SWITCH,w16r2::DEV_W16B6B_V2_SWITCH,w16r2::DEV_W16B6J_SWITCH,w16r2::DEV_W16B6J_V2_SWITCH]) {
+    let f = match flags(args, &["--export", "--tables", "--policy", "--artifact", "--expect-statement", "--label", "--min-bits"], &[w16r2::DEV_W16R2_SWITCH,w16r2::DEV_W16B6B_SWITCH,w16r2::DEV_W16B6B_V2_SWITCH,w16r2::DEV_W16B6J_SWITCH,w16r2::DEV_W16B6J_V2_SWITCH,w16r2::PROD_W16B6J_V2_SWITCH]) {
         Ok(f) => f,
         Err(e) => {
             eprintln!("zk60_classify verify: {e}");
@@ -1335,7 +1339,7 @@ pub fn classify_input_owner_command(args: &[String]) -> i32 {
         eprintln!("zk60_classify input-owner: {CONTENT_ON_COMMAND_LINE}");
         return 2;
     }
-    let f = match flags(args, &["--export", "--tables", "--policy", "--artifact", "--expect-statement", "--label", "--min-bits", "--decommitment", "--content-file"], &[w16r2::DEV_W16R2_SWITCH,w16r2::DEV_W16B6B_SWITCH,w16r2::DEV_W16B6B_V2_SWITCH,w16r2::DEV_W16B6J_SWITCH,w16r2::DEV_W16B6J_V2_SWITCH]) {
+    let f = match flags(args, &["--export", "--tables", "--policy", "--artifact", "--expect-statement", "--label", "--min-bits", "--decommitment", "--content-file"], &[w16r2::DEV_W16R2_SWITCH,w16r2::DEV_W16B6B_SWITCH,w16r2::DEV_W16B6B_V2_SWITCH,w16r2::DEV_W16B6J_SWITCH,w16r2::DEV_W16B6J_V2_SWITCH,w16r2::PROD_W16B6J_V2_SWITCH]) {
         Ok(f) => f,
         Err(e) => {
             eprintln!("zk60_classify input-owner: {e}");
@@ -1370,7 +1374,7 @@ pub fn classify_input_owner_command(args: &[String]) -> i32 {
 /// own token count, is required and is checked against the chunk runs
 /// ([`aggregate_label`]) before any label is printed.
 pub fn classify_label_command(args: &[String]) -> i32 {
-    let f = match flags(args, &["--export", "--tables", "--policy", "--runs", "--expect-statement", "--expect-total", "--label", "--min-bits"], &[w16r2::DEV_W16R2_SWITCH,w16r2::DEV_W16B6B_SWITCH,w16r2::DEV_W16B6B_V2_SWITCH,w16r2::DEV_W16B6J_SWITCH,w16r2::DEV_W16B6J_V2_SWITCH]) {
+    let f = match flags(args, &["--export", "--tables", "--policy", "--runs", "--expect-statement", "--expect-total", "--label", "--min-bits"], &[w16r2::DEV_W16R2_SWITCH,w16r2::DEV_W16B6B_SWITCH,w16r2::DEV_W16B6B_V2_SWITCH,w16r2::DEV_W16B6J_SWITCH,w16r2::DEV_W16B6J_V2_SWITCH,w16r2::PROD_W16B6J_V2_SWITCH]) {
         Ok(f) => f,
         Err(e) => {
             eprintln!("zk60_classify label: {e}");
@@ -1512,5 +1516,60 @@ fn joint_trained_guest_renders_approved_52_token_parameters() -> Result<(), Stri
     assert_eq!(line.len(), 2469);
     assert_eq!(format!("{:x}", Sha256::digest(line.as_bytes())),
         "286eaf560d5a88add0a06ae68f20bc952dff95e60ae733e44aa9cdb8c7ea72a9");
+    Ok(())
+}
+
+/// **[D113]** on the registered Shieldstral guest export: the production switch loads the same
+/// blocks (the same digests, the same V3 shape) as the dev v2 switch under its own run profile and
+/// trained identity, and the statement a verifier renders differs from dev v2's only in the
+/// profile string, the trained identity, the classifier profile digest over the profile string,
+/// the parameter line's profile string and the scope.
+#[cfg(test)]
+#[test]
+#[ignore = "requires the registered Shieldstral guest export and original tied tensor"]
+fn d113_jv2_production_guest_renders_jv2s_statement_with_its_own_label() -> Result<(), String> {
+    let export = PathBuf::from(std::env::var_os("ZK60_JOINT_TEST_GUEST_EXPORT")
+        .ok_or("missing ZK60_JOINT_TEST_GUEST_EXPORT")?);
+    refuse_prover_private_entries(&export)?;
+    let (prod, dev) = (super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_PROD_JV2, super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV_V2);
+    let pp = load_export_for(&export, &[(w16r2::PROD_W16B6J_V2_SWITCH.to_owned(), String::new())])?;
+    let pd = load_export_for(&export, &[(w16r2::DEV_W16B6J_V2_SWITCH.to_owned(), String::new())])?;
+    assert_eq!((pp.profile, pd.profile), (prod, dev));
+    assert_eq!(pp.sh, pd.sh);
+    assert_eq!(pp.layers, pd.layers);
+    assert_eq!(pp.digests, pd.digests);
+    assert_ne!(pp.model.identity(), pd.model.identity());
+    let policy = policy_by_id("shieldstral-1.0-3b-moderate-sexual/1")?;
+    let label = CLASSIFY_LABELS[0];
+    let build = |p: &ExportPublic| -> Result<(ClassifyRunStatement, super::classify_tied::BoundClassifierTables), String> {
+        let tables = super::classify_tied::load_tied_classifier_tables(p, &export, &export.join("token_io"), &policy)?;
+        let ctx = stack_context(&p.ex.variant, &p.layers, label)?;
+        let st = ClassifyRunStatement::new_chunk(
+            RunShape::new(p.sh.clone(), p.layers.len(), p.profile)?, ctx, p.digests.clone(),
+            &p.model, &tables, &policy, 55, Tier::R1_MVP, [7; 32], 0, 55, 0,
+        )?;
+        Ok((st, tables))
+    };
+    let ((sp, _), (sd, _)) = (build(&pp)?, build(&pd)?);
+    assert!(sp.is_joint() && sd.is_joint());
+    assert_eq!(sp.shape_bytes(), sd.shape_bytes());
+    assert_eq!(sp.chunk().bytes(), sd.chunk().bytes());
+    assert_eq!(sp.whole_run(), sd.whole_run());
+    assert_eq!(sp.stage_lines()?, sd.stage_lines()?);
+    assert_eq!(sp.public_statement(), sd.public_statement());
+    assert_eq!(sp.parameter_line()?, sd.parameter_line()?.replacen(dev, prod, 1));
+    assert_ne!(sp.transcript()?.state(), sd.transcript()?.state());
+    let (rp, rd) = (render(&pp, &sp, label, Writer::Verifier)?, render(&pd, &sd, label, Writer::Verifier)?);
+    let (lp, ld): (Vec<&str>, Vec<&str>) = (rp.lines().collect(), rd.lines().collect());
+    assert_eq!(lp.len(), ld.len());
+    let mut differ = Vec::new();
+    for (a, b) in lp.iter().zip(ld.iter()) {
+        if a != b {
+            let key = a.trim_start().split('"').nth(1).unwrap_or("").to_string();
+            differ.push(key);
+        }
+    }
+    assert_eq!(differ, ["scope", "run_profile", "trained_statement_identity", "classifier_profile_digest", "parameter_line"]);
+    assert!(rp.contains(&js(w16r2::JV2_PROD_SCOPE)));
     Ok(())
 }

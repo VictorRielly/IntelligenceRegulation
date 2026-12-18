@@ -704,6 +704,8 @@ pub(crate) fn pre_f12_successor(profile: &str) -> Option<String> {
         W16B6B_SHIELD_T128_H24
             | super::run::RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV
             | super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV
+            // [D113] the J v2 production classifier run ID is a post-F12 `/1` as well
+            | super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_PROD_JV2
     ) {
         return None;
     }

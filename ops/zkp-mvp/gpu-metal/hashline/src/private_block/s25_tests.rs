@@ -906,7 +906,8 @@ fn every_hash_input_kind_of_every_registered_profile_is_printed_with_its_length(
     // joint-boundary accounting requires its real 26-block geometry (measured
     // here at L = joint_boundary::BLOCKS, never skipped)
     for (p, sh) in super::token_io::classify::registered_classify_runs() {
-        let l = if matches!(p, super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV | super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV_V2) {
+        // [D113] + the J v2 production profile (a joint run, measured at its 26 blocks too)
+        let l = if matches!(p, super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV | super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV_V2 | super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_PROD_JV2) {
             super::joint_boundary::BLOCKS
         } else {
             2

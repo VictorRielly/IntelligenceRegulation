@@ -40,6 +40,20 @@ pub(crate) const DEV_W16B6J_SWITCH: &str = "--dev-w16b6j-public-content-only";
 pub(crate) const DEV_W16B6J_V2_SWITCH: &str = "--dev-w16b6j-v2-public-content-only";
 pub(crate) const B6B_DEV_SCOPE: &str = "W16B6B unregistered public-content development proof with a compact A/H tower and W16B1 boundaries. Not production or a privacy acceptance.";
 
+/// **[D113] the switch** that opts one command into the J v2 PRODUCTION classifier run profile
+/// (`run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_PROD_JV2`, Victor's ruling D113 (1)). J v2's
+/// path byte for byte (the dev v2 switch's loader, blocks, joint mode and salted leaves), with the
+/// production run profile string and [`JV2_PROD_SCOPE`]. Never a default: a command without it
+/// is byte for byte what it was, and it admits no development switch beside it. D63 governs
+/// production use (D112).
+pub(crate) const PROD_W16B6J_V2_SWITCH: &str = "--w16b6j-v2-production";
+
+/// **[D113] the statement's `scope` under the J v2 production run profile.** Rendered into the
+/// run's `statement.json`, which the verifier re-renders and compares byte for byte (B-3); it
+/// enters no transcript absorb and no digest. Factual and permanent: no status word, and no
+/// privacy claim.
+pub(crate) const JV2_PROD_SCOPE: &str = "a classifier proof under the J v2 production run profile (D113): protocol J v2 with one joint boundary opening and salted-column leaves (D109); the approved integer model's verdict on the content under a pre-registered policy; the margin row and the embedding re-derived from the pinned tied tensor; one external endpoint; the verdict bit and the content length are public (D45); a short item's trailing positions hold the public pad id";
+
 /// the statement's `scope` under a W16R2 development profile (every other profile keeps the
 /// scope it had, byte for byte)
 pub(crate) const DEV_SCOPE: &str = "a DEVELOPMENT classifier proof (lane A25) under the UNREGISTERED W16R2 development run profile (blocks at W16R2_SHIELD_T128_H24: D59 rate 1/2, Q 280): for PUBLIC development content only; not registered for real content (efficiency plan A10 awaits the W16R2 privacy gate on GPU-made bundles, D60's conditions and Victor's ruling); the approved integer model's verdict on the content under a pre-registered policy; the margin row and the embedding re-derived from the pinned tied tensor; one external endpoint; the verdict bit and the content length are public (D45); NOT a privacy acceptance; not production (D63)";
@@ -133,9 +147,33 @@ pub(crate) fn load_export_joint_v2(path: &Path) -> Result<ExportPublic, String> 
         .map(|(public, _)| public)
 }
 
+/// [D113] whether a command's flags carry the J v2 production switch
+pub(crate) fn wants_joint_v2_prod(f: &[(String, String)]) -> bool {
+    flag(f, PROD_W16B6J_V2_SWITCH).is_some()
+}
+
+/// **[D113] the digest pass under the J v2 PRODUCTION classifier run profile**: J v2's loader
+/// ([`load_export_joint_v2`]: the same seed map to `W16B6B_SHIELD_T128_H24_V3`, the same blocks,
+/// the same digests), selecting the production run profile instead of the dev v2 one
+pub(crate) fn load_export_joint_v2_prod(path: &Path) -> Result<ExportPublic, String> {
+    use super::super::super::shape::W16B6B_SHIELD_T128_H24_V3;
+    let select_run = |shape: &Shape| {
+        if shape.profile != W16B6B_SHIELD_T128_H24_V3 {
+            return Err("J v2 production classifier requires salted-leaf compact revision 3 blocks".into());
+        }
+        Ok(super::super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_PROD_JV2)
+    };
+    ExportPublic::load_keeping_at(path, |seed| w16b6b_dev_seed_of(seed, W16B6B_SHIELD_T128_H24_V3), select_run, false)
+        .map(|(public, _)| public)
+}
+
 pub(crate) fn selected_w16b6b_block(f: &[(String, String)]) -> Result<Option<&'static str>, String> {
     let v1 = flag(f, DEV_W16B6B_SWITCH).is_some();
     let v2 = flag(f, DEV_W16B6B_V2_SWITCH).is_some();
+    // [D113] the production switch stands alone (checked first; without it nothing below moves)
+    if wants_joint_v2_prod(f) && [v1, v2, wants_w16r2(f), wants_joint(f), wants_joint_v2(f)].into_iter().any(|on| on) {
+        return Err(format!("{PROD_W16B6J_V2_SWITCH} selects the J v2 production profile alone; no development profile switch may accompany it"));
+    }
     if [v1, v2, wants_w16r2(f), wants_joint(f), wants_joint_v2(f)].into_iter().filter(|on| *on).count() > 1 { return Err("choose one development profile".into()); }
     Ok(if v2 { Some(super::super::super::shape::W16B6B_SHIELD_T128_H24_V2) }
        else if v1 { Some(super::super::super::shape::W16B6B_SHIELD_T128_H24) } else { None })
@@ -247,4 +285,143 @@ fn joint_profile_uses_its_own_run_selector_and_the_revision_two_block() {
     assert_eq!(matches_v2.len(), 1);
     assert_eq!(matches_v2[0].1.profile, shape::W16B6B_SHIELD_T128_H24_V3);
     assert_eq!(matches_v2[0].1.hash_tag().leaf_rule(), zkp_core::hashtag::LeafRule::SaltedColumn);
+}
+
+// [D113] the J v2 production classifier run profile's tests (test code only)
+#[cfg(test)]
+#[test]
+fn d113_the_jv2_production_profile_is_registered_additively_and_names_only_jv2s_block_shape() {
+    use super::super::super::{run, shape};
+    use zkp_core::hashtag::LeafRule;
+    let prod = run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_PROD_JV2;
+    let dev = run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV_V2;
+    // the string: the ruled bytes, 74 long as dev v2's (an 86-byte transcript constructor, so the
+    // Lean `startMsg` length lemmas hold), differing from dev v2 in the label only
+    assert_eq!(prod, "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16b6j-prod-jv2/1");
+    assert_eq!((prod.len(), dev.len()), (74, 74));
+    assert_eq!(b"hashline-v1/".len() + prod.len(), 86);
+    let stem = "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16b6j-";
+    assert_eq!((prod.strip_prefix(stem), dev.strip_prefix(stem)), (Some("prod-jv2/1"), Some("dev-only/2")));
+    // its own block map (J v2's V3 block, salted leaves); never a development profile
+    assert_eq!(run::jv2_prod_classify_block(prod), Some(shape::W16B6B_SHIELD_T128_H24_V3));
+    assert_eq!(run::w16r2_dev_classify_block(dev), Some(shape::W16B6B_SHIELD_T128_H24_V3));
+    for other in [dev, run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV, run::RUN_PROFILE_CLASSIFY_R13_SHIELD_T128, run::RUN_PROFILE_CLASSIFY_W16R2_SHIELD_T128_DEV] {
+        assert_eq!(run::jv2_prod_classify_block(other), None, "{other}");
+        assert_ne!(other, prod);
+    }
+    assert_eq!(run::w16r2_dev_classify_block(prod), None);
+    assert!(!is_dev(prod) && run::is_classify_run_profile(prod));
+    assert!(!run::CLASSIFY_RUN_PROFILES.contains(&prod));
+    assert!(!run::ACCURACY_CLASSIFY_RUN_PROFILES.iter().any(|(r, _)| *r == prod));
+    assert!(!run::W16R2_DEV_CLASSIFY_RUN_PROFILES.iter().any(|(r, _)| *r == prod));
+    assert!(run::d55_run_profile(prod).is_none());
+    // a post-F12 `/1`: not a retired version, and its would-be `/2` is no registered profile
+    assert_eq!(shape::pre_f12_successor(prod), None);
+    // J v2's chunk plan and tied source
+    assert_eq!(super::super::classify::chunk_overlap_of(prod).unwrap(), super::super::classify::chunk_overlap_of(dev).unwrap());
+    assert_eq!(super::super::classify_tied::TiedSource::of_run_profile(prod).unwrap(), super::super::classify_tied::TiedSource::of_run_profile(dev).unwrap());
+    assert_eq!(super::super::classify_tied::min_bits_floor(prod), super::super::classify_tied::min_bits_floor(dev));
+    // the census registry: once, at J v2's block shape
+    let registry = super::super::classify::registered_classify_runs();
+    let mine: Vec<_> = registry.iter().filter(|(p, _)| *p == prod).collect();
+    let theirs: Vec<_> = registry.iter().filter(|(p, _)| *p == dev).collect();
+    assert_eq!((mine.len(), theirs.len()), (1, 1));
+    assert_eq!(mine[0].1, theirs[0].1);
+    assert_eq!(mine[0].1.profile, shape::W16B6B_SHIELD_T128_H24_V3);
+    assert_eq!(mine[0].1.hash_tag().leaf_rule(), LeafRule::SaltedColumn);
+    // CS-7: admitted over J v2's block shape only
+    RunShape::new(mine[0].1.clone(), 26, prod).expect("the V3 shape under the J v2 production profile");
+    let v1_block = registry.iter().find(|(p, _)| *p == run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV).expect("J v1").1.clone();
+    let e = RunShape::new(v1_block, 26, prod).expect_err("the revision 2 block under the production profile");
+    assert!(e.contains("ruling CS-7"), "{e}");
+}
+
+#[cfg(test)]
+#[test]
+fn d113_the_production_switch_selects_alone_and_is_never_implied() {
+    let f = |names: &[&str]| names.iter().map(|n| ((*n).to_owned(), String::new())).collect::<Vec<_>>();
+    let dev_switches = [DEV_W16R2_SWITCH, DEV_W16B6B_SWITCH, DEV_W16B6B_V2_SWITCH, DEV_W16B6J_SWITCH, DEV_W16B6J_V2_SWITCH];
+    assert!(!dev_switches.contains(&PROD_W16B6J_V2_SWITCH));
+    assert!(!PROD_W16B6J_V2_SWITCH.contains("dev"));
+    // without the switch nothing selects production
+    assert!(!wants_joint_v2_prod(&f(&[])));
+    for s in dev_switches {
+        assert!(!wants_joint_v2_prod(&f(&[s])), "{s} implies production");
+    }
+    // alone: production only (no development selector fires)
+    let alone = f(&[PROD_W16B6J_V2_SWITCH]);
+    assert!(wants_joint_v2_prod(&alone));
+    assert!(!wants_joint_v2(&alone) && !wants_joint(&alone) && !wants_w16r2(&alone));
+    assert_eq!(selected_w16b6b_block(&alone).unwrap(), None);
+    // beside any development switch, in either order: refused by name
+    for s in dev_switches {
+        for pair in [[PROD_W16B6J_V2_SWITCH, s], [s, PROD_W16B6J_V2_SWITCH]] {
+            let e = selected_w16b6b_block(&f(&pair)).expect_err("production beside a development switch");
+            assert!(e.contains(PROD_W16B6J_V2_SWITCH), "{e}");
+        }
+    }
+    // the existing single development selections are unchanged
+    for s in dev_switches {
+        assert!(selected_w16b6b_block(&f(&[s])).is_ok(), "{s}");
+    }
+    // the loader under the switch is the production one (a missing export is refused by the loader)
+    assert!(load_export_joint_v2_prod(Path::new("not-an-export")).is_err());
+}
+
+#[cfg(test)]
+#[test]
+fn d113_the_production_scope_is_factual_and_claims_no_privacy() {
+    let s = JV2_PROD_SCOPE;
+    for word in ["D113", "D109", "D45", "J v2", "salted-column leaves", "pre-registered policy", "the verdict bit and the content length are public"] {
+        assert!(s.contains(word), "the scope does not name {word:?}");
+    }
+    let lower = s.to_lowercase();
+    for word in ["pending", "not yet", "privacy", "private", "hidden", "zero-knowledge", "zero knowledge", "development", "dev-only", "unregistered", "\"", "\\"] {
+        assert!(!lower.contains(word), "the scope carries {word:?}");
+    }
+    assert!(s.is_ascii());
+    assert_ne!(s, B6B_DEV_SCOPE);
+    assert_ne!(s, DEV_SCOPE);
+}
+
+/// **[D113] J v2's code path, byte for byte, but the profile string**: at the census statement
+/// (L = 26, synthetic tables, J v2's block shape) the production and dev v2 statements share the
+/// shape word, the chunk word, the stage lines, the whole-run accounting, the stage geometries
+/// and every boundary, and the parameter line differs only by the profile string; the transcript
+/// (its domain), the trained statement identity and the digests over them are each its own.
+#[cfg(test)]
+#[test]
+fn d113_the_production_statement_is_jv2s_with_its_own_label() {
+    use super::super::super::run;
+    use super::super::{stage_in_c, stage_out_c};
+    let (prod, dev) = (run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_PROD_JV2, run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV_V2);
+    let l = super::super::super::joint_boundary::BLOCKS;
+    let (sp, _, _) = super::super::classify::census_classify_statement(prod, l);
+    let (sd, _, _) = super::super::classify::census_classify_statement(dev, l);
+    assert_eq!((sp.profile(), sd.profile()), (prod, dev));
+    assert!(sp.is_joint() && sd.is_joint());
+    assert_eq!(sp.sh(), sd.sh());
+    assert_eq!(sp.l(), sd.l());
+    assert_eq!(sp.shape_bytes(), sd.shape_bytes());
+    assert_eq!(sp.chunk().bytes(), sd.chunk().bytes());
+    assert_eq!(sp.whole_run(), sd.whole_run());
+    assert_eq!(sp.stage_lines().unwrap(), sd.stage_lines().unwrap());
+    assert_eq!(sp.in_spec.digest(), sd.in_spec.digest());
+    assert_eq!(sp.public_statement(), sd.public_statement());
+    let (lp, ld) = (sp.parameter_line().unwrap(), sd.parameter_line().unwrap());
+    assert_eq!(lp.len(), ld.len());
+    assert_eq!(ld.matches(dev).count(), 1);
+    assert_eq!(lp, ld.replacen(dev, prod, 1));
+    for j in 0..=l {
+        let (bp, bd) = (sp.boundary_spec(j).unwrap(), sd.boundary_spec(j).unwrap());
+        assert_eq!((bp.mask_row(0).unwrap(), bp.mask_row(1).unwrap(), bp.commitment_rows()), (bd.mask_row(0).unwrap(), bd.mask_row(1).unwrap(), bd.commitment_rows()));
+    }
+    let (ip, id) = (stage_in_c::layout(sp.sh(), &sp.cp), stage_in_c::layout(sd.sh(), &sd.cp));
+    assert_eq!(sp.joint_in_geom(&ip).len(), sd.joint_in_geom(&id).len());
+    let (op, od) = (stage_out_c::layout(sp.sh(), &sp.cp), stage_out_c::layout(sd.sh(), &sd.cp));
+    assert_eq!(sp.joint_out_geom(&op).len(), sd.joint_out_geom(&od).len());
+    // its own transcript domain and identity
+    assert_ne!(sp.model_identity(), sd.model_identity());
+    assert_ne!(sp.transcript().unwrap().state(), sd.transcript().unwrap().state());
+    assert_ne!(sp.schedule_digest().unwrap(), sd.schedule_digest().unwrap());
 }

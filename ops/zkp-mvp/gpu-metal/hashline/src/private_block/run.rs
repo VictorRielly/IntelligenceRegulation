@@ -191,6 +191,21 @@ pub(crate) const RUN_PROFILE_CLASSIFY_W16B6B_SHIELD_T128_DEV_V2: &str = "hashlin
 pub(crate) const RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV: &str = "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16b6j-dev-only/1";
 /// [D109] Salted-leaf J v2 development classifier run profile (single-query `H_leaf(salt || col_bytes)`).
 pub(crate) const RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV_V2: &str = "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16b6j-dev-only/2";
+/// **[D113] THE J v2 PRODUCTION CLASSIFIER RUN PROFILE** (Victor's ruling D113 (1), 2026-12-17):
+/// the J v2 classifier run (joint mode, D109 salted-column leaves, blocks at
+/// `W16B6B_SHIELD_T128_H24_V3`) with every parameter of
+/// [`RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_DEV_V2`] and its own label. Its own string (D17), so
+/// its own transcript domain and trained statement identity; the keys are the block profile's,
+/// as for every classifier run. 74 bytes, the dev v2 string's length, so its transcript
+/// constructor is 86 bytes (s25's W-2 census measures it). Registered additively: no list that
+/// names an existing profile moves, and a command selects it only behind the explicit
+/// `--w16b6j-v2-production` switch (`token_io/classify_w16r2.rs`), never by default; D63 governs
+/// production use (D112).
+pub(crate) const RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_PROD_JV2: &str = "hashline-zk-mr1/private-classify-run-shieldstral-3b-t128-w16b6j-prod-jv2/1";
+/// [D113] the block profile the J v2 production classifier run profile names (`None`: not it)
+pub(crate) fn jv2_prod_classify_block(run: &str) -> Option<&'static str> {
+    (run == RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_PROD_JV2).then_some(super::shape::W16B6B_SHIELD_T128_H24_V3)
+}
 pub(crate) const W16R2_DEV_CLASSIFY_RUN_PROFILES: [(&str, &str); 1] = [(RUN_PROFILE_CLASSIFY_W16R2_SHIELD_T128_DEV, super::shape::W16R2_SHIELD_T128_H24)];
 /// **[A25] TEST BUILDS ONLY:** the W16R2 development classifier run at the W16R2 development
 /// rung (`W16R2_RUNG_H24`, T32, width 384), the counterpart of
@@ -228,6 +243,10 @@ pub(crate) fn is_classify_run_profile(p: &str) -> bool {
         return true;
     }
     if is_w16r2_dev_classify_run_profile(p) {
+        return true;
+    }
+    // [D113] the J v2 production classifier run profile (on no existing list)
+    if jv2_prod_classify_block(p).is_some() {
         return true;
     }
     CLASSIFY_RUN_PROFILES.contains(&p)
@@ -395,6 +414,10 @@ fn registered_block_shape(profile: &str, sh: &Shape) -> Option<Result<Shape, Str
     // [A25] the W16R2 DEVELOPMENT classifier run profiles (unregistered, not for real content),
     // rebuilt through the same door as the R13 classifier's
     if let Some(block) = w16r2_dev_classify_block(profile) {
+        return Some(Shape::accuracy_trained(block, &cal, sh.f_e, sh.accuracy_gate_shift));
+    }
+    // [D113] the J v2 production classifier run profile, rebuilt through the same door as J v2 dev's
+    if let Some(block) = jv2_prod_classify_block(profile) {
         return Some(Shape::accuracy_trained(block, &cal, sh.f_e, sh.accuracy_gate_shift));
     }
     // D90 / D109: opt-in 8B compact+J31 development blocks-only run profiles (unregistered, D63)
@@ -696,6 +719,10 @@ impl RunStatement {
         }
         // [A25] nor a W16R2 development classifier run profile
         if is_w16r2_dev_classify_run_profile(rs.profile) {
+            return Err(format!("private run: {} is a classifier run profile; a blocks-only run statement may not carry it", rs.profile));
+        }
+        // [D113] nor the J v2 production classifier run profile
+        if jv2_prod_classify_block(rs.profile).is_some() {
             return Err(format!("private run: {} is a classifier run profile; a blocks-only run statement may not carry it", rs.profile));
         }
         // RULING CS-4: the endpoint policy against the run's shape
