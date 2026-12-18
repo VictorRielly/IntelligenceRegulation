@@ -40,14 +40,20 @@ earlier design and are kept as history.
       Lean theorem. In Lean the premises are shown to hold together at a run of the production
       shape (n = 55) with synthetic weights and two different admissible inputs.
     - No premise ties the request header to the model run: the theorem holds for any header with a
-      production request's word lengths, whichever run it is paired with.
-    - The model shows that a simulator exists; it does not show that the simulator is efficient
-      (the review notes non-computable canonical choices in its construction).
-    - The model's pure copies of the encoders are tied to the deployed encoders in one direction
-      only (if the deployed encoder accepts, so does the copy), on accepting runs.
+      production request's word lengths, whichever run it is paired with. Nothing ties the header's
+      contents (policy, parameters, chunk, digests) or the published chunk geometry to the run.
+    - The simulator is the honest prover run on a stand-in input with the same public result. It is
+      proved to exist; nothing is proved about its running time.
+    - Lean proves that every admissible input of the production-shaped example has an accepted honest
+      receipt. It computes none, and that example has synthetic weights.
+    - The theorem is about a model: the hash is a random oracle, the prover's coins are ideal, and the
+      match with the Rust rests on tests, exports and reading, not on proof.
+    - Where several positions share the largest softmax score, the model's honest prover may mark any
+      of them, while the Rust marks the first. Completeness, zero knowledge and semantic hiding are
+      proved for the model's choice; soundness and binding do not depend on it.
 
-  **D63 is met for J v2 SUV, with limits (Victor, Dec 18, D114).** The limits are the four items above
-  and one more: Lean has no honest prover run at the production-shaped example. The ruling covers this
+  **D63 is met for J v2 SUV, with limits (Victor, Dec 18, D114).** The limits are the six items
+  above (wording corrected 2026-12-18, after reviews by GPT Sol and GPT Astra). The ruling covers this
   profile only, deploys nothing, and leaves the app on its installed profile. What was checked first, on
   the scope Victor set (D112, D113):
     - Done: the J v2 production run profile is registered in the Rust, behind its own switch and never
