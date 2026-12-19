@@ -77,7 +77,10 @@ entry there, where its limits are stated.
     older forms than the code's defaults (Lean theorems of 2026-11-28 and 29 say the two forms give the same results:
     for the table evaluation up to a whole run of the installed profile, for the opening check, and for the code's
     integer folds of the embedding table and of the weight matrices; the model's run-level verifier is not switched
-    to the last two), nothing in Lean speaks about the Rust binary itself, and there is no compiled Lean verifier.
+    to the last two), nothing in Lean speaks about the compiled Rust program, and there is no compiled Lean verifier.
+    A few functions of the Rust source are proved equal to their Lean models: the core field operations, one weight
+    kernel and, since 2026-12-19, three functions that read field elements from a receipt
+    ([record](results/zk60_wire_field_reader/README.md)). The rest of the verifier is not.
   - For the profile the app runs (W16R2), the shape of the 26 layers, single-block soundness, the run-level statement
     and (since 2026-11-29) the honest prover, the refusal cover and zero knowledge are merged, so the approved
     production statement is proved about a Lean model of this profile too, with the same kind of limits as R13's

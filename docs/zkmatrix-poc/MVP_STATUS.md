@@ -47,6 +47,20 @@ receipt with the root given out earlier. This is a functional result, not a spee
 record. It does not establish that a set of inputs is complete or genuine, and no
 privacy statement covers early roots together with later receipts.
 
+**First pieces of the shipped verifier proved against Lean (2026-12-19 UTC) [PROVED by GPT Sol
+in Lean; replayed and read by Claude].** Three small functions that read field elements from a
+receipt (`Reader::take::<8>`, `Reader::fp` and `Reader::fp2` in
+`hashline/src/private_block/wire.rs`) return exactly what the executable Lean model says, for
+every input and every cursor position, including which error is returned and where the cursor
+then stands. The theorems are about the production source at revision `a15678441`, translated by
+Charon and Aeneas. They rely on that translation, on models of a few Rust library calls and on
+Lean's three standard axioms. Each piece was replayed from a clean checkout, and a version with one
+deliberately wrong line fails. Together with the field operations and the weight kernel of Dec 3,
+these are the only parts of the Rust with such a proof. The rest of the verifier, and the compiled
+program itself, are still covered by tests and reading only. The next function, which reads a list of
+such values, cannot be translated as it is written; a survey of all such places comes first. Record
+and one-command replay: [results/zk60_wire_field_reader](../../results/zk60_wire_field_reader/README.md).
+
 **Anyone can rebuild the programs byte for byte (2026-12-19 UTC).**
 `scripts/build_zk60_classify.sh REPOSITORY REVISION NEW_OUTPUT_DIRECTORY` builds the
 Metal prover and the CPU verifier from one exact revision. For `a15678441`, three
