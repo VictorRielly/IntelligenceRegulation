@@ -60,8 +60,8 @@ for package in "$spike"/.lake/packages/*/.lake/build/lib/lean; do
     LEAN_PATH="$LEAN_PATH:$package"
 done
 
-rustc --version | rg -F 'rustc 1.102.0-nightly (739adecd4 2026-11-24)'
-lean --version | rg -F 'version 4.34.1, arm64-apple-darwin'
+rustc --version | grep -F 'rustc 1.102.0-nightly (739adecd4 2026-11-24)'
+lean --version | grep -F 'version 4.34.1, arm64-apple-darwin'
 export ZK60_GUARD_HISTORY="$scratch/guard-history.jsonl"
 
 python3 "$repo/scripts/zk60_resource_guard.py" run --class build --label wire-field-replay \

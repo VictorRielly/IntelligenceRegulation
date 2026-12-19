@@ -6,7 +6,7 @@ At Rust revision `a156784412119eb19ebdbed4b1b42abf9bb28bc7`, `Reader::take::<8>`
 
 ## Replay
 
-Use the D102 tool directory on an Apple-silicon Mac with Lean 4.34.1, Python 3 and `rg`. It must have the pinned Aeneas release and its bundled Charon, Rust nightly `nightly-2026-11-25-aarch64-apple-darwin`, and the patched Lean library built at `work/lean_v434` with the D102 dependencies. [Toolchain preparation and pins](../zk60_agy_d102c_spike_20261203/README.md)
+Use the D102 tool directory on an Apple-silicon Mac with Lean 4.34.1 and Python 3. It must have the pinned Aeneas release and its bundled Charon, Rust nightly `nightly-2026-11-25-aarch64-apple-darwin`, and the patched Lean library built at `work/lean_v434` with the D102 dependencies. [Toolchain preparation and pins](../zk60_agy_d102c_spike_20261203/README.md)
 
 ```sh
 bash results/zk60_wire_field_reader/replay.sh /path/to/d102-aeneas-spike
