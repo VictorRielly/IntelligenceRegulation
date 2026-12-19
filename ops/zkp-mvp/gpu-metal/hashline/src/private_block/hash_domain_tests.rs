@@ -428,6 +428,7 @@ fn every_absorb_label_on_the_path_is_in_the_table() {
         // [A24] the classifier CLI's resident servers (a `#[path]` child of classify_cli.rs);
         // they absorb nothing
         ("token_io/classify_serve.rs", include_str!("token_io/classify_serve.rs")),
+        ("token_io/classify_serve_prepared.rs", include_str!("token_io/classify_serve_prepared.rs")),
         // [A25] the W16R2 development classifier profile (a `#[path]` child of classify_cli.rs);
         // it absorbs nothing
         ("token_io/classify_w16r2.rs", include_str!("token_io/classify_w16r2.rs")),
@@ -514,8 +515,9 @@ fn every_absorb_label_on_the_path_is_in_the_table() {
     // W16B6B: + block_compact, token_io/compact_wire, wire/compact;
     // W16B6J: + joint_boundary, token_io/classify_joint, token_io/classify_joint_run,
     // token_io/compact_wire/joint, wire/joint (56 -> 61);
-    // J config export: + token_io/classify_j_config_export (61 -> 62)
-    assert_eq!(followed, 62, "the scanned files' production modules moved");
+    // J config export: + token_io/classify_j_config_export (61 -> 62).
+    // Prepared inputs: + token_io/classify_serve_prepared (62 -> 63).
+    assert_eq!(followed, 63, "the scanned files' production modules moved");
     // TOKEN I/O ROUND 12: the classifier header's two labels are absorbed ONLY
     // by a classifier run's header (`ClassifyRunStatement::transcript`) and by
     // the run capture's rebuild of that header; the shared table, and so every

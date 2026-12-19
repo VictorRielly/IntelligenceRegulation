@@ -28,7 +28,6 @@ use super::*;
 use std::io::{BufRead, Read, Write};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
-use zkp_core::rng::ZkRng;
 
 const COMMAND: &str = "classify-serve-prepared";
 const PREPARED_FLAGS: [&str; 8] = [
@@ -65,12 +64,11 @@ struct Epoch {
 
 impl Epoch {
     fn new() -> Result<Self, String> {
-        let mut rng = ZkRng::from_os(b"hashline/classify-prepared-epoch/v1")
-            .map_err(|_| "epoch entropy unavailable")?;
         let mut nonce = [0; 32];
-        for word in nonce.chunks_exact_mut(8) {
-            word.copy_from_slice(&rng.next_u64().to_le_bytes());
-        }
+        // The epoch name is public and independent of each proof's random draws.
+        std::fs::File::open("/dev/urandom")
+            .and_then(|mut source| source.read_exact(&mut nonce))
+            .map_err(|_| "epoch entropy unavailable")?;
         Ok(Self {
             id: hex(&nonce),
             phase: Phase::Idle,

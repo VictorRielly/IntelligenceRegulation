@@ -1969,6 +1969,7 @@ fn production_sources() -> Vec<(String, String)> {
             ("src/private_block/token_io/classify_cli.rs", "src/private_block/token_io/classify_batch.rs"),
             // [A24] the classifier CLI's resident servers (`serve`, `check-serve`)
             ("src/private_block/token_io/classify_cli.rs", "src/private_block/token_io/classify_serve.rs"),
+            ("src/private_block/token_io/classify_serve.rs", "src/private_block/token_io/classify_serve_prepared.rs"),
             // [A25] the W16R2 development classifier profile (behind its CLI switch)
             ("src/private_block/token_io/classify_cli.rs", "src/private_block/token_io/classify_w16r2.rs"),
             // J v2/v1 read-only config export (zero hash calls, zero RNG, zero protocol behavior change)
@@ -1989,8 +1990,9 @@ fn production_sources() -> Vec<(String, String)> {
     // W16B6B: + block_compact, token_io/compact_wire, wire/compact;
     // W16B6J: + joint_boundary, token_io/classify_joint, token_io/classify_joint_run,
     // token_io/compact_wire/joint, wire/joint (58 -> 63);
-    // J config export: + token_io/classify_j_config_export (63 -> 64)
-    assert_eq!(graph.files.len(), 64, "the path's production files are no longer the 64 this census was written against");
+    // J config export: + token_io/classify_j_config_export (63 -> 64).
+    // Prepared inputs: + token_io/classify_serve_prepared (64 -> 65).
+    assert_eq!(graph.files.len(), 65, "the path's production files are no longer the 65 this census was written against");
     graph.files.into_iter().map(|(f, _)| {
         let t = source(&f);
         (f, t)
@@ -3151,7 +3153,7 @@ fn no_profile_on_this_path_can_obtain_a_generator_other_than_from_the_operating_
 #[test]
 fn r18_the_census_reads_the_batch_files_through_their_path_lines() {
     let scanned: Vec<String> = production_sources().into_iter().map(|(p, _)| p).collect();
-    for f in ["src/private_block/token_io/classify_cli.rs", "src/private_block/token_io/classify_batch.rs", "src/private_block/token_io/classify_batch_plan.rs", "src/private_block/token_io/classify_serve.rs", "src/private_block/token_io/classify_w16r2.rs"] {
+    for f in ["src/private_block/token_io/classify_cli.rs", "src/private_block/token_io/classify_batch.rs", "src/private_block/token_io/classify_batch_plan.rs", "src/private_block/token_io/classify_serve.rs", "src/private_block/token_io/classify_serve_prepared.rs", "src/private_block/token_io/classify_w16r2.rs"] {
         assert_eq!(scanned.iter().filter(|p| p.as_str() == f).count(), 1, "{f} is not scanned exactly once by the census (REVIEW A5 finding 2): {scanned:?}");
     }
     assert!(!scanned.iter().any(|p| p.ends_with("_tests.rs")), "a test module is scanned as production text: {scanned:?}");
