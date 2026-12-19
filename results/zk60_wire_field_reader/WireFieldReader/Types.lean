@@ -26,19 +26,26 @@ namespace wire_field_reader
 @[reducible]
 def Fp := Std.U64
 
+/-- [wire_field_reader::Fp2]
+    Source: 'src/lib.rs', lines 8:0-11:1
+    Visibility: public -/
+structure Fp2 where
+  c0 : Fp
+  c1 : Fp
+
 /-- [wire_field_reader::Reader]
-    Source: 'src/lib.rs', lines 8:0-11:1 -/
+    Source: 'src/lib.rs', lines 18:0-21:1 -/
 structure Reader where
   bytes : Slice Std.U8
   pos : Std.Usize
 
 /-- [wire_field_reader::{wire_field_reader::Reader<'_0>}::take::{closure#1}]
-    Source: 'src/lib.rs', lines 16:72-16:113 -/
+    Source: 'src/lib.rs', lines 26:72-26:113 -/
 @[reducible]
 def Reader.take.closure_1 (K : Std.Usize) := Unit
 
 /-- [wire_field_reader::{wire_field_reader::Reader<'_0>}::take::{closure}]
-    Source: 'src/lib.rs', lines 15:49-15:75 -/
+    Source: 'src/lib.rs', lines 25:49-25:75 -/
 @[reducible]
 def Reader.take.closure (K : Std.Usize) := Slice Std.U8
 

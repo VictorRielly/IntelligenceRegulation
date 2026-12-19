@@ -191,13 +191,11 @@ theorem reader_take8_refines (bytes : Slice Std.U8) (pos : Std.Usize) :
   · have absent : bytes.length < pos.val + 8 := Nat.lt_of_not_ge h
     simp [reader_take8, take8_truncated bytes pos absent, observeTake8, take8Spec, h]
 
-/-- Covers the value, refusal reason and resulting cursor for every modeled slice and cursor.
-    Noncanonical data consumes eight bytes before the check refuses it. -/
-theorem reader_fp_refines (bytes : Slice Std.U8) (pos : Std.Usize) :
-    (do
-      let (r, next) ← reader_fp bytes pos
-      ok (observeFp r, next.val)) =
-      ok (fpSpec bytes pos.val) := by
+/-- This form keeps the exact Rust result and updated reader for composing reads. -/
+private theorem fp_result (bytes : Slice Std.U8) (pos : Std.Usize) :
+    ∃ (result : core.result.Result Fp String) (next : Std.Usize),
+      Reader.fp ⟨bytes, pos⟩ = ok (result, ⟨bytes, next⟩) ∧
+      (observeFp result, next.val) = fpSpec bytes pos.val := by
   by_cases h : pos.val + 8 ≤ bytes.length
   · obtain ⟨a, next, hRead, hBytes, hNext⟩ := take8_success bytes pos h
     have word := fromLEBytes_value a
@@ -210,21 +208,75 @@ theorem reader_fp_refines (bytes : Slice Std.U8) (pos : Std.Usize) :
     · have hCmp : ¬ P.val ≤ ZK60.Exec.leNat (toExecBytes ((bytes.val.drop pos.val).take 8)) := by
         rw [modulus]
         omega
-      simp [reader_fp, Reader.fp, lift, hRead, core.result.Result.Insts.CoreOpsTry.branch,
-        hCmp, observeFp, fpSpec, take8Spec, h, canonical, word, hNext]
+      refine ⟨.Ok (core.num.U64.from_le_bytes a), next, ?_, ?_⟩
+      · simp [Reader.fp, lift, hRead, core.result.Result.Insts.CoreOpsTry.branch, word, hCmp]
+      · simp [observeFp, fpSpec, take8Spec, h, canonical, word, hNext]
     · have hCmp : P.val ≤ (core.num.U64.from_le_bytes a).val := by
         rw [modulus, word]
         omega
-      simp [reader_fp, Reader.fp, lift, hRead, core.result.Result.Insts.CoreOpsTry.branch,
-        hCmp, core.convert.IntoFrom.into,
-        convert_noncanonical, observeFp, fpSpec, take8Spec, h, canonical, hNext]
+      refine ⟨.Err "private block wire: noncanonical field word", next, ?_, ?_⟩
+      · simp [Reader.fp, lift, hRead, core.result.Result.Insts.CoreOpsTry.branch,
+          hCmp, core.convert.IntoFrom.into, convert_noncanonical]
+      · simp [observeFp, fpSpec, take8Spec, h, canonical, hNext]
   · have absent : bytes.length < pos.val + 8 := Nat.lt_of_not_ge h
-    simp [reader_fp, Reader.fp, lift, take8_truncated bytes pos absent,
+    refine ⟨.Err "private block wire: truncated frame", pos, ?_, ?_⟩
+    · simp [Reader.fp, take8_truncated bytes pos absent, core.result.Result.Insts.CoreOpsTry.branch,
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual]
+    · simp [observeFp, fpSpec, take8Spec, h]
+
+/-- Covers the value, refusal reason and resulting cursor for every modeled slice and cursor.
+    Noncanonical data consumes eight bytes before the check refuses it. -/
+theorem reader_fp_refines (bytes : Slice Std.U8) (pos : Std.Usize) :
+    (do
+      let (r, next) ← reader_fp bytes pos
+      ok (observeFp r, next.val)) =
+      ok (fpSpec bytes pos.val) := by
+  obtain ⟨r, next, read, result⟩ := fp_result bytes pos
+  simpa [reader_fp, read] using congrArg ok result
+
+/-- Two sequential field reads, short-circuiting with the cursor of the first failure. -/
+def fp2Spec (bytes : Slice Std.U8) (pos : Nat) : Except String ZK60.Exec.Fp2 × Nat :=
+  match fpSpec bytes pos with
+  | (.error err, next) => (.error err, next)
+  | (.ok first, next) =>
+    match fpSpec bytes next with
+    | (.error err, last) => (.error err, last)
+    | (.ok second, last) => (.ok ⟨first, second⟩, last)
+
+private def observeFp2 (r : core.result.Result Fp2 String) : Except String ZK60.Exec.Fp2 :=
+  match r with
+  | .Ok x => .ok ⟨⟨UInt64.ofNat x.c0.val⟩, ⟨UInt64.ofNat x.c1.val⟩⟩
+  | .Err e => .error e
+
+/-- Establishes component order and the exact result and cursor for both error paths. -/
+theorem reader_fp2_refines (bytes : Slice Std.U8) (pos : Std.Usize) :
+    (do
+      let (r, next) ← reader_fp2 bytes pos
+      ok (observeFp2 r, next.val)) =
+      ok (fp2Spec bytes pos.val) := by
+  obtain ⟨result, next, firstRead, firstSpec⟩ := fp_result bytes pos
+  unfold fp2Spec
+  rw [← firstSpec]
+  cases result with
+  | Err err =>
+    simp [reader_fp2, Reader.fp2, firstRead, observeFp, observeFp2,
       core.result.Result.Insts.CoreOpsTry.branch,
-      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
-      observeFp, fpSpec, take8Spec, h]
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual]
+  | Ok first =>
+    obtain ⟨secondResult, last, secondRead, secondSpec⟩ := fp_result bytes next
+    simp only [observeFp]
+    rw [← secondSpec]
+    cases secondResult with
+    | Err err =>
+      simp [reader_fp2, Reader.fp2, firstRead, secondRead, observeFp, observeFp2,
+        core.result.Result.Insts.CoreOpsTry.branch,
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual]
+    | Ok second =>
+      simp [reader_fp2, Reader.fp2, firstRead, secondRead, observeFp, observeFp2, Fp2.new,
+        core.result.Result.Insts.CoreOpsTry.branch]
 
 #print axioms reader_take8_refines
 #print axioms reader_fp_refines
+#print axioms reader_fp2_refines
 
 end WireFieldReader

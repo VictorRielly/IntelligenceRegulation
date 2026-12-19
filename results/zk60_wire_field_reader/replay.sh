@@ -95,7 +95,7 @@ import sys
 
 text = Path(sys.argv[1]).read_text()
 allowed = {'propext', 'Classical.choice', 'Quot.sound'}
-for theorem in ('reader_take8_refines', 'reader_fp_refines'):
+for theorem in ('reader_take8_refines', 'reader_fp_refines', 'reader_fp2_refines'):
     report = re.search(rf"^'WireFieldReader\.{theorem}' depends on axioms: \[(.*)\]$", text, re.M)
     if report is None or set(report[1].split(', ')) - allowed:
         sys.exit(f'Unexpected axiom report for {theorem}: {text}')

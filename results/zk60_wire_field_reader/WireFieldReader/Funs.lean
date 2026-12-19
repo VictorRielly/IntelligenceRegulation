@@ -40,8 +40,14 @@ def alloc.string.String.Insts.CoreConvertFromShared0Str : core.convert.From
     Visibility: public -/
 @[global_simps, irreducible] def P : Std.U64 := 18446744069414584321#u64
 
+/-- [wire_field_reader::{wire_field_reader::Fp2}::new]:
+    Source: 'src/lib.rs', lines 15:4-15:56
+    Visibility: public -/
+def Fp2.new (c0 : Fp) (c1 : Fp) : Result Fp2 := do
+  ok { c0, c1 }
+
 /-- [wire_field_reader::{wire_field_reader::Reader<'_0>}::take::{impl core::ops::function::FnOnce<(core::array::TryFromSliceError,), &'_2 str> for wire_field_reader::{wire_field_reader::Reader<'_0>}::take::{closure#1}<'_0, '_1, '_2, K>}::call_once]:
-    Source: 'src/lib.rs', lines 16:72-16:113 -/
+    Source: 'src/lib.rs', lines 26:72-26:113 -/
 def
   Reader.take.closure_1.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorShared2Str.call_once
   {K : Std.Usize} (c : Reader.take.closure_1 K)
@@ -51,7 +57,7 @@ def
   ok (toStr "private block wire: truncated frame")
 
 /-- Trait implementation: [wire_field_reader::{wire_field_reader::Reader<'_0>}::take::{impl core::ops::function::FnOnce<(core::array::TryFromSliceError,), &'_2 str> for wire_field_reader::{wire_field_reader::Reader<'_0>}::take::{closure#1}<'_0, '_1, '_2, K>}]
-    Source: 'src/lib.rs', lines 16:72-16:113 -/
+    Source: 'src/lib.rs', lines 26:72-26:113 -/
 @[reducible]
 def
   Reader.take.closure_1.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorShared2Str
@@ -62,7 +68,7 @@ def
 }
 
 /-- [wire_field_reader::{wire_field_reader::Reader<'_0>}::take::{impl core::ops::function::FnOnce<(&'_3 usize,), bool> for wire_field_reader::{wire_field_reader::Reader<'_0>}::take::{closure}<'_0, '_1, '_2, K>}::call_once]:
-    Source: 'src/lib.rs', lines 15:49-15:75 -/
+    Source: 'src/lib.rs', lines 25:49-25:75 -/
 def
   Reader.take.closure.Insts.CoreOpsFunctionFnOnceTupleShared3UsizeBool.call_once
   {K : Std.Usize} (c : Reader.take.closure K) (tupled_args : Std.Usize) :
@@ -72,7 +78,7 @@ def
   ok (tupled_args <= i)
 
 /-- Trait implementation: [wire_field_reader::{wire_field_reader::Reader<'_0>}::take::{impl core::ops::function::FnOnce<(&'_3 usize,), bool> for wire_field_reader::{wire_field_reader::Reader<'_0>}::take::{closure}<'_0, '_1, '_2, K>}]
-    Source: 'src/lib.rs', lines 15:49-15:75 -/
+    Source: 'src/lib.rs', lines 25:49-25:75 -/
 @[reducible]
 def Reader.take.closure.Insts.CoreOpsFunctionFnOnceTupleShared3UsizeBool (K :
   Std.Usize) : core.ops.function.FnOnce (Reader.take.closure K) Std.Usize Bool
@@ -82,7 +88,7 @@ def Reader.take.closure.Insts.CoreOpsFunctionFnOnceTupleShared3UsizeBool (K :
 }
 
 /-- [wire_field_reader::{wire_field_reader::Reader<'_0>}::take]:
-    Source: 'src/lib.rs', lines 14:4-19:5 -/
+    Source: 'src/lib.rs', lines 24:4-29:5 -/
 def Reader.take
   (K : Std.Usize) (self : Reader) :
   Result ((core.result.Result (Array Std.U8 K) String) × Reader)
@@ -123,7 +129,7 @@ def Reader.take
     ok (r1, self)
 
 /-- [wire_field_reader::{wire_field_reader::Reader<'_0>}::fp]:
-    Source: 'src/lib.rs', lines 20:4-26:5 -/
+    Source: 'src/lib.rs', lines 30:4-36:5 -/
 def Reader.fp
   (self : Reader) : Result ((core.result.Result Fp String) × Reader) := do
   let (r, self1) ← Reader.take 8#usize self
@@ -145,8 +151,33 @@ def Reader.fp
         Fp (core.convert.FromSame String) residual
     ok (r1, self1)
 
+/-- [wire_field_reader::{wire_field_reader::Reader<'_0>}::fp2]:
+    Source: 'src/lib.rs', lines 37:4-39:5 -/
+def Reader.fp2
+  (self : Reader) : Result ((core.result.Result Fp2 String) × Reader) := do
+  let (r, self1) ← Reader.fp self
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let (r1, self2) ← Reader.fp self1
+    let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+    match cf1 with
+    | core.ops.control_flow.ControlFlow.Continue val1 =>
+      let f ← Fp2.new val val1
+      ok (core.result.Result.Ok f, self2)
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      let r2 ←
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          Fp2 (core.convert.FromSame String) residual
+      ok (r2, self2)
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    let r1 ←
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        Fp2 (core.convert.FromSame String) residual
+    ok (r1, self1)
+
 /-- [wire_field_reader::reader_take8]:
-    Source: 'src/lib.rs', lines 29:0-33:1
+    Source: 'src/lib.rs', lines 42:0-46:1
     Visibility: public -/
 def reader_take8
   (bytes : Slice Std.U8) (pos : Std.Usize) :
@@ -156,13 +187,23 @@ def reader_take8
   ok (result, reader.pos)
 
 /-- [wire_field_reader::reader_fp]:
-    Source: 'src/lib.rs', lines 35:0-39:1
+    Source: 'src/lib.rs', lines 48:0-52:1
     Visibility: public -/
 def reader_fp
   (bytes : Slice Std.U8) (pos : Std.Usize) :
   Result ((core.result.Result Fp String) × Std.Usize)
   := do
   let (result, reader) ← Reader.fp { bytes, pos }
+  ok (result, reader.pos)
+
+/-- [wire_field_reader::reader_fp2]:
+    Source: 'src/lib.rs', lines 54:0-58:1
+    Visibility: public -/
+def reader_fp2
+  (bytes : Slice Std.U8) (pos : Std.Usize) :
+  Result ((core.result.Result Fp2 String) × Std.Usize)
+  := do
+  let (result, reader) ← Reader.fp2 { bytes, pos }
   ok (result, reader.pos)
 
 end wire_field_reader
