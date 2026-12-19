@@ -1,5 +1,52 @@
 # Where the MVP stands, in plain words
 
+**Current technical summary — 2026-12-19 UTC.** This summary supersedes the older speed and work-priority summaries below; the dated history is retained.
+
+J v2 SUV's two D63 statements are proved in Lean, with public premises, in
+`ZkDecSeal.jDeployedSUV_productionReadyL15`. The published core is `6fa3b4b88`.
+The six limits listed in the Dec 18 seal entry below still apply: the script-based
+production-weight certificate, simulator running time, request-header binding,
+synthetic-weight honest example, Rust correspondence and internal-value correspondence.
+The softmax first-maximum tie correction is included in that published core.
+D114 records the console's ruling; Victor's own confirmation remains on
+[his decision list](VICTOR_ONLY.md). This is not a deployment or privacy acceptance.
+The installed app still uses its older profile with `production: false`.
+
+The fresh alternating J v1/J v2 batch comparison is complete and independently
+reviewed. On one M3 Ultra, with six prover lanes and 48 steady requests per arm:
+
+| J v2 measurement | First arm | Second arm |
+| --- | ---: | ---: |
+| Padded positions proved per second | 25.70 | 25.76 |
+| Content tokens proved per second | 3.44 | 3.45 |
+| Requests per minute | 12.05 | 12.07 |
+| Batch wall time divided by requests | 4.98 s | 4.97 s |
+| Median native service | 28.68 s | 28.49 s |
+| Median native submission to proof | 99.35 s | 99.48 s |
+| Mean separate CPU verification | 7.17 s | 7.18 s |
+
+The roughly five-second figure is inverse throughput, not response latency.
+Requests arrived as one 48-request wave, with native submissions staggered over
+about 72 seconds. Receipts were about 31.31 MB; the checker floor remains 97 bits.
+J v1 measured 25.70/25.78 padded positions/s: nearly identical in this run,
+not a general equivalence claim. One contended proving attempt was excluded and
+retried; all five attempts and all 270 receipt checks were retained. Qualification
+covers the sampled steady-proving and checking windows, not continuous machine
+isolation. See the [dated measurement scope](../../research/zkp-efficiency/JV2_BATCH_20261219.md).
+
+The engineering direction is now to follow FlashProve's released design for a
+separately specified receipt relation, retaining public Lean proofs and verifiers.
+The first specification uses token inputs, public weights and one auditor per
+batch. Its model arithmetic and verdict relation are separately versioned;
+agreement with J v2 would be evaluation evidence, not an assumed theorem.
+Model preparation, unchanged toy reproduction and the new security statements
+remain open. No 100 or 1,000 tokens/s result is claimed. Existing prover
+optimization is no longer the active work order; see [current assignments](WORK_ORDER.md).
+
+---
+
+## Earlier summary and dated history
+
 **The short answer, Nov 26, 06:16 UTC, refreshed Nov 30, 15:36 UTC** [written by Claude, the co-coordinator; every figure is
 repeated from the dated entry named beside it, where its limits are]. The dated entries follow this
 block. The numbered sections 1 to 4 at the end of the page were written in September about an

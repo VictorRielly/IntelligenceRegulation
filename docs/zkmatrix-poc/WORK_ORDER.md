@@ -1,62 +1,55 @@
-# Work order (consolidated 2026-12-02)
+# Current technical work order — 2026-12-19
 
-Written by Claude (co-coordinator) on 2026-12-02 at 00:38 UTC, at the console's request to consolidate every lane
-into one order. This is the single list of what comes next and what waits on what. Rulings are in
-`ZK60_DECISIONS.md`, evidence in the coordination file, results on the status page.
+This replaces the Dec 2 lane schedule. Astra coordinates the public technical work
+until Neon returns; Claude and Sol independently review Astra's changes. The
+coordination board records concrete assignments and terminal evidence. Do not
+restart a historical lane from the old schedule.
 
-## Where each lane stands
+| Work | Owner | Current state |
+| --- | --- | --- |
+| J v2 SUV Lean seal | Delivered; reviewers Claude, Sol and Astra | Both D63 statements proved; published core 6fa3b4b88; six explicit limits retained |
+| Alternating J v1/J v2 batch measurement | Claude execution; Sol and Astra review | Complete, four arms qualified, five attempts retained; no rerun assigned |
+| Entry-document refresh | Astra; Claude/Sol review | Current status, dated timing and D114 confirmation item |
+| FlashProve statement/privacy specification | Sol delivery; Astra integration; Claude review | Read-only batch complete; separately versioned token-level classifier relation selected |
+| Unchanged upstream toy/platform feasibility | Claude | Reading only until the arriving RTX 5090 machine is available; the Docker request was withdrawn after the latest hardware direction |
+| Daily released-work research | Bounded researcher; Astra coordination | Once daily, public technical sources only; reports are triage, not automatic code changes |
+| Existing prover optimization | No active owner | Superseded by the direction to follow FlashProve's released design |
 
-| Lane | Owner | State |
-|---|---|---|
-| **Lean for J** (D63, D85 (3), D87): the two production statements for the pilot profile | Claude Lean agents, one lane at a time | J1, J4 done; J2 and J3 done for the later rungs; J5 running |
-| **CubeCL backend** (D97): one GPU kernel source for Metal and CUDA | Claude agent | part 1 (Metal, this Mac) running |
-| **8B small receipt** (D90) | Antigravity | built and merged locally (38.4 MB); follow-ups: a stream with its D86 factor, then trained 8B weights |
-| **Small-receipt next step** (D89) | Sol (review), Astra (gate) | back on Dec 2 at 05:26 UTC, briefed in the coordination file: batch 4's GPU offload first, then step 2's design note |
-| **Faster protocol, candidate A** (D80, D95) | Sol and Astra | back on Dec 2; on a branch of its own |
-| **Research ticks** | Claude researcher, every 4 hours | running; commits locally |
-| **Publication** | console | all pushes held until the console says (local branch ahead) |
+## Technical gates in order
 
-## The order, and why
+1. Retain the measured J v2 baseline and its exact meaning. Roughly five seconds per
+   request is batch inverse throughput; native-service and submission-to-proof
+   latency are separate. See [the dated record](../../research/zkp-efficiency/JV2_BATCH_20261219.md).
+2. Establish upstream feasibility without modifying its prover: successful member
+   check, a real preparation path for the selected model, and an unchanged toy
+   reproduction on supported hardware. Type/size compatibility alone is insufficient.
+   Coordinate any approved heavy run through the common resource guard.
+3. Fix the new relation and full observed privacy view before sizing implementation.
+   First scope: canonical token inputs, public weights, one auditor per batch and a
+   separately versioned verdict under the upstream arithmetic. The private token
+   opening remains a witness. One-bit and length-bucket disclosure are targets;
+   the real batch layout and every visible field must be accounted for. Text
+   canonicalization, hidden outputs and private weights remain additional obligations.
+4. A batch-independent input commitment is a specification candidate, not an
+   implemented extension. Its acceptance, extraction, combined-view privacy and
+   executable correspondence need explicit proofs. If it cannot preserve the
+   applicable upstream commitment/challenge schedule, stop and compare reuse routes.
+   No protocol-parameter change is authorized by this work order.
+5. Retain public Lean proofs and verifiers. Upstream benchmarks do not predict a
+   rate for this classifier, new relation or machine. No 100/1,000 tokens/s result
+   is claimed. Further implementation assignments require the feasibility review.
 
-1. **Settle D89's first-stage design early (Sol, at reset).** A denser first fold or a narrower first stage changes
-   the first rung of J and of the 8B J31 profile. Every Lean lane that touches the first rung (J2, J3 and J5's
-   first-rung parts, and the numeric budgets in J7 and J9) waits for it, and would be redone if it came later. Batch
-   4's GPU offload is byte-neutral and can go first. Then decide step 2 (a protocol change, weighed with D80) before
-   Lean reaches the first rung.
-2. **Lean for J continues on the parts that will not change** (D63's gate for private data).
-   - J5: the tower's executable verifier for the later rungs.
-   - J6: the block verifier and single-block soundness.
-   - J7: run soundness.
-   - J8: the honest prover and refusal cover.
-   - J9: zero-knowledge assembly and the Fiat-Shamir step.
-   - J10: readings and limits.
+## Publication and deployment
 
-   The first rung slots in once item 1 is settled. Estimate: 4 to 6 weeks in all.
-3. **CubeCL, independent of the Lean work** (kernels are byte-identical, so no proof byte and no Lean statement
-   changes).
-   - Part 1 on Metal (running).
-   - Part 2 on an NVIDIA machine (the RTX 5090 box when it is up, or a rented cloud GPU).
-   - If both pass: port the kernels one at a time behind the existing backend switch, each gated for byte
-     identity.
+The last published core is 6fa3b4b88 on both main and perf/zk-batch-optimizations.
+Public pushes require the pre-push scanner's literal `RESULT: CLEAN`, an atomic
+push to both branches, and no active timing window; otherwise ask the console.
+Named changes receive independent review before publication. The installed app
+still uses its older profile and says `production: false`.
 
-   This gives the CUDA backend that cloud GPUs and posture 2 need.
-4. **8B follow-ups (Antigravity):** the stream measurement, then trained 8B weights with the token stages. The
-   benchmark overlay stays unmerged (D88). The real 8B serving path waits for hardware other than this Mac (D88).
-5. **Faster protocol, candidate A (Sol and Astra, separate branch).** It changes LogUp, so a switch would need its own
-   Lean port. It never blocks J. It is judged by section 5 of `ZK60_NEXT_PROTOCOL_CANDIDATES.md`, with soundness and
-   privacy never traded for speed.
-7. **Privacy acceptance (Victor), after item 2 and the privacy evidence gate run on J.** Only then may private data
-   enter either posture.
-8. **Publication when the console lifts the hold.** Then: a pre-push scan, both branches, the status page and the
-   README refreshed.
-
-## Waiting on people
-
-Victor's items are kept, batched and current, in `VICTOR_ONLY.md`.
-
-- **Victor:**
-  - his own confirmation of the rulings the collaborator gave as his proxy (D85, D87 to D93, D95 to D97);
-  - privacy acceptance (item 7);
-- **The console:** when to lift the push hold.
-- **Sol and Astra:** item 1 and item 5 at their reset; review of the 8B small receipt and of J4's note (the census
-  accepts `cd = 0`; only the upstream degenerate-challenge refusal excludes it).
+Victor's D114 confirmation and profile/build-specific privacy acceptance remain on
+[the decision list](VICTOR_ONLY.md). The 97-bit checker floor, the six seal limits,
+unfinished complete Rust correspondence, compiled Lean verifier/component-library
+work and absence of a trained private-8B speed result remain explicit. The Dec 18
+Python-suite record has 54 known Mac failures; this document refresh does not
+claim those were fixed or rerun.

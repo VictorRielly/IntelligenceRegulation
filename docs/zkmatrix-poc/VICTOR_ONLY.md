@@ -17,8 +17,12 @@ and E for now.
 reveals only the verdict and a short declared list. He gave it once (D58, Nov 1) for an older profile on two CPU
 builds. It does not cover J or GPU proving.
 
+**Status refreshed 2026-12-19:** the two D63 statements for J v2 SUV are proved,
+with the six published limits. D114's confirmation below remains distinct from
+privacy acceptance for named native builds. The installed app is unchanged.
+
 **Needed first:**
-- the two Lean statements for J (in progress, estimated 4 to 6 weeks);
+- Victor's confirmation of D114's scoped ruling and limits;
 - the 18-part privacy evidence gate run on J;
 - an updated statement for J, checked independently;
 - the real-model refusal rate and the app's failure display.
@@ -26,6 +30,16 @@ builds. It does not cover J or GPU proving.
 **Until then,** pilots are public content only.
 
 ## 3. Mathematics and protocol choices (his expertise)
+
+**Current decision — confirm D114 (2026-12-18).** The console recorded that the
+two J v2 SUV statements meet D63 with six explicit limits. This section reserves
+that judgement to Victor, so his own confirmation is still needed. The ruling
+does not deploy J v2 or authorize private inputs in the app. The register row
+remains unchanged; see [the seal summary and limits](MVP_STATUS.md).
+
+**Earlier design proposals below are on hold under the 2026-12-19 direction to
+follow FlashProve's released design.** They are retained as history, not current
+instructions to optimize or alter the existing protocol.
 
 - **The next small-receipt protocol step (D89, step 2).** A denser first fold or a narrower first stage changes the
   first level of J's tower. Sol designs it. Victor judges it, because it changes the protocol and the Lean work
