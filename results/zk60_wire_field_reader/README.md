@@ -6,6 +6,8 @@ At Rust revision `a156784412119eb19ebdbed4b1b42abf9bb28bc7`, `Reader::take::<8>`
 
 ## Proposed serial loops
 
+The shipped verifier still reads vectors and columns with `map` and `collect`. These two theorems apply to the proposed loops and will cover the shipped readers once they adopt the proved form.
+
 [Proposed Rust forms](rust/src/proposed.rs) cover `fp2_vec` and `column`. The Lean theorems cover the complete value, first error and cursor for all modeled inputs. A column checks its index before reading field rows, then reads the salt and path in order. The Rust tests compare the proposed functions with the verbatim production methods across 22,251 cases, including every byte truncation of the test fixtures, noncanonical field words, index bounds and overflowing cursors. [Rust comparison tests](rust/src/tests.rs)
 
 ## Replay

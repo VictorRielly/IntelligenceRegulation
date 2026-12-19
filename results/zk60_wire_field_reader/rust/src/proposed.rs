@@ -1,4 +1,4 @@
-// Proposed serial forms for the extraction harness. The production readers are unchanged.
+// Proposed loops proved in this harness. The shipped verifier still uses map/collect for these readers.
 
 type Digest = [u8; 32];
 type Column = (usize, Vec<Fp>, Digest, Vec<Digest>);
