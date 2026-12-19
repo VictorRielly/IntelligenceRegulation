@@ -1,7 +1,10 @@
 //! One owner process prepares a population before proving any piece.
 //!
 //! This mode reads one JSON object per line and processes requests in order.
-//! Paths are absolute. The max piece count is set at process startup.
+//! Paths are absolute. `--max-prepared-pieces` is the operator's memory budget
+//! expressed as a piece count. Beginning reserves only the slot table. At the
+//! production geometry each prepared piece adds about 316 KiB of resident
+//! memory, and every piece is in memory before the first root is published.
 //!
 //! - `{"op":"begin","pieces":N}` reserves slots and returns a fresh epoch.
 //! - `{"op":"prepare","epoch":E,"policy":P,"content_file":FILE}` prepares a
@@ -9,8 +12,10 @@
 //! - `{"op":"finish","epoch":E}` publishes a root for every slot, then
 //!   `ready`. The entire sequence through `ready` is the publication.
 //! - `{"op":"prove","epoch":E,"slot":I,"content_file":FILE,"seq_dir":DIR,"out":DIR}`
-//!   uses slot I. Its content must equal the record passed to prepare. Once
-//!   taken, a slot is consumed even if the proof fails.
+//!   uses slot I. Its content must equal the record passed to prepare. Optional
+//!   `log` names a new owner-only (0600) diagnostic file. An input, sequence
+//!   layout or output preflight refusal keeps the slot. Once dispatched, its
+//!   owner is consumed even if the proof fails.
 //!
 //! Preparation requests are serialized. Prove requests can complete out of
 //! order across the configured lanes, with the slot echoed in each response.
@@ -112,20 +117,15 @@ impl Epoch {
         Ok(())
     }
 
-    fn take(&mut self, slot: usize, supplied: &[u64]) -> Result<Entry, &'static str> {
-        if !matches!(self.phase, Phase::Ready) {
-            return Err("epoch-not-ready");
-        }
-        let entry = self.entries.get_mut(slot).ok_or("unknown-slot")?;
+    fn check_input(&self, slot: usize, supplied: &[u64]) -> Result<(), &'static str> {
+        let entry = self.entries.get(slot).ok_or("unknown-slot")?;
         let Some(expected) = entry else {
             return Err("slot-consumed");
         };
         if supplied != expected.whole.as_ref() {
             return Err("input-changed");
         }
-        Ok(entry
-            .take()
-            .expect("the entry was present and belongs to this request"))
+        Ok(())
     }
 }
 
@@ -204,13 +204,44 @@ fn publish_roots<W: Write>(epoch: &Epoch, out: &mut W) -> std::io::Result<()> {
 struct ProofJob {
     epoch: String,
     slot: usize,
-    entry: Entry,
+    whole: Arc<[u64]>,
+    policy: Arc<str>,
+    chunk: usize,
+    prepared: PreparedProof,
     seq_dir: PathBuf,
-    out: PathBuf,
+    log: Option<std::fs::File>,
+}
+
+fn proof_log(log: Option<std::fs::File>, events: &[String], error: Option<&str>) -> &'static str {
+    let Some(mut file) = log else { return "null" };
+    let mut write = || -> std::io::Result<()> {
+        for event in events {
+            writeln!(file, "{event}")?;
+        }
+        if let Some(error) = error {
+            writeln!(
+                file,
+                "{{\"event\":\"proof-diagnostic\",\"error\":{}}}",
+                js(error)
+            )?;
+        }
+        file.sync_all()
+    };
+    // Logging is separate from whether a proof exists.
+    if write().is_ok() {
+        "true"
+    } else {
+        "false"
+    }
 }
 
 impl ProofJob {
-    fn take(epoch: &mut Epoch, slot: usize, j: &J) -> Result<Self, &'static str> {
+    fn take(
+        srv: &ResidentClassifier,
+        epoch: &mut Epoch,
+        slot: usize,
+        j: &J,
+    ) -> Result<Self, &'static str> {
         if !matches!(epoch.phase, Phase::Ready) {
             return Err("epoch-not-ready");
         }
@@ -219,13 +250,45 @@ impl ProofJob {
         let out = abs_path(j, "out").map_err(|_| "bad-request")?;
         let supplied = content_of(&[("--content-file".into(), file.display().to_string())])
             .map_err(|_| "input-refused")?;
-        let entry = epoch.take(slot, &supplied)?;
+        epoch.check_input(slot, &supplied)?;
+        let log = match j.opt("log") {
+            Some(_) => {
+                let path = abs_path(j, "log").map_err(|_| "bad-request")?;
+                Some(open_private(&path).map_err(|_| "log-refused")?)
+            }
+            None => None,
+        };
+        let (preflight, events) = with_captured_events(|| {
+            TrainedExport::check_seq_dir_layout(&seq_dir, &srv.p.sh, &srv.p.layers)?;
+            claim_proof_directories(out, None)
+        });
+        let directories = match preflight {
+            Ok(directories) => directories,
+            Err(error) => {
+                proof_log(log, &events, Some(&error));
+                return Err("preflight-refused");
+            }
+        };
+        // The request reader is the only owner of the epoch and has checked
+        // the slot. Only this transition can leave it empty.
+        let Entry {
+            whole,
+            policy,
+            chunk,
+            owner,
+            ..
+        } = epoch.entries[slot]
+            .take()
+            .expect("the checked slot is present");
         Ok(Self {
             epoch: epoch.id.clone(),
             slot,
-            entry,
+            whole,
+            policy,
+            chunk,
+            prepared: PreparedProof { owner, directories },
             seq_dir,
-            out,
+            log,
         })
     }
 
@@ -233,25 +296,20 @@ impl ProofJob {
         let Self {
             epoch,
             slot,
-            entry,
-            seq_dir,
-            out,
-        } = self;
-        let Entry {
             whole,
             policy,
             chunk,
-            owner,
-            ..
-        } = entry;
-        let root = owner.commitment().root;
+            prepared,
+            seq_dir,
+            log,
+        } = self;
+        let root = prepared.owner.commitment().root;
         let flags = [
             ("--export".into(), srv.export.display().to_string()),
             ("--label".into(), srv.label.clone()),
             ("--policy".into(), policy.to_string()),
             ("--chunk".into(), chunk.to_string()),
             ("--seq-dir".into(), seq_dir.display().to_string()),
-            ("--out".into(), out.display().to_string()),
         ];
         let proof = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             with_captured_events(|| {
@@ -266,21 +324,33 @@ impl ProofJob {
                         witness_budget: cfg.witness_budget,
                         run_gate: None,
                     }),
-                    Some(owner),
+                    Some(prepared),
                 )
             })
-            .0
         }));
         match proof {
-            Ok(Ok(())) => format!(
-                "{{\"event\":\"proved\",\"epoch\":{},\"slot\":{slot},\"root\":{}}}",
-                js(&epoch),
-                js(&hex(&root))
-            ),
-            Ok(Err(_)) => refusal("proof-refused", Some(slot)),
-            Err(_) => refusal("internal-error", Some(slot)),
+            Ok((Ok(()), events)) => {
+                let logged = proof_log(log, &events, None);
+                format!("{{\"event\":\"proved\",\"epoch\":{},\"slot\":{slot},\"root\":{},\"logged\":{logged}}}",
+                        js(&epoch), js(&hex(&root)))
+            }
+            Ok((Err(error), events)) => {
+                let logged = proof_log(log, &events, Some(&error));
+                proof_refusal("proof-refused", slot, logged)
+            }
+            Err(_) => {
+                let logged = proof_log(log, &[], Some("internal error while proving"));
+                proof_refusal("internal-error", slot, logged)
+            }
         }
     }
+}
+
+fn proof_refusal(status: &str, slot: usize, logged: &str) -> String {
+    format!(
+        "{{\"event\":\"refused\",\"status\":{},\"slot\":{slot},\"logged\":{logged}}}",
+        js(status)
+    )
 }
 
 fn refusal(status: &str, slot: Option<usize>) -> String {
@@ -309,7 +379,8 @@ fn parse_request(line: &str) -> Result<(String, J), String> {
         "prove" => &["op", "epoch", "slot", "content_file", "seq_dir", "out"],
         _ => return Err("unknown operation".into()),
     };
-    checked_request(parsed, keys, &[]).map(|j| (op, j))
+    let optional: &[&str] = if op == "prove" { &["log"] } else { &[] };
+    checked_request(parsed, keys, optional).map(|j| (op, j))
 }
 
 fn step<W: Write>(
@@ -370,7 +441,7 @@ fn step<W: Write>(
             let Ok(slot) = size_field(j, "slot") else {
                 return Ok(Err("bad-request"));
             };
-            let job = match ProofJob::take(epoch, slot, j) {
+            let job = match ProofJob::take(srv, epoch, slot, j) {
                 Ok(job) => job,
                 Err(status) => return Ok(Err(status)),
             };

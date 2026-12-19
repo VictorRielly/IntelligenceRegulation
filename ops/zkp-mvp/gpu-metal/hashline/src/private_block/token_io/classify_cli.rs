@@ -202,10 +202,15 @@ fn sibling(out: &Path, suffix: &str) -> PathBuf {
     PathBuf::from(s)
 }
 
+fn open_private(path: &Path) -> Result<std::fs::File, String> {
+    use std::os::unix::fs::OpenOptionsExt;
+    std::fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(path)
+        .map_err(|e| format!("{}: {e}", path.display()))
+}
+
 fn write_private(path: &Path, bytes: &[u8]) -> Result<(), String> {
     use std::io::Write;
-    use std::os::unix::fs::OpenOptionsExt;
-    let mut f = std::fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let mut f = open_private(path)?;
     f.write_all(bytes).and_then(|_| f.sync_all()).map_err(|e| format!("{}: {e}", path.display()))
 }
 
@@ -246,6 +251,53 @@ impl Drop for Claimed {
                 }
             }
         }
+    }
+}
+
+struct ProofDirectories {
+    out: PathBuf,
+    incomplete: PathBuf,
+    unverified: PathBuf,
+    owners_dir: Option<PathBuf>,
+    claimed: Claimed,
+}
+
+fn claim_proof_directories(
+    out: PathBuf,
+    owner_flags: Option<&[(String, String)]>,
+) -> Result<ProofDirectories, String> {
+    let (incomplete, unverified) = (sibling(&out, ".incomplete"), sibling(&out, ".unverified-statement"));
+    if std::fs::symlink_metadata(&out).is_ok() {
+        return Err(format!("{} exists; a classifier run's directories must be new", out.display()));
+    }
+    let owners_dir = match owner_flags {
+        Some(flags) => {
+            let home = std::env::var_os("HOME").map(PathBuf::from);
+            Some(owner_dir_at(flags, &out, home.as_deref())?)
+        }
+        None => None,
+    };
+    let mut claimed = Claimed(Vec::new());
+    claimed.dir(&incomplete, false, "a classifier run's directories")?;
+    claimed.dir(&unverified, false, "a classifier run's directories")?;
+    if let Some(dir) = &owners_dir {
+        claimed.dir(dir, true, "a run's owner directory")?;
+    }
+    Ok(ProofDirectories { out, incomplete, unverified, owners_dir, claimed })
+}
+
+struct PreparedProof {
+    owner: CommittedZk,
+    directories: ProofDirectories,
+}
+
+fn proof_directories(
+    flags: &[(String, String)],
+    prepared: Option<PreparedProof>,
+) -> Result<(ProofDirectories, Option<CommittedZk>), String> {
+    match prepared {
+        Some(PreparedProof { owner, directories }) => Ok((directories, Some(owner))),
+        None => Ok((claim_proof_directories(PathBuf::from(need(flags, "--out")?), Some(flags))?, None)),
     }
 }
 
@@ -873,30 +925,15 @@ fn prove_with_public(f: &[(String, String)], shared: Option<SharedProve<'_>>) ->
 fn prove_with_input(
     f: &[(String, String)],
     shared: Option<SharedProve<'_>>,
-    prepared: Option<CommittedZk>,
+    prepared: Option<PreparedProof>,
 ) -> Result<(), String> {
     if classify_host_fast_on() {
         return prove_with_public_fast(f, shared, prepared);
     }
     let t_all = Instant::now();
     let mut tp = Instant::now();
-    let out = PathBuf::from(need(f, "--out")?);
-    let (incomplete, unverified) = (sibling(&out, ".incomplete"), sibling(&out, ".unverified-statement"));
-    if std::fs::symlink_metadata(&out).is_ok() {
-        return Err(format!("{} exists; a classifier run's directories must be new", out.display()));
-    }
-    let owners_dir = if prepared.is_some() {
-        None
-    } else {
-        let home = std::env::var_os("HOME").map(PathBuf::from);
-        Some(owner_dir_at(f, &out, home.as_deref())?)
-    };
-    let mut claimed = Claimed(Vec::new());
-    claimed.dir(&incomplete, false, "a classifier run's directories")?;
-    claimed.dir(&unverified, false, "a classifier run's directories")?;
-    if let Some(dir) = &owners_dir {
-        claimed.dir(dir, true, "a run's owner directory")?;
-    }
+    let (ProofDirectories { out, incomplete, unverified, owners_dir, claimed }, prepared) =
+        proof_directories(f, prepared)?;
     let label = label_of(f)?;
     let seq = SeqIn::of(f)?;
     let export = PathBuf::from(need(f, "--export")?);
@@ -1046,7 +1083,7 @@ fn prove_with_input(
 fn prove_with_public_fast(
     f: &[(String, String)],
     shared: Option<SharedProve<'_>>,
-    prepared: Option<CommittedZk>,
+    prepared: Option<PreparedProof>,
 ) -> Result<(), String> {
     let t_all = Instant::now();
     let mut tp = Instant::now();
@@ -1056,23 +1093,8 @@ fn prove_with_public_fast(
     } else {
         ([0; 5], [0; 5])
     };
-    let out = PathBuf::from(need(f, "--out")?);
-    let (incomplete, unverified) = (sibling(&out, ".incomplete"), sibling(&out, ".unverified-statement"));
-    if std::fs::symlink_metadata(&out).is_ok() {
-        return Err(format!("{} exists; a classifier run's directories must be new", out.display()));
-    }
-    let owners_dir = if prepared.is_some() {
-        None
-    } else {
-        let home = std::env::var_os("HOME").map(PathBuf::from);
-        Some(owner_dir_at(f, &out, home.as_deref())?)
-    };
-    let mut claimed = Claimed(Vec::new());
-    claimed.dir(&incomplete, false, "a classifier run's directories")?;
-    claimed.dir(&unverified, false, "a classifier run's directories")?;
-    if let Some(dir) = &owners_dir {
-        claimed.dir(dir, true, "a run's owner directory")?;
-    }
+    let (ProofDirectories { out, incomplete, unverified, owners_dir, claimed }, prepared) =
+        proof_directories(f, prepared)?;
     let label = label_of(f)?;
     let seq = SeqIn::of(f)?;
     let export = PathBuf::from(need(f, "--export")?);

@@ -379,6 +379,30 @@ fn load_array(dir: &Path, name: &str, spec: &J, expect: &[(Dtype, &[usize])]) ->
     load_array_checked(dir, name, spec, true, expect)
 }
 
+struct ArrayLayout<'a> {
+    file: &'a str,
+    dtype: Dtype,
+    shape: Vec<usize>,
+    want: Digest,
+    n: usize,
+}
+
+fn array_layout<'a>(name: &str, spec: &'a J, expect: &[(Dtype, &[usize])]) -> Result<ArrayLayout<'a>, String> {
+    let ctx = |e: String| format!("array `{name}`: {e}");
+    let file = plain_name(spec.get("file").and_then(J::str).map_err(ctx)?).map_err(ctx)?;
+    let dtype = Dtype::parse(spec.get("dtype").and_then(J::str).map_err(ctx)?).map_err(ctx)?;
+    let shape: Vec<usize> = spec.get("shape").and_then(J::arr).map_err(ctx)?.iter().map(|v| v.i64().and_then(|x| usize::try_from(x).map_err(|_| "a negative dimension".to_string()))).collect::<Result<_, _>>().map_err(ctx)?;
+    if !expect.is_empty() && !expect.iter().any(|(dt, sh)| *dt == dtype && *sh == shape.as_slice()) {
+        return Err(ctx(format!("the manifest declares {dtype:?} {shape:?}, expected one of {expect:?} (refused before it is read: review r4_A)")));
+    }
+    let want = unhex32(spec.get("sha256").and_then(J::str).map_err(ctx)?).map_err(ctx)?;
+    let n: usize = shape.iter().product::<usize>().checked_mul(dtype.size()).ok_or_else(|| ctx("size overflow".into()))?;
+    if n as u64 > MAX_ARRAY_BYTES {
+        return Err(ctx(format!("the manifest's dtype and shape give {n} bytes, above the bound {MAX_ARRAY_BYTES}")));
+    }
+    Ok(ArrayLayout { file, dtype, shape, want, n })
+}
+
 /// ROUND 5 (R5-2): `check_sha = false` is the proving-pass RELOAD of a block
 /// the digest pass already hashed: every dtype / shape / size check still
 /// runs, the per-array SHA-256 is skipped, and the caller compares the
@@ -394,17 +418,7 @@ fn load_array(dir: &Path, name: &str, spec: &J, expect: &[(Dtype, &[usize])]) ->
 /// more than the honest arrays' sizes, however many loads run in parallel.
 fn load_array_checked(dir: &Path, name: &str, spec: &J, check_sha: bool, expect: &[(Dtype, &[usize])]) -> Result<Array, String> {
     let ctx = |e: String| format!("array `{name}`: {e}");
-    let file = plain_name(spec.get("file").and_then(J::str).map_err(ctx)?).map_err(ctx)?;
-    let dtype = Dtype::parse(spec.get("dtype").and_then(J::str).map_err(ctx)?).map_err(ctx)?;
-    let shape: Vec<usize> = spec.get("shape").and_then(J::arr).map_err(ctx)?.iter().map(|v| v.i64().and_then(|x| usize::try_from(x).map_err(|_| "a negative dimension".to_string()))).collect::<Result<_, _>>().map_err(ctx)?;
-    if !expect.is_empty() && !expect.iter().any(|(dt, sh)| *dt == dtype && *sh == shape.as_slice()) {
-        return Err(ctx(format!("the manifest declares {dtype:?} {shape:?}, expected one of {expect:?} (refused before it is read: review r4_A)")));
-    }
-    let want = unhex32(spec.get("sha256").and_then(J::str).map_err(ctx)?).map_err(ctx)?;
-    let n: usize = shape.iter().product::<usize>().checked_mul(dtype.size()).ok_or_else(|| ctx("size overflow".into()))?;
-    if n as u64 > MAX_ARRAY_BYTES {
-        return Err(ctx(format!("the manifest's dtype and shape give {n} bytes, above the bound {MAX_ARRAY_BYTES}")));
-    }
+    let ArrayLayout { file, dtype, shape, want, n } = array_layout(name, spec, expect)?;
     let bytes = run::read_regular_file_bounded(&dir.join(file), n as u64, true).map_err(|e| ctx(format!("{e} (the manifest's dtype and shape give {n})")))?;
     if bytes.len() != n {
         return Err(ctx(format!("{} bytes on disk, the manifest's dtype and shape give {n}", bytes.len())));
@@ -1452,6 +1466,37 @@ impl TrainedExport {
     /// a digest, a size or a value of the hidden files (P-6 / K-2).
     pub(crate) fn load_seq_dir(dir: &Path, sh: &Shape, index: u32) -> Result<(Vec<i16>, Vec<i16>), String> {
         Self::load_seq_dir_inner(dir, sh, index).map_err(|_| format!("the prover-private sequence files of layer {index} (x_in_L{index:02} / x_out_L{index:02}) are missing or fail their dtype / shape / SHA-256 check; no digest, size or value is printed (ruling K-2)"))
+    }
+
+    /// Check private sequence names, sizes and any declared array layout before dispatch.
+    /// The normal load still rechecks files and verifies any declared SHA-256.
+    pub(crate) fn check_seq_dir_layout(dir: &Path, sh: &Shape, layers: &[u32]) -> Result<(), String> {
+        let expected = sh.tokens.checked_mul(sh.width).and_then(|n| n.checked_mul(2))
+            .ok_or("sequence size overflow")?;
+        let path = dir.join("manifest.json");
+        let manifest = match std::fs::symlink_metadata(&path) {
+            Ok(_) => Some(parse_json(&read_bounded(&path, MAX_JSON_BYTES)?)?),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
+            Err(e) => return Err(format!("{}: {e}", path.display())),
+        };
+        let arrays = manifest.as_ref().map(|j| j.get("arrays")).transpose()?;
+        for layer in layers {
+            for side in ["in", "out"] {
+                let name = format!("x_{side}_L{layer:02}");
+                let file = match arrays {
+                    Some(arrays) => {
+                        let layout = array_layout(&name, arrays.get(&name)?, &[(Dtype::I16, &[sh.tokens, sh.width])])?;
+                        dir.join(layout.file)
+                    }
+                    None => dir.join(format!("{name}.bin")),
+                };
+                let meta = std::fs::symlink_metadata(&file).map_err(|e| format!("{}: {e}", file.display()))?;
+                if !meta.is_file() || meta.len() != expected as u64 {
+                    return Err(format!("{}: expected a regular sequence array of {expected} bytes", file.display()));
+                }
+            }
+        }
+        Ok(())
     }
 
     fn load_seq_dir_inner(dir: &Path, sh: &Shape, index: u32) -> Result<(Vec<i16>, Vec<i16>), String> {

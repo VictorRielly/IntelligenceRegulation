@@ -1383,38 +1383,74 @@ fn d96_time_the_resident_verifier_with_verify_once_off_and_on() {
 
 #[test]
 fn prepared_serve_keeps_roots_across_proofs_and_consumes_each_slot_once() {
+    use std::os::unix::fs::PermissionsExt;
+
     let cc = Cc::new("serve-prepared");
     let post = Post::new(&cc, "prepared", None);
     let changed = cc.content_file(&post.whole.replace(",36", ",37"));
     let missing_seq = cc.root.join("missing-sequence");
-    let failed_out = cc.root.join("prepared-failed");
-    let startup = flags(&serve_args(&cc, "2", "0"), &SERVE_FLAGS, &[]).unwrap();
+    let bad_seq = cc.root.join("invalid-witness");
+    std::fs::create_dir(&bad_seq).unwrap();
+    for file in std::fs::read_dir(&post.seqs[0]).unwrap() {
+        let file = file.unwrap();
+        if file.file_name() == "manifest.json" {
+            continue;
+        }
+        if file.file_name() == "x_in_L00.bin" {
+            let mut bytes = std::fs::read(file.path()).unwrap();
+            bytes[0] ^= 1;
+            std::fs::write(bad_seq.join(file.file_name()), bytes).unwrap();
+        } else {
+            std::fs::copy(file.path(), bad_seq.join(file.file_name())).unwrap();
+        }
+    }
+    let short_seq = cc.root.join("short-sequence");
+    std::fs::create_dir(&short_seq).unwrap();
+    std::fs::write(short_seq.join("x_in_L00.bin"), [0]).unwrap();
 
-    let (completed, first_epoch, lines) = serve_prepared_for_tests(&startup, 4, |epoch| {
+    let occupied = cc.root.join("occupied");
+    std::fs::create_dir(sib(&occupied, ".unverified-statement")).unwrap();
+    let failed_out = cc.root.join("prepared-failed");
+    let preflight_log = cc.owners.join("preflight.log");
+    let proof_log = cc.owners.join("failure.log");
+    let outs: Vec<_> = (0..6).map(|slot| cc.root.join(format!("prepared-lane-{slot}"))).collect();
+    let startup = flags(&serve_args(&cc, "6", "0"), &SERVE_FLAGS, &[]).unwrap();
+
+    let (completed, first_epoch, lines) = serve_prepared_for_tests(&startup, 8, |epoch| {
         let prepare = format!(
             "{{\"op\":\"prepare\",\"epoch\":{},\"policy\":{},\"content_file\":{}}}",
             js(epoch), js(POLICY_RUNG_DEV), js(post.content.to_str().unwrap()),
         );
-        let proof = |slot: usize, content: &Path, seq: &Path, out: &Path| {
+        let proof = |slot: usize, content: &Path, seq: &Path, out: &Path, log: Option<&Path>| {
+            let log = log.map_or_else(String::new, |p| format!(",\"log\":{}", js(p.to_str().unwrap())));
             format!(
-                "{{\"op\":\"prove\",\"epoch\":{},\"slot\":{slot},\"content_file\":{},\"seq_dir\":{},\"out\":{}}}",
+                "{{\"op\":\"prove\",\"epoch\":{},\"slot\":{slot},\"content_file\":{},\"seq_dir\":{},\"out\":{}{log}}}",
                 js(epoch), js(content.to_str().unwrap()), js(seq.to_str().unwrap()), js(out.to_str().unwrap()),
             )
         };
-        [
-            "{\"op\":\"begin\",\"pieces\":4}".into(),
+        let mut lines = vec![
+            "{\"op\":\"begin\",\"pieces\":8}".into(),
+            prepare.clone(),
+            prepare.clone(),
             prepare.clone(),
             prepare,
             format!("{{\"op\":\"finish\",\"epoch\":{}}}", js(epoch)),
-            "{\"op\":\"begin\",\"pieces\":4}".into(),
-            proof(0, &changed, &post.seqs[0], &post.outs[0]),
-            proof(0, &post.content, &post.seqs[0], &post.outs[0]),
-            proof(1, &post.content, &post.seqs[1], &post.outs[1]),
-            proof(0, &post.content, &post.seqs[0], &post.outs[0]),
-            proof(2, &post.content, &missing_seq, &failed_out),
-            proof(2, &post.content, &post.seqs[0], &failed_out),
+            "{\"op\":\"begin\",\"pieces\":8}".into(),
+            proof(0, &changed, &post.seqs[0], &outs[0], None),
+            proof(0, &post.content, &missing_seq, &outs[0], Some(&preflight_log)),
+            proof(1, &post.content, &post.seqs[1], &occupied, None),
+            proof(2, &post.content, &short_seq, &outs[2], None),
+        ];
+        for (slot, out) in outs.iter().enumerate() {
+            lines.push(proof(slot, &post.content, &post.seqs[slot % 2], out, None));
+        }
+        lines.extend([
+            proof(0, &post.content, &post.seqs[0], &outs[0], None),
+            proof(6, &post.content, &bad_seq, &failed_out, Some(&proof_log)),
+            proof(6, &post.content, &post.seqs[0], &failed_out, None),
             String::new(),
-        ].join("\n")
+        ]);
+        lines.join("\n")
     });
     assert!(completed);
     let replies = parsed(&lines);
@@ -1422,7 +1458,8 @@ fn prepared_serve_keeps_roots_across_proofs_and_consumes_each_slot_once() {
     let event = |j: &J| field(j, "event");
     let ready = replies.iter().position(|j| event(j) == "ready").unwrap();
     let roots = replies.iter().enumerate().filter(|(_, j)| event(j) == "root").collect::<Vec<_>>();
-    assert_eq!(roots.len(), 4);
+    assert_eq!(replies[0].get("lanes").unwrap().i64().unwrap(), 6);
+    assert_eq!(roots.len(), 8);
     for (slot, (line, root)) in roots.iter().enumerate() {
         assert!(*line < ready);
         assert_eq!(root.get("slot").unwrap().i64().unwrap(), slot as i64);
@@ -1435,19 +1472,30 @@ fn prepared_serve_keeps_roots_across_proofs_and_consumes_each_slot_once() {
             && j.opt("slot").and_then(|v| v.i64().ok()) == Some(slot)
     });
     assert!(has_status("input-changed", 0));
+    for slot in 0..3 {
+        assert!(has_status("preflight-refused", slot), "slot {slot}");
+    }
     assert!(has_status("slot-consumed", 0));
-    assert!(has_status("proof-refused", 2));
-    assert!(has_status("slot-consumed", 2));
+    assert!(has_status("proof-refused", 6));
+    assert!(has_status("slot-consumed", 6));
     assert!(replies.iter().any(|j| j.opt("status").and_then(|v| v.str().ok()) == Some("epoch-already-started")));
     assert!(!failed_out.exists());
+    assert!(sib(&occupied, ".unverified-statement").exists());
+    assert!(!sib(&occupied, ".incomplete").exists());
+    for log in [&preflight_log, &proof_log] {
+        assert_eq!(std::fs::metadata(log).unwrap().permissions().mode() & 0o777, 0o600);
+    }
+    assert!(std::fs::read_to_string(&preflight_log).unwrap().contains("missing-sequence"));
+    assert!(std::fs::read_to_string(&proof_log).unwrap().contains("embedding table"));
+    assert!(lines.iter().all(|line| !line.contains("embedding table") && !line.contains("missing-sequence")));
 
-    for (slot, (_, root)) in roots.iter().take(2).enumerate() {
-        let o = &post.outs[slot];
-        assert_eq!(cc.verify(o, &cc.tables), 0);
-        let published = std::fs::read(o.join("statement/statement.json")).unwrap();
+    assert_eq!(replies.iter().filter(|j| event(j) == "proved").count(), 6);
+    for (slot, out) in outs.iter().enumerate() {
+        assert_eq!(cc.verify(out, &cc.tables), 0);
+        let published = std::fs::read(out.join("statement/statement.json")).unwrap();
         let statement = parse_json(&published).unwrap();
-        assert_eq!(field(&statement, "input_token_endpoint_root"), field(root, "root"));
-        assert!(!post.owners[slot].exists());
+        assert_eq!(field(&statement, "input_token_endpoint_root"), field(roots[slot].1, "root"));
+        assert!(!cc.owner_dir(out).exists());
     }
 
     let (completed, second_epoch, lines) = serve_prepared_for_tests(&startup, 4, |new_epoch| {
