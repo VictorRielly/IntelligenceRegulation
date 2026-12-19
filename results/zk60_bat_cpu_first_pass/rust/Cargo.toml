@@ -1,0 +1,4 @@
+[package]
+name = "bat_cpu_first_pass"
+version = "0.1.0"
+edition = "2021"
