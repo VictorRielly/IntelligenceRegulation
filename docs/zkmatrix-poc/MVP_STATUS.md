@@ -34,6 +34,19 @@ retried; all five attempts and all 270 receipt checks were retained. Qualificati
 covers the sampled steady-proving and checking windows, not continuous machine
 isolation. See the [dated measurement scope](../../research/zkp-efficiency/JV2_BATCH_20261219.md).
 
+**Prepare inputs first, prove later (new mode, 2026-12-19 UTC).** `zk60_classify
+serve-prepared` seals a whole set of inputs, gives out one commitment root per
+piece, and later proves chosen pieces with the objects it kept. The proof
+relation, the parameters and the verifier are unchanged. No root is given out
+before every input is sealed; each sealed object is used at most once; nothing
+secret is written to disk; a restarted process cannot serve earlier roots. On one
+M3 Ultra each prepared piece took about 1.2 ms and 316 KiB of memory (one CPU
+trial, 1,024 synthetic pieces). A run with the J v2 production profile on public
+text proved 7 pieces on six lanes, and the unchanged verifier accepted every
+receipt with the root given out earlier. This is a functional result, not a speed
+record. It does not establish that a set of inputs is complete or genuine, and no
+privacy statement covers early roots together with later receipts.
+
 The engineering direction is now to follow FlashProve's released design for a
 separately specified receipt relation, retaining public Lean proofs and verifiers.
 The first specification uses token inputs, public weights and one auditor per
