@@ -56,3 +56,8 @@ pub fn reader_fp2(bytes: &[u8], pos: usize) -> (Result<Fp2, String>, usize) {
     let result = reader.fp2();
     (result, reader.pos)
 }
+
+include!("proposed.rs");
+
+#[cfg(test)]
+mod tests;

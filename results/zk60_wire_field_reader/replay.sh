@@ -71,6 +71,7 @@ python3 "$repo/scripts/zk60_resource_guard.py" run --class build --label wire-fi
         here=$1
         scratch=$2
         cd "$scratch/rust"
+        cargo test --offline --locked
         charon cargo --preset=aeneas --dest-file "$scratch/WireFieldReader.llbc"
         aeneas -backend lean -split-files -no-progress-bar \
             -dest "$scratch/generated" "$scratch/WireFieldReader.llbc"
@@ -95,7 +96,10 @@ import sys
 
 text = Path(sys.argv[1]).read_text()
 allowed = {'propext', 'Classical.choice', 'Quot.sound'}
-for theorem in ('reader_take8_refines', 'reader_fp_refines', 'reader_fp2_refines'):
+for theorem in (
+    'reader_take8_refines', 'reader_fp_refines', 'reader_fp2_refines',
+    'read_proposed_fp2_vec_refines', 'read_proposed_column_refines',
+):
     report = re.search(rf"^'WireFieldReader\.{theorem}' depends on axioms: \[(.*)\]$", text, re.M)
     if report is None or set(report[1].split(', ')) - allowed:
         sys.exit(f'Unexpected axiom report for {theorem}: {text}')

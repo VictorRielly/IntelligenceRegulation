@@ -206,4 +206,235 @@ def reader_fp2
   let (result, reader) ← Reader.fp2 { bytes, pos }
   ok (result, reader.pos)
 
+/-- [wire_field_reader::{wire_field_reader::Reader<'_0>}::proposed_fp2_vec]: loop body 0:
+    Source: 'src/proposed.rs', lines 10:8-16:5 -/
+@[rust_loop_body]
+def Reader.proposed_fp2_vec_loop.body
+  (n : Std.Usize) (self : Reader) (values : alloc.vec.Vec Fp2) (i : Std.Usize)
+  :
+  Result (ControlFlow (Reader × (alloc.vec.Vec Fp2) × Std.Usize)
+    ((core.result.Result (alloc.vec.Vec Fp2) String) × Reader))
+  := do
+  if i < n
+  then
+    let (r, self1) ← Reader.fp2 self
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let values1 ← alloc.vec.Vec.push values val
+      let i1 ← i + 1#usize
+      ok (cont (self1, values1, i1))
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      let r1 ←
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          (alloc.vec.Vec Fp2) (core.convert.FromSame String) residual
+      ok (done (r1, self1))
+  else ok (done (core.result.Result.Ok values, self))
+
+/-- [wire_field_reader::{wire_field_reader::Reader<'_0>}::proposed_fp2_vec]: loop 0:
+    Source: 'src/proposed.rs', lines 10:8-16:5 -/
+@[rust_loop]
+def Reader.proposed_fp2_vec_loop
+  (self : Reader) (n : Std.Usize) (values : alloc.vec.Vec Fp2) (i : Std.Usize)
+  :
+  Result ((core.result.Result (alloc.vec.Vec Fp2) String) × Reader)
+  := do
+  loop
+    (fun (self1, values1, i1) => Reader.proposed_fp2_vec_loop.body n self1
+      values1 i1)
+    (self, values, i)
+
+/-- [wire_field_reader::{wire_field_reader::Reader<'_0>}::proposed_fp2_vec]:
+    Source: 'src/proposed.rs', lines 7:4-16:5 -/
+@[reducible]
+def Reader.proposed_fp2_vec
+  (self : Reader) (n : Std.Usize) :
+  Result ((core.result.Result (alloc.vec.Vec Fp2) String) × Reader)
+  := do
+  Reader.proposed_fp2_vec_loop self n (alloc.vec.Vec.new Fp2) 0#usize
+
+/-- [wire_field_reader::{wire_field_reader::Reader<'_0>}::proposed_fp_vec]: loop body 0:
+    Source: 'src/proposed.rs', lines 21:8-27:5 -/
+@[rust_loop_body]
+def Reader.proposed_fp_vec_loop.body
+  (n : Std.Usize) (self : Reader) (values : alloc.vec.Vec Fp) (i : Std.Usize) :
+  Result (ControlFlow (Reader × (alloc.vec.Vec Fp) × Std.Usize)
+    ((core.result.Result (alloc.vec.Vec Fp) String) × Reader))
+  := do
+  if i < n
+  then
+    let (r, self1) ← Reader.fp self
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let values1 ← alloc.vec.Vec.push values val
+      let i1 ← i + 1#usize
+      ok (cont (self1, values1, i1))
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      let r1 ←
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          (alloc.vec.Vec Fp) (core.convert.FromSame String) residual
+      ok (done (r1, self1))
+  else ok (done (core.result.Result.Ok values, self))
+
+/-- [wire_field_reader::{wire_field_reader::Reader<'_0>}::proposed_fp_vec]: loop 0:
+    Source: 'src/proposed.rs', lines 21:8-27:5 -/
+@[rust_loop]
+def Reader.proposed_fp_vec_loop
+  (self : Reader) (n : Std.Usize) (values : alloc.vec.Vec Fp) (i : Std.Usize) :
+  Result ((core.result.Result (alloc.vec.Vec Fp) String) × Reader)
+  := do
+  loop
+    (fun (self1, values1, i1) => Reader.proposed_fp_vec_loop.body n self1
+      values1 i1)
+    (self, values, i)
+
+/-- [wire_field_reader::{wire_field_reader::Reader<'_0>}::proposed_fp_vec]:
+    Source: 'src/proposed.rs', lines 18:4-27:5 -/
+@[reducible]
+def Reader.proposed_fp_vec
+  (self : Reader) (n : Std.Usize) :
+  Result ((core.result.Result (alloc.vec.Vec Fp) String) × Reader)
+  := do
+  Reader.proposed_fp_vec_loop self n (alloc.vec.Vec.new Fp) 0#usize
+
+/-- [wire_field_reader::{wire_field_reader::Reader<'_0>}::proposed_digest_vec]: loop body 0:
+    Source: 'src/proposed.rs', lines 32:8-38:5 -/
+@[rust_loop_body]
+def Reader.proposed_digest_vec_loop.body
+  (n : Std.Usize) (self : Reader)
+  (values : alloc.vec.Vec (Array Std.U8 32#usize)) (i : Std.Usize) :
+  Result (ControlFlow (Reader × (alloc.vec.Vec (Array Std.U8 32#usize)) ×
+    Std.Usize) ((core.result.Result (alloc.vec.Vec (Array Std.U8 32#usize))
+    String) × Reader))
+  := do
+  if i < n
+  then
+    let (r, self1) ← Reader.take 32#usize self
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let values1 ← alloc.vec.Vec.push values val
+      let i1 ← i + 1#usize
+      ok (cont (self1, values1, i1))
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      let r1 ←
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          (alloc.vec.Vec (Array Std.U8 32#usize)) (core.convert.FromSame
+          String) residual
+      ok (done (r1, self1))
+  else ok (done (core.result.Result.Ok values, self))
+
+/-- [wire_field_reader::{wire_field_reader::Reader<'_0>}::proposed_digest_vec]: loop 0:
+    Source: 'src/proposed.rs', lines 32:8-38:5 -/
+@[rust_loop]
+def Reader.proposed_digest_vec_loop
+  (self : Reader) (n : Std.Usize)
+  (values : alloc.vec.Vec (Array Std.U8 32#usize)) (i : Std.Usize) :
+  Result ((core.result.Result (alloc.vec.Vec (Array Std.U8 32#usize)) String)
+    × Reader)
+  := do
+  loop
+    (fun (self1, values1, i1) => Reader.proposed_digest_vec_loop.body n self1
+      values1 i1)
+    (self, values, i)
+
+/-- [wire_field_reader::{wire_field_reader::Reader<'_0>}::proposed_digest_vec]:
+    Source: 'src/proposed.rs', lines 29:4-38:5 -/
+@[reducible]
+def Reader.proposed_digest_vec
+  (self : Reader) (n : Std.Usize) :
+  Result ((core.result.Result (alloc.vec.Vec (Array Std.U8 32#usize)) String)
+    × Reader)
+  := do
+  Reader.proposed_digest_vec_loop self n (alloc.vec.Vec.new (Array Std.U8
+    32#usize)) 0#usize
+
+/-- [wire_field_reader::{wire_field_reader::Reader<'_0>}::proposed_column]:
+    Source: 'src/proposed.rs', lines 40:4-49:5 -/
+def Reader.proposed_column
+  (self : Reader) (rows : Std.Usize) (bound : Std.Usize) (path : Std.Usize) :
+  Result ((core.result.Result (Std.Usize × (alloc.vec.Vec Fp) × (Array Std.U8
+    32#usize) × (alloc.vec.Vec (Array Std.U8 32#usize))) String) × Reader)
+  := do
+  let (r, self1) ← Reader.take 8#usize self
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let j ← lift (core.num.U64.from_le_bytes val)
+    let i ← lift (UScalar.cast .U64 bound)
+    if j >= i
+    then
+      let s ←
+        core.convert.IntoFrom.into
+          alloc.string.String.Insts.CoreConvertFromShared0Str (toStr
+          "private block wire: column index")
+      ok (core.result.Result.Err s, self1)
+    else
+      let (r1, self2) ← Reader.proposed_fp_vec self1 rows
+      let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+      match cf1 with
+      | core.ops.control_flow.ControlFlow.Continue val1 =>
+        let (r2, self3) ← Reader.take 32#usize self2
+        let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
+        match cf2 with
+        | core.ops.control_flow.ControlFlow.Continue val2 =>
+          let (r3, self4) ← Reader.proposed_digest_vec self3 path
+          let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r3
+          match cf3 with
+          | core.ops.control_flow.ControlFlow.Continue val3 =>
+            let i1 ← lift (UScalar.cast .Usize j)
+            ok (core.result.Result.Ok (i1, val1, val2, val3), self4)
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            let r4 ←
+              core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                (Std.Usize × (alloc.vec.Vec Fp) × (Array Std.U8 32#usize) ×
+                (alloc.vec.Vec (Array Std.U8 32#usize))) (core.convert.FromSame
+                String) residual
+            ok (r4, self4)
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          let r3 ←
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+              (Std.Usize × (alloc.vec.Vec Fp) × (Array Std.U8 32#usize) ×
+              (alloc.vec.Vec (Array Std.U8 32#usize))) (core.convert.FromSame
+              String) residual
+          ok (r3, self3)
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        let r2 ←
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+            (Std.Usize × (alloc.vec.Vec Fp) × (Array Std.U8 32#usize) ×
+            (alloc.vec.Vec (Array Std.U8 32#usize))) (core.convert.FromSame
+            String) residual
+        ok (r2, self2)
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    let r1 ←
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        (Std.Usize × (alloc.vec.Vec Fp) × (Array Std.U8 32#usize) ×
+        (alloc.vec.Vec (Array Std.U8 32#usize))) (core.convert.FromSame String)
+        residual
+    ok (r1, self1)
+
+/-- [wire_field_reader::read_proposed_fp2_vec]:
+    Source: 'src/proposed.rs', lines 52:0-56:1
+    Visibility: public -/
+def read_proposed_fp2_vec
+  (bytes : Slice Std.U8) (pos : Std.Usize) (n : Std.Usize) :
+  Result ((core.result.Result (alloc.vec.Vec Fp2) String) × Std.Usize)
+  := do
+  let (result, reader) ← Reader.proposed_fp2_vec { bytes, pos } n
+  ok (result, reader.pos)
+
+/-- [wire_field_reader::read_proposed_column]:
+    Source: 'src/proposed.rs', lines 58:0-64:1
+    Visibility: public -/
+def read_proposed_column
+  (bytes : Slice Std.U8) (pos : Std.Usize) (rows : Std.Usize)
+  (bound : Std.Usize) (path : Std.Usize) :
+  Result ((core.result.Result (Std.Usize × (alloc.vec.Vec Fp) × (Array Std.U8
+    32#usize) × (alloc.vec.Vec (Array Std.U8 32#usize))) String) × Std.Usize)
+  := do
+  let (result, reader) ←
+    Reader.proposed_column { bytes, pos } rows bound path
+  ok (result, reader.pos)
+
 end wire_field_reader
