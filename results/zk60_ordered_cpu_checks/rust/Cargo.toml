@@ -1,0 +1,4 @@
+[package]
+name = "ordered_cpu_checks"
+version = "0.1.0"
+edition = "2021"
