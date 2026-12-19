@@ -16,6 +16,10 @@
 //!                              [--label L]
 //!   zk60_classify serve        --export DIR --tables DIR --policies ID,... [--label L] [--lanes N]
 //!                              [--lane-threads T] [--witness-cache-gib G]   (requests on stdin)
+//!   zk60_classify serve-prepared --export DIR --tables DIR --policies ID,...
+//!                                 --max-prepared-pieces N [--w16b6j-v2-production] [--label L]
+//!                                 [--lanes N] [--lane-threads T] [--witness-cache-gib G]
+//!                                 (see classify_serve_prepared.rs for the request format)
 //!   zk60_classify check-serve  --export DIR --tables DIR --policies ID,... --expect-statement HEX
 //!                              [--label L] [--min-bits N] [--lanes N] [--lane-threads T]
 //!
@@ -76,9 +80,10 @@ fn main() {
         Some("label") => hashline::private_block::classify_label_command(&args[1..]),
         // [A24] the resident servers (src/private_block/token_io/classify_serve.rs)
         Some("serve") => hashline::private_block::classify_serve_command(&args[1..]),
+        Some("serve-prepared") => hashline::private_block::classify_serve_prepared_command(&args[1..]),
         Some("check-serve") => hashline::private_block::classify_check_serve_command(&args[1..]),
         _ => {
-            eprintln!("usage: zk60_classify prove|prove-batch|verify|input-owner|label|serve|check-serve ... (see the header of examples/zk60_classify.rs)");
+            eprintln!("usage: zk60_classify prove|prove-batch|verify|input-owner|label|serve|serve-prepared|check-serve ... (see the header of examples/zk60_classify.rs)");
             2
         }
     };

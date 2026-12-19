@@ -156,6 +156,13 @@ pub(crate) fn wants_joint_v2_prod(f: &[(String, String)]) -> bool {
 /// ([`load_export_joint_v2`]: the same seed map to `W16B6B_SHIELD_T128_H24_V3`, the same blocks,
 /// the same digests), selecting the production run profile instead of the dev v2 one
 pub(crate) fn load_export_joint_v2_prod(path: &Path) -> Result<ExportPublic, String> {
+    load_export_joint_v2_prod_keeping(path, false).map(|(public, _)| public)
+}
+
+pub(super) fn load_export_joint_v2_prod_keeping(
+    path: &Path,
+    keep: bool,
+) -> Result<(ExportPublic, Vec<BlockPublic>), String> {
     use super::super::super::shape::W16B6B_SHIELD_T128_H24_V3;
     let select_run = |shape: &Shape| {
         if shape.profile != W16B6B_SHIELD_T128_H24_V3 {
@@ -163,8 +170,7 @@ pub(crate) fn load_export_joint_v2_prod(path: &Path) -> Result<ExportPublic, Str
         }
         Ok(super::super::super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_PROD_JV2)
     };
-    ExportPublic::load_keeping_at(path, |seed| w16b6b_dev_seed_of(seed, W16B6B_SHIELD_T128_H24_V3), select_run, false)
-        .map(|(public, _)| public)
+    ExportPublic::load_keeping_at(path, |seed| w16b6b_dev_seed_of(seed, W16B6B_SHIELD_T128_H24_V3), select_run, keep)
 }
 
 pub(crate) fn selected_w16b6b_block(f: &[(String, String)]) -> Result<Option<&'static str>, String> {

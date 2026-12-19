@@ -63,6 +63,12 @@ use super::super::run::KeptResidentBlocks;
 use super::super::super::run::fork::KeptBlock;
 use std::io::Write as _;
 
+#[path = "classify_serve_prepared.rs"]
+mod prepared;
+pub use prepared::classify_serve_prepared_command;
+#[cfg(test)]
+pub(crate) use prepared::serve_prepared_for_tests;
+
 /// a request line's longest form (an argument error beyond it)
 const MAX_REQUEST_LINE: usize = 64 * 1024;
 const SERVE_FLAGS: [&str; 7] = ["--export", "--tables", "--label", "--policies", "--lanes", "--lane-threads", "--witness-cache-gib"];
@@ -127,7 +133,13 @@ impl ResidentClassifier {
         let policies = policies_of(f)?;
         // [A25] the W16R2 development classifier profile behind its switch (the same blocks,
         // proved at the export seed's W16R2 twin); without it, exactly as before
-        let (p, loaded) = if super::w16r2::wants_w16r2(f) { super::w16r2::load_export_w16r2(&export, true)? } else { ExportPublic::load_keeping(&export, classify_run_profile_of, true)? };
+        let (p, loaded) = if super::w16r2::wants_joint_v2_prod(f) {
+            super::w16r2::load_export_joint_v2_prod_keeping(&export, true)?
+        } else if super::w16r2::wants_w16r2(f) {
+            super::w16r2::load_export_w16r2(&export, true)?
+        } else {
+            ExportPublic::load_keeping(&export, classify_run_profile_of, true)?
+        };
         if loaded.len() != p.layers.len() {
             return Err("classify server: the digest pass kept a different number of blocks".into());
         }
@@ -186,6 +198,10 @@ fn request_object(line: &str, keys: &[&str], optional: &[&str]) -> Result<J, Str
         return Err(format!("the request line is longer than {MAX_REQUEST_LINE} bytes"));
     }
     let j = parse_json(line.as_bytes()).map_err(|e| format!("the request line is not JSON: {e}"))?;
+    checked_request(j, keys, optional)
+}
+
+fn checked_request(j: J, keys: &[&str], optional: &[&str]) -> Result<J, String> {
     let kv = j.obj().map_err(|_| "the request line is not a JSON object".to_string())?;
     for (k, _) in kv {
         if !keys.contains(&k.as_str()) && !optional.contains(&k.as_str()) {

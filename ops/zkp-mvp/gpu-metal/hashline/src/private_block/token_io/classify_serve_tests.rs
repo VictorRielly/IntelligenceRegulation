@@ -1380,3 +1380,87 @@ fn d96_time_the_resident_verifier_with_verify_once_off_and_on() {
     set_a26_verify_once_for_test(0);
     println!("D96-TIME | mean verify: off {:.3} s ({} runs), on {:.3} s ({} runs)", sums[0].0 / sums[0].1 as f64, sums[0].1, sums[1].0 / sums[1].1 as f64, sums[1].1);
 }
+
+#[test]
+fn prepared_serve_keeps_roots_across_proofs_and_consumes_each_slot_once() {
+    let cc = Cc::new("serve-prepared");
+    let post = Post::new(&cc, "prepared", None);
+    let changed = cc.content_file(&post.whole.replace(",36", ",37"));
+    let missing_seq = cc.root.join("missing-sequence");
+    let failed_out = cc.root.join("prepared-failed");
+    let startup = flags(&serve_args(&cc, "2", "0"), &SERVE_FLAGS, &[]).unwrap();
+
+    let (completed, first_epoch, lines) = serve_prepared_for_tests(&startup, 4, |epoch| {
+        let prepare = format!(
+            "{{\"op\":\"prepare\",\"epoch\":{},\"policy\":{},\"content_file\":{}}}",
+            js(epoch), js(POLICY_RUNG_DEV), js(post.content.to_str().unwrap()),
+        );
+        let proof = |slot: usize, content: &Path, seq: &Path, out: &Path| {
+            format!(
+                "{{\"op\":\"prove\",\"epoch\":{},\"slot\":{slot},\"content_file\":{},\"seq_dir\":{},\"out\":{}}}",
+                js(epoch), js(content.to_str().unwrap()), js(seq.to_str().unwrap()), js(out.to_str().unwrap()),
+            )
+        };
+        [
+            "{\"op\":\"begin\",\"pieces\":4}".into(),
+            prepare.clone(),
+            prepare,
+            format!("{{\"op\":\"finish\",\"epoch\":{}}}", js(epoch)),
+            "{\"op\":\"begin\",\"pieces\":4}".into(),
+            proof(0, &changed, &post.seqs[0], &post.outs[0]),
+            proof(0, &post.content, &post.seqs[0], &post.outs[0]),
+            proof(1, &post.content, &post.seqs[1], &post.outs[1]),
+            proof(0, &post.content, &post.seqs[0], &post.outs[0]),
+            proof(2, &post.content, &missing_seq, &failed_out),
+            proof(2, &post.content, &post.seqs[0], &failed_out),
+            String::new(),
+        ].join("\n")
+    });
+    assert!(completed);
+    let replies = parsed(&lines);
+    let field = |j: &J, name: &str| j.get(name).and_then(J::str).unwrap().to_owned();
+    let event = |j: &J| field(j, "event");
+    let ready = replies.iter().position(|j| event(j) == "ready").unwrap();
+    let roots = replies.iter().enumerate().filter(|(_, j)| event(j) == "root").collect::<Vec<_>>();
+    assert_eq!(roots.len(), 4);
+    for (slot, (line, root)) in roots.iter().enumerate() {
+        assert!(*line < ready);
+        assert_eq!(root.get("slot").unwrap().i64().unwrap(), slot as i64);
+        assert_eq!(root.get("piece_index").unwrap().i64().unwrap(), (slot % 2) as i64);
+        assert_eq!(root.get("piece_count").unwrap().i64().unwrap(), 2);
+        assert_eq!(root.get("text_tokens").unwrap().i64().unwrap(), 27);
+    }
+    let has_status = |status: &str, slot: i64| replies.iter().any(|j| {
+        j.opt("status").and_then(|v| v.str().ok()) == Some(status)
+            && j.opt("slot").and_then(|v| v.i64().ok()) == Some(slot)
+    });
+    assert!(has_status("input-changed", 0));
+    assert!(has_status("slot-consumed", 0));
+    assert!(has_status("proof-refused", 2));
+    assert!(has_status("slot-consumed", 2));
+    assert!(replies.iter().any(|j| j.opt("status").and_then(|v| v.str().ok()) == Some("epoch-already-started")));
+    assert!(!failed_out.exists());
+
+    for (slot, (_, root)) in roots.iter().take(2).enumerate() {
+        let o = &post.outs[slot];
+        assert_eq!(cc.verify(o, &cc.tables), 0);
+        let published = std::fs::read(o.join("statement/statement.json")).unwrap();
+        let statement = parse_json(&published).unwrap();
+        assert_eq!(field(&statement, "input_token_endpoint_root"), field(root, "root"));
+        assert!(!post.owners[slot].exists());
+    }
+
+    let (completed, second_epoch, lines) = serve_prepared_for_tests(&startup, 4, |new_epoch| {
+        format!(
+            "{{\"op\":\"prove\",\"epoch\":{},\"slot\":0,\"content_file\":{},\"seq_dir\":{},\"out\":{}}}\n{{\"op\":\"begin\",\"pieces\":2}}\n{{\"op\":\"finish\",\"epoch\":{}}}\n",
+            js(&first_epoch), js(post.content.to_str().unwrap()), js(post.seqs[0].to_str().unwrap()),
+            js(failed_out.to_str().unwrap()), js(new_epoch),
+        )
+    });
+    assert_ne!(first_epoch, second_epoch);
+    assert!(!completed);
+    let lines = parsed(&lines);
+    assert!(lines.iter().any(|j| j.opt("status").and_then(|v| v.str().ok()) == Some("stale-epoch")));
+    assert!(lines.iter().any(|j| j.opt("status").and_then(|v| v.str().ok()) == Some("incomplete-epoch")));
+    assert!(!lines.iter().any(|j| event(j) == "root" || event(j) == "ready"));
+}

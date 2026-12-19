@@ -1049,7 +1049,7 @@ impl ClassifierProfile {
     }
 
     #[inline(never)]
-    fn new_bound_fast(sh: &Shape, bound: &super::classify_tied::BoundClassifierTables, policy: &Policy, n: usize, tier: Tier) -> Result<ClassifierProfile, String> {
+    pub(super) fn new_bound_fast(sh: &Shape, bound: &super::classify_tied::BoundClassifierTables, policy: &Policy, n: usize, tier: Tier) -> Result<ClassifierProfile, String> {
         Self::new_with_digests(sh, bound.tables(), bound.bos(), bound.norm(), policy, n, tier, || {
             record_classify_host_fast_hit(CHF_C1_DIGESTS);
             (bound.emb_digest(), bound.w_digest())

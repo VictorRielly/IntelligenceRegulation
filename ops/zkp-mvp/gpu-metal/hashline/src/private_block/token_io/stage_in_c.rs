@@ -68,6 +68,25 @@ pub(crate) fn logup_size(lay: &StageLayout, cp: &ClassifierProfile) -> (u128, u1
 /// public id, a content position holding a control id. A cheating prover
 /// (test builds only) skips the refusals.
 pub(crate) fn honest_inputs(cp: &ClassifierProfile, tables: &ClassifierTables, tokens: &[u64]) -> Result<(StageInWitness, Vec<i16>, Vec<Fp>), String> {
+    validate_input_tokens(cp, tokens)?;
+    let (ti_n, voc_n) = (1usize << cp.ti_log(), 1usize << cp.voc_log());
+    let mut tok = vec![Fp::ZERO; ti_n];
+    let mut mult = vec![Fp::ZERO; voc_n];
+    let mut plane = vec![0i16; cp.t_pad * cp.d_pad];
+    for (t, id) in tokens.iter().enumerate() {
+        tok[t] = Fp::new(*id);
+        let v = *id as usize;
+        if v < voc_n {
+            mult[v] = mult[v].add(Fp::ONE);
+        }
+        if v < cp.v {
+            plane[t * cp.d_pad..t * cp.d_pad + cp.d].copy_from_slice(tables.emb_row(v));
+        }
+    }
+    Ok((StageInWitness { tok, mult, hq_zero: vec![] }, plane, super::classify::input_plane(cp, tokens)))
+}
+
+pub(super) fn validate_input_tokens(cp: &ClassifierProfile, tokens: &[u64]) -> Result<(), String> {
     #[cfg(test)]
     let cheating = protocol::cheating_prover_is_on();
     #[cfg(not(test))]
@@ -86,21 +105,7 @@ pub(crate) fn honest_inputs(cp: &ClassifierProfile, tables: &ClassifierTables, t
             return Err("classifier stage IN-C: a content position holds a control id (refused before any commitment; B-2)".into());
         }
     }
-    let (ti_n, voc_n) = (1usize << cp.ti_log(), 1usize << cp.voc_log());
-    let mut tok = vec![Fp::ZERO; ti_n];
-    let mut mult = vec![Fp::ZERO; voc_n];
-    let mut plane = vec![0i16; cp.t_pad * cp.d_pad];
-    for (t, id) in tokens.iter().enumerate() {
-        tok[t] = Fp::new(*id);
-        let v = *id as usize;
-        if v < voc_n {
-            mult[v] = mult[v].add(Fp::ONE);
-        }
-        if v < cp.v {
-            plane[t * cp.d_pad..t * cp.d_pad + cp.d].copy_from_slice(tables.emb_row(v));
-        }
-    }
-    Ok((StageInWitness { tok, mult, hq_zero: vec![] }, plane, super::classify::input_plane(cp, tokens)))
+    Ok(())
 }
 
 /// **the sealing pass's stage-IN-C check** (ruling H-1, before any header):

@@ -123,6 +123,7 @@ use super::super::run_sink::{self, SegmentSink};
 use super::super::trained_block::{check_statement_dir, clear_stale_writing_dirs, flag, flags, js, need, parse_json, publish_statement_dir, refuse_prover_private_entries, stack_context, unhex32, write_new, TrainedExport, J};
 use super::super::witness::Witness;
 use super::super::BlockPublic;
+use crate::pcs::CommittedZk;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
@@ -815,7 +816,7 @@ pub use batch::classify_prove_batch_command;
 // and of `verify` + `input-owner` + `label`; no receipt or statement byte changes
 #[path = "classify_serve.rs"]
 mod serve;
-pub use serve::{classify_check_serve_command, classify_serve_command};
+pub use serve::{classify_check_serve_command, classify_serve_command, classify_serve_prepared_command};
 
 // [A25] the W16R2 DEVELOPMENT classifier profile (unregistered; public development content only),
 // behind every command's `--dev-w16r2-public-content-only` switch
@@ -866,8 +867,16 @@ fn cli_phase(side: &str, what: &str, t: &mut Instant) {
 }
 
 fn prove_with_public(f: &[(String, String)], shared: Option<SharedProve<'_>>) -> Result<(), String> {
+    prove_with_input(f, shared, None)
+}
+
+fn prove_with_input(
+    f: &[(String, String)],
+    shared: Option<SharedProve<'_>>,
+    prepared: Option<CommittedZk>,
+) -> Result<(), String> {
     if classify_host_fast_on() {
-        return prove_with_public_fast(f, shared);
+        return prove_with_public_fast(f, shared, prepared);
     }
     let t_all = Instant::now();
     let mut tp = Instant::now();
@@ -876,12 +885,18 @@ fn prove_with_public(f: &[(String, String)], shared: Option<SharedProve<'_>>) ->
     if std::fs::symlink_metadata(&out).is_ok() {
         return Err(format!("{} exists; a classifier run's directories must be new", out.display()));
     }
-    let home = std::env::var_os("HOME").map(PathBuf::from);
-    let owners_dir = owner_dir_at(f, &out, home.as_deref())?;
+    let owners_dir = if prepared.is_some() {
+        None
+    } else {
+        let home = std::env::var_os("HOME").map(PathBuf::from);
+        Some(owner_dir_at(f, &out, home.as_deref())?)
+    };
     let mut claimed = Claimed(Vec::new());
     claimed.dir(&incomplete, false, "a classifier run's directories")?;
     claimed.dir(&unverified, false, "a classifier run's directories")?;
-    claimed.dir(&owners_dir, true, "a run's owner directory")?;
+    if let Some(dir) = &owners_dir {
+        claimed.dir(dir, true, "a run's owner directory")?;
+    }
     let label = label_of(f)?;
     let seq = SeqIn::of(f)?;
     let export = PathBuf::from(need(f, "--export")?);
@@ -952,7 +967,10 @@ fn prove_with_public(f: &[(String, String)], shared: Option<SharedProve<'_>>) ->
     let wout = super::stage_out_c::witness_from_values(&cp, &ov)?;
     let ctx = stack_context(&p.ex.variant, &p.layers, label)?;
     let spec = input_endpoint_spec(sh, ctx, &cp)?;
-    let (root, owner) = seal_input(&spec, &in_plane, &sh.hash_tag())?;
+    let (root, owner) = match prepared {
+        Some(owner) => (owner.commitment().root, owner),
+        None => seal_input(&spec, &in_plane, &sh.hash_tag())?,
+    };
     let st = ClassifyRunStatement::new_chunk(RunShape::new(sh.clone(), p.layers.len(), p.profile)?, ctx, p.digests.clone(), &p.model, bound, &policy, content.len(), Tier::R1_MVP, root, ov.verdict, whole.len(), index)?;
     if st.chunk() != ch {
         return Err("classifier run: the statement's chunk is not the prover's slice".into());
@@ -992,21 +1010,24 @@ fn prove_with_public(f: &[(String, String)], shared: Option<SharedProve<'_>>) ->
         return Err(format!("classifier run: parity was checked at {} of {} layers", src.parity, p.layers.len()));
     }
     st.check_written_lengths(disk.lengths())?;
-    write_private(&owners_dir.join("input.dec"), &dec.to_bytes())?;
+    if let Some(dir) = &owners_dir {
+        write_private(&dir.join("input.dec"), &dec.to_bytes())?;
+    }
+    drop(dec);
     write_new(&unverified.join("statement.json"), render(p, &st, label, Writer::Prover)?.as_bytes())?;
     std::fs::rename(&incomplete, &out).map_err(|e| format!("{} -> {}: {e}", incomplete.display(), out.display()))?;
     cli_phase("prove", "owner file, unverified statement, rename", &mut tp);
     // A5 (REVIEW finding 1, token round 18): a batch job's three directories
     // join the batch's ONE claim BEFORE this job's own claim lets go of them;
     // the batch releases them only just before `batch-proved`
-    if let Some(claim) = shared.and_then(|s| s.claim) {
-        claim.hold([&out, &unverified, &owners_dir], (seal_loads, blocks.loads));
+    if let (Some(claim), Some(dir)) = (shared.and_then(|s| s.claim), &owners_dir) {
+        claim.hold([&out, &unverified, dir], (seal_loads, blocks.loads));
     }
     claimed.keep();
     event(format!(
         "{{\"event\":\"proved\",\"run\":{},\"owner_dir\":{},\"verdict\":{},\"policy\":{},\"chunk\":{},\"chunks\":{},\"segments\":{},\"receipt_bytes\":{},\"prove_seconds\":{prove_s:.3},\"whole_run_floor_bits\":{},\"total_seconds\":{:.3},\"statement\":\"UNVERIFIED until zk60_classify verify publishes <run>/statement/\"}}",
         js(&out.display().to_string()),
-        js(&owners_dir.display().to_string()),
+        owners_dir.as_ref().map_or_else(|| "null".into(), |dir| js(&dir.display().to_string())),
         js(verdict_text(st.verdict())),
         js(&policy.id),
         ch.index,
@@ -1022,7 +1043,11 @@ fn prove_with_public(f: &[(String, String)], shared: Option<SharedProve<'_>>) ->
 /// Out-of-line `HL_CLASSIFY_HOST_FAST=1` prover driver (C1..C5), keeping [`prove_with_public`]
 /// verbatim on the unset path.
 #[inline(never)]
-fn prove_with_public_fast(f: &[(String, String)], shared: Option<SharedProve<'_>>) -> Result<(), String> {
+fn prove_with_public_fast(
+    f: &[(String, String)],
+    shared: Option<SharedProve<'_>>,
+    prepared: Option<CommittedZk>,
+) -> Result<(), String> {
     let t_all = Instant::now();
     let mut tp = Instant::now();
     let fast_telemetry = classify_host_fast_timing_on();
@@ -1036,12 +1061,18 @@ fn prove_with_public_fast(f: &[(String, String)], shared: Option<SharedProve<'_>
     if std::fs::symlink_metadata(&out).is_ok() {
         return Err(format!("{} exists; a classifier run's directories must be new", out.display()));
     }
-    let home = std::env::var_os("HOME").map(PathBuf::from);
-    let owners_dir = owner_dir_at(f, &out, home.as_deref())?;
+    let owners_dir = if prepared.is_some() {
+        None
+    } else {
+        let home = std::env::var_os("HOME").map(PathBuf::from);
+        Some(owner_dir_at(f, &out, home.as_deref())?)
+    };
     let mut claimed = Claimed(Vec::new());
     claimed.dir(&incomplete, false, "a classifier run's directories")?;
     claimed.dir(&unverified, false, "a classifier run's directories")?;
-    claimed.dir(&owners_dir, true, "a run's owner directory")?;
+    if let Some(dir) = &owners_dir {
+        claimed.dir(dir, true, "a run's owner directory")?;
+    }
     let label = label_of(f)?;
     let seq = SeqIn::of(f)?;
     let export = PathBuf::from(need(f, "--export")?);
@@ -1104,7 +1135,10 @@ fn prove_with_public_fast(f: &[(String, String)], shared: Option<SharedProve<'_>
     let wout = super::stage_out_c::witness_from_values(&cp, &ov)?;
     let ctx = stack_context(&p.ex.variant, &p.layers, label)?;
     let spec = input_endpoint_spec(sh, ctx, &cp)?;
-    let (root, owner) = seal_input(&spec, &in_plane, &sh.hash_tag())?;
+    let (root, owner) = match prepared {
+        Some(owner) => (owner.commitment().root, owner),
+        None => seal_input(&spec, &in_plane, &sh.hash_tag())?,
+    };
     let st = ClassifyRunStatement::new_chunk_prover(RunShape::new(sh.clone(), p.layers.len(), p.profile)?, ctx, p.digests.clone(), &p.model, bound, &policy, content.len(), Tier::R1_MVP, root, ov.verdict, whole.len(), index)?;
     if st.chunk() != ch {
         return Err("classifier run: the statement's chunk is not the prover's slice".into());
@@ -1140,18 +1174,21 @@ fn prove_with_public_fast(f: &[(String, String)], shared: Option<SharedProve<'_>
     // final `input.dec` / `statement.json` / rename fsyncs don't block the next queued run
     // (`Claimed` continues to guard this request's directories).
     run_turn.take();
-    write_private(&owners_dir.join("input.dec"), &dec.to_bytes())?;
+    if let Some(dir) = &owners_dir {
+        write_private(&dir.join("input.dec"), &dec.to_bytes())?;
+    }
+    drop(dec);
     write_new(&unverified.join("statement.json"), render(p, &st, label, Writer::Prover)?.as_bytes())?;
     std::fs::rename(&incomplete, &out).map_err(|e| format!("{} -> {}: {e}", incomplete.display(), out.display()))?;
     cli_phase("prove", "owner file, unverified statement, rename", &mut tp);
-    if let Some(claim) = shared.and_then(|s| s.claim) {
-        claim.hold([&out, &unverified, &owners_dir], (seal_loads, blocks.loads));
+    if let (Some(claim), Some(dir)) = (shared.and_then(|s| s.claim), &owners_dir) {
+        claim.hold([&out, &unverified, dir], (seal_loads, blocks.loads));
     }
     claimed.keep();
     event(format!(
         "{{\"event\":\"proved\",\"run\":{},\"owner_dir\":{},\"verdict\":{},\"policy\":{},\"chunk\":{},\"chunks\":{},\"segments\":{},\"receipt_bytes\":{},\"prove_seconds\":{prove_s:.3},\"whole_run_floor_bits\":{},\"total_seconds\":{:.3},\"statement\":\"UNVERIFIED until zk60_classify verify publishes <run>/statement/\"}}",
         js(&out.display().to_string()),
-        js(&owners_dir.display().to_string()),
+        owners_dir.as_ref().map_or_else(|| "null".into(), |dir| js(&dir.display().to_string())),
         js(verdict_text(st.verdict())),
         js(&policy.id),
         ch.index,
