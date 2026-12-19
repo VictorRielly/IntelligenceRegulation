@@ -47,6 +47,15 @@ receipt with the root given out earlier. This is a functional result, not a spee
 record. It does not establish that a set of inputs is complete or genuine, and no
 privacy statement covers early roots together with later receipts.
 
+**Anyone can rebuild the programs byte for byte (2026-12-19 UTC).**
+`scripts/build_zk60_classify.sh REPOSITORY REVISION NEW_OUTPUT_DIRECTORY` builds the
+Metal prover and the CPU verifier from one exact revision. For `a15678441`, three
+builds in three different folders on one Apple-silicon Mac (rustc 1.96.0) gave the same files:
+prover `13d6d99a53eb95af6fd71e8897a768e788e6d7ca344e64bfbd751ab0acdef259`, verifier
+`01157ab3f992ee97c08975f32e61979e5ceb77bbfd5e4c6bb8f8d5fa99cf4f81`. Another compiler
+version or platform gives other bytes. Equal bytes show which source a program came
+from; they do not show that the source is correct.
+
 The engineering direction is now to follow FlashProve's released design for a
 separately specified receipt relation, retaining public Lean proofs and verifiers.
 The first specification uses token inputs, public weights and one auditor per
