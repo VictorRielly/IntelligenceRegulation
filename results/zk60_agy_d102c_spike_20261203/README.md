@@ -28,7 +28,7 @@ Full SHA-256 digests and sizes are in `PINS.json`.
   - Prebuilt tarball `aeneas-macos-aarch64.tar.gz` (`158,091,818 B`), SHA-256 `84929e0bb26ef0653e282254ab6abb87b5aa0d22ee5b33f3874c8f41c604bfc7`
   - `aeneas` binary SHA-256 `f1ced728d395e1ff3c0672d084e7aaa934db905eda30a56b4896fcfb26edd034`
 - **Bundled Charon:** commit `c15e066e00d7e4968a743d5095aa8e14e5a7c530`
-  - `charon` SHA-256 `23ddd5d22805b85b8895e3d404d8b472c22bc91ed4157aaf76bfd9d45592fc9`
+  - `charon` SHA-256 `23ddd5d22805b85b8895e3d4404d8b472c22bc91ed4157aaf76bfd9d45592fc9`
   - `charon-driver` SHA-256 `37fcc8d9eea952d4952c1f1acbff3c9812528d91af75b87facd53a66e9dc0fc1`
   - Isolated rustup toolchain for Charon: `nightly-2026-11-25-aarch64-apple-darwin` (`rustc 1.102.0-nightly (739adecd4 2026-11-24)`)
 - **Lean toolchain:** `leanprover/lean4:v4.34.1` + `mathlib4` `v4.34.1` (exact repo pin, zero edits to `formal/`)

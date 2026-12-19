@@ -23,7 +23,7 @@
     "tarball_sha256": "84929e0bb26ef0653e282254ab6abb87b5aa0d22ee5b33f3874c8f41c604bfc7",
     "tarball_bytes": 158091818,
     "aeneas_bin_sha256": "f1ced728d395e1ff3c0672d084e7aaa934db905eda30a56b4896fcfb26edd034",
-    "bundled_charon_bin_sha256": "23ddd5d22805b85b8895e3d404d8b472c22bc91ed4157aaf76bfd9d45592fc9",
+    "bundled_charon_bin_sha256": "23ddd5d22805b85b8895e3d4404d8b472c22bc91ed4157aaf76bfd9d45592fc9",
     "bundled_charon_driver_sha256": "37fcc8d9eea952d4952c1f1acbff3c9812528d91af75b87facd53a66e9dc0fc1"
   },
   "source_rust_pins": {
