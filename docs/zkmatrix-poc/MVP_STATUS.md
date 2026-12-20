@@ -128,9 +128,9 @@ lengths) and the unchanged rest of the block accept. The count of claims after t
 end (no claims left over, the receipt's end marker) are proved too, and so is [computing that
 marker](../../results/zk60_cpu_j_position/README.md) from the transcript. Some inputs of these checks are still taken as
 given, for example the claim counts; the records list them.
-*Limit, found on 2026-12-20 after publishing:* this is proved for the model's general block verifier. The installed
-profile uses a variant (`jBlockVerifyR lrV2`) that hashes the opened columns of the main opening in one step instead of
-two. The checks above are the same in both, but the statement for the installed variant still has to be written down.
+*Corrected on 2026-12-20:* first this was proved only for the model's general block verifier. The installed profile uses a
+variant (`jBlockVerifyR lrV2`) that hashes the opened columns of the main opening in one step instead of two; the same
+statement is now proved for that variant too.
 
 **Reading a block from its bytes.** [Proved](../../results/zk60_cpu_j_block_frame/README.md): for any bytes, our reader and the reader of
 the installed Lean model accept the same blocks with the same content, and refuse the same ones. One part is taken as
