@@ -106,10 +106,10 @@ such values. [The program that assembles a complete step definition](../../resul
 from the table is proved too, for all 23 steps, and equals today's code in the 598 recorded cases. It refuses if
 a public table is missing. [With this program, the loop over all 23
 steps](../../results/zk60_cpu_j_builder_constants/loop/README.md) gives exactly the result of the installed Lean
-verifier, for the mask rows of every block. What is left as a condition: the values of the public tables, the data
-at the start of the block, and the hash function. All of this is a prototype; the shipped verifier does not use it
-yet. Not covered yet for a whole block: joining the tables to the steps, reading the block from its
-bytes, and the openings.
+verifier, for the mask rows of every block. The program also [builds the 47 public tables itself](../../results/zk60_cpu_j_public_tables/provider/README.md) and gives each
+step the right ones. What is left as a condition: the model's data is loaded in the right places and order, the data at
+the start of the block, room in the hash counter, and the hash function. All of this is a prototype; the shipped
+verifier does not use it yet. Not covered yet for a whole block: reading the block from its bytes, and the openings.
 
 **The table values.** Seven of the public tables come from the model's weights, and the checker computes them
 itself. The loops for them are proved, and all seven tables ([step 6](../../results/zk60_cpu_j_weight_fold/README.md),
