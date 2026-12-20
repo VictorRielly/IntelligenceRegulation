@@ -64,7 +64,9 @@ coefficients it returns the polynomial's values at the powers of the root, in na
 verifier still uses its own loops and runs the transform in parallel and in place, so these theorems say
 nothing about it yet. What separates the two is listed in the record of the serial program. A serial
 version of the Merkle path check for opened salted columns accepts exactly when the Lean verifier's check
-does, assuming that the hash function it calls is the one in the Lean model.
+does, assuming that the hash function it calls is the one in the Lean model. Under the same assumption, a
+serial sumcheck verifier gives the result of the Lean verifier: the same verdict, the same challenges and the
+same transcript, and on a refusal the same round and reason.
 
 **The formulas of a block.** Each block has 23 steps, and the shipped verifier writes the formula of each
 step as a Rust closure, which the translator refuses. The code also holds the same formulas as data. Proved:
@@ -80,6 +82,7 @@ rest of the verifier, and the compiled program itself, are still covered by test
 Records with a one-command replay: [reader](../../results/zk60_wire_field_reader/README.md),
 [ordered checks](../../results/zk60_ordered_cpu_checks/README.md),
 [Merkle path](../../results/zk60_cpu_merkle_authenticate/README.md),
+[sumcheck](../../results/zk60_cpu_sumcheck/README.md),
 [first pass](../../results/zk60_bat_cpu_first_pass/README.md),
 [twiddle table](../../results/zk60_cpu_ntt_twiddles/README.md),
 [general pass](../../results/zk60_cpu_ntt_width_pass/README.md),
