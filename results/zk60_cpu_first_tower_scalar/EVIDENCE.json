@@ -1,0 +1,13 @@
+{
+  "run_id": "5a55b2ca6933",
+  "child_exit": 0,
+  "child_seconds": 83.92102599143982,
+  "peak_rss_gib": 3.71,
+  "log_sha256": "18c734e6f8cdda966ef3baa4eceb7b374b3819eb78f73f3f5a46d12dc0c93695",
+  "standard_axiom_reports": 23,
+  "native_fixtures": 2,
+  "rejected_controls": {
+    "mask-attached-to-wrong-root": "TowerFold.start_refines",
+    "linear-term-subtracts-constant-once": "TowerFold.advance_refines"
+  }
+}
