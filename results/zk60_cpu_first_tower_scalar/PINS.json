@@ -1,0 +1,9 @@
+{
+  "source_record_revision": "74d1f66aae68236d2435e50c563a9bbd46e35076",
+  "production_revision": "a156784412119eb19ebdbed4b1b42abf9bb28bc7",
+  "production_sources": {
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/native.rs": "075767833a0e8dbc1f0f228659aad55201bcd6b6fd791956306dd7262e13147f",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold.rs": "d89e629d751630094d474e5ac4d71331d4fa0431cae3db87dc85ec396afbf7c7",
+    "ops/zkp-mvp/gpu-metal/zkp-core/src/field.rs": "22bd32b4e05c61a07235651c9341aecccd12f7e25abfae57851c0595bda1f446"
+  }
+}
