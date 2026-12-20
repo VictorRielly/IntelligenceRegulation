@@ -1,6 +1,6 @@
 # J v2 block slot 0 extraction probe
 
-The pinned D102 Charon rejects the shipped CPU builder at the boxed `SC_SS` closure. This probe records the exact source boundary and the Lean target for a later correspondence check. The tool did not produce a usable extraction or a correspondence theorem.
+The pinned D102 extraction pipeline failed on the shipped CPU builder. Charon reported a boxed `SC_SS` closure type error in its partial output. Aeneas then skipped bodies with returns in loops and stopped on a library signature. This probe records the source boundary and the Lean target for a later correspondence check.
 
 ## Shipped builder and Lean target
 
@@ -21,6 +21,10 @@ charon cargo --preset=aeneas \
   -- --lib --no-default-features --locked --offline
 ```
 
-Guard `c7d06aa48fdf` ended at exit 2. At `src/private_block/argument.rs:3071:45`, Charon reports `Type error after transformations` and `Mismatched type generics` for `Fn`. It expects `[Self, Args, Self_Clause0_Clause0_Output]` and supplies the closure type and `(&[Fp2],)` argument tuple. The source location is the `Box::new(move |v: &[Fp2]| ...)` for `SC_SS` itself. The same diagnostic occurs for other closures in the shared builder. The command produced partial LLBC; Aeneas was gated on Charon success and did not run. The probe stopped at that diagnostic, with the native builder, dependencies, and Lean model untouched.
+Guard `c7d06aa48fdf` records overall exit 2. Claude reproduced the result under guard `cf4ad0eb79fa` with the same binaries. The tools ran in this order.
+
+1. Charon exited 0. It reported 35 extraction warnings and wrote a 296,536,872-byte LLBC file with `has_errors: true`. At `argument.rs:3071:45`, Charon reports `Type error after transformations` and `Mismatched type generics` for `Fn` at `SC_SS`'s `Box::new(move |v: &[Fp2]| ...)`. It expects `[Self, Args, Self_Clause0_Clause0_Output]` and supplies the closure type and `(&[Fp2],)` argument tuple.
+2. Aeneas imported the file and reported `Returns inside of nested loops are not supported yet` for `argument::define` at `argument.rs:3032–4100`. It skipped the body. It also skipped bodies with early loop returns in `argument_accuracy.rs`, including `dzc_w16:461–501`, `fzc_w16:503–535`, `qzc_w16:537–568`, `szc_w16:570–641`, and `tab_w16:738–782`.
+3. Aeneas exited 2 on an internal `translate_fun_sigs` error in `core/src/iter/traits/iterator.rs:42`. The run yielded no usable Lean extraction or correspondence theorem. The native builder, dependencies, and Lean model were untouched.
 
 Pinned binary SHA-256 values are `23ddd5d22805b85b8895e3d4404d8b472c22bc91ed4157aaf76bfd9d45592fc9` for `charon` and `37fcc8d9eea952d4952c1f1acbff3c9812528d91af75b87facd53a66e9dc0fc1` for `charon-driver`.
