@@ -149,8 +149,9 @@ the shipped transform. Taken as given: the shape of the claims that the steps ha
 **The main opening, in work.** [Preparing its 156 claims](../../results/zk60_cpu_j_source_claims/README.md)
 and [joining them into one](../../results/zk60_cpu_j_claim_batch/README.md) are proved, on a machine with
 64-bit addresses. So is [the check of an opened column against its
-root](../../results/zk60_cpu_tower_authenticate/README.md) that all its parts use. The large check itself, and reading the
-opening's own bytes, are open.
+root](../../results/zk60_cpu_tower_authenticate/README.md) that all its parts use. Of the large check itself, [the first
+fold](../../results/zk60_cpu_first_tower_scalar/README.md) is proved: the same draws and the same folded value. The rest of
+it, and reading the opening's own bytes, are open.
 
 **The start of a block.** [Proved](../../results/zk60_cpu_j_header/README.md): our code puts the three commitment roots
 and their sizes into the transcript and draws the three random values exactly as the Lean model does. The sizes and the
