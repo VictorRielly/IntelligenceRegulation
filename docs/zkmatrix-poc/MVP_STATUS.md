@@ -100,8 +100,10 @@ numbers](../../results/zk60_cpu_j_builder_constants/README.md). Proved: read bac
 definition in the Lean model, for all 23 steps, every calibration and every pair of mask rows. It also equals
 what today's shipped code built in the 598 recorded cases. A small program calculates the numbers in these
 definitions from the table and the random values of the proof. It is proved as well: for every step it returns
-the model's value, and the shipped table can never be refused as malformed. Both are prototypes; the shipped
-verifier does not use them yet. Not covered yet for a whole block: putting the calculated definitions together,
+the model's value, and the shipped table can never be refused as malformed. The test that refuses a zero random
+value is proved, and so is that the loop passes on only values in standard form, if the block starts with three
+such values. All of this is a prototype; the shipped verifier does not use it yet. Not covered yet for a whole
+block: putting the calculated definitions together,
 the values of the public tables, the checks of the claims and masks after the loop, and the openings.
 
 **The formulas of a block.** Each block has 23 steps, and the shipped verifier writes the formula of each
