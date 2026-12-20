@@ -1,0 +1,836 @@
+{
+  "modules": {
+    "SlotConstHistory": {
+      "baseline": "provider",
+      "path": "SlotConstHistory.lean",
+      "sha256": "fa12f92108e3a49a0a86f834f01a2fcd92d90f4dce5f2ea6b2c41b35f46fd828"
+    },
+    "SlotLoopRefinement": {
+      "baseline": "ordered",
+      "path": "SlotLoopRefinement.lean",
+      "sha256": "c9afd9ea5e20f265e9ea439e84f6e8fc9875f8360c5db49f5d15b79b9b011657"
+    },
+    "SlotLoopBounds": {
+      "baseline": "ordered",
+      "path": "SlotLoopBounds.lean",
+      "sha256": "eb6bb6363fe93ab67cd471e0e297f22d1038382cf8b4c63599f9170cdb30c09c"
+    },
+    "SlotLoopModel": {
+      "baseline": "ordered",
+      "path": "SlotLoopModel.lean",
+      "sha256": "4729bf93a5dd852432021e1a6214fdea1ea316e56fd1434a89c357ba1058063d"
+    },
+    "SlotRoutedStep": {
+      "baseline": "routed",
+      "path": "SlotRoutedStep.lean",
+      "sha256": "f9a89504d24dc8627de1cd1a53c5e78750a09f62035b1fb27fe7afefda99ccbe"
+    },
+    "SlotRoutedChecked": {
+      "baseline": "routed",
+      "path": "SlotRoutedChecked.lean",
+      "sha256": "4629dccc8516981569d19dd5899ce5bd9922fbe80168bbe18a523bf43b5a5024"
+    },
+    "SlotRoutedFinish": {
+      "baseline": "routed",
+      "path": "SlotRoutedFinish.lean",
+      "sha256": "a347cf48e4175d7d1174332ae680476445d2472560d40d37ef6a19f8b8b6b2b4"
+    },
+    "SlotRoutedFinishAcc": {
+      "baseline": "routed",
+      "path": "SlotRoutedFinishAcc.lean",
+      "sha256": "7111248ed3b564eae044b6b47e390d4f979c2a34ee784241b435d11bd17a6129"
+    },
+    "SlotWholeRefinement": {
+      "baseline": "routed",
+      "path": "SlotWholeRefinement.lean",
+      "sha256": "0465096e412c9009ed42d98356628a4f4d430b8f64bb158fa5dd7dd6a883bf0f"
+    },
+    "SlotWholeSchedule": {
+      "baseline": "routed",
+      "path": "SlotWholeSchedule.lean",
+      "sha256": "e91449b95b9cbcdadfb0dbf5e83818373305b11bf17b9b836d953bce7a138549"
+    },
+    "SlotWholeChecks": {
+      "baseline": "routed",
+      "path": "SlotWholeChecks.lean",
+      "sha256": "39f1410e9f6a8f033c3e579d461949f2b25350606d603bd022bbcb3bd118d613"
+    },
+    "SlotAccWeights": {
+      "baseline": "routed",
+      "path": "SlotAccWeights.lean",
+      "sha256": "2c8b8486c01c3d5ad9cde92de652a1382ce0ae37b22916e26b4ebcaa6aecb99f"
+    },
+    "SlotAccModel": {
+      "baseline": "routed",
+      "path": "SlotAccModel.lean",
+      "sha256": "6176ebfd779658c907caca4091ac0ad3a74a807e7f1f2863ee1e7b5943024f4c"
+    },
+    "SlotVerifyStep": {
+      "baseline": "routed",
+      "path": "SlotVerifyStep.lean",
+      "sha256": "0a1de4278af75b35ecd96b482883896ac6e93d4f0d651eddc9ad820c823849f8"
+    },
+    "SlotStepBounds": {
+      "baseline": "routed",
+      "path": "SlotStepBounds.lean",
+      "sha256": "4e64baa415e0fd995fac45b5c19fc98cde246a6c0e094afc6956d49840a08678"
+    },
+    "SlotVerifyDegenerate": {
+      "baseline": "routed",
+      "path": "SlotVerifyDegenerate.lean",
+      "sha256": "f30ff18e32c37ad10a9761bd7025e59b899d0cc0faed73ee2b1caf0c5df87caa"
+    },
+    "SlotVerifyTerminalParts": {
+      "baseline": "routed",
+      "path": "SlotVerifyTerminalParts.lean",
+      "sha256": "4e29227d632ae25108cf849e7e58110808d5dbdb5d28312e2f8e91a6222dd035"
+    },
+    "SlotVerifyField": {
+      "baseline": "routed",
+      "path": "SlotVerifyField.lean",
+      "sha256": "981f9992b90a8a757737ddd427ce94d84ea9538d3b2578b01274808a5c79b00d"
+    },
+    "SlotVerifyWords": {
+      "baseline": "routed",
+      "path": "SlotVerifyWords.lean",
+      "sha256": "5c009b37e6bc24d9927f48c052dbcc4490afcbc44df4fbed52a34dd28bacb03b"
+    },
+    "SlotIrEvalBridge": {
+      "baseline": "routed",
+      "path": "SlotIrEvalBridge.lean",
+      "sha256": "9b82b64b88b5731021c038bca548f75a897c82e0abcb936d8ae8023984ae774a"
+    },
+    "SlotIrEval.Loop": {
+      "baseline": "provider",
+      "path": "SlotIrEval/Loop.lean",
+      "sha256": "1cc7d9958323f761ae681218cff6348e639c9b51895d8ab5e8ce4467b0589706"
+    },
+    "SlotIrEval.Funs": {
+      "baseline": "provider",
+      "path": "SlotIrEval/Funs.lean",
+      "sha256": "cdcbe4f6200bd2ad6dc9ac6e37d0ec556f51cc58970eaebc7537b8432cbf5f18"
+    },
+    "SlotVerifyBytes": {
+      "baseline": "routed",
+      "path": "SlotVerifyBytes.lean",
+      "sha256": "b4ec985631c5bfb39939a586fd99caacce950c252cb0753006f9827a05a7b3c0"
+    },
+    "SlotVerifyTerminals": {
+      "baseline": "routed",
+      "path": "SlotVerifyTerminals.lean",
+      "sha256": "acef63d973b3e7c548634e12fb95c906bcb3b0428472b580be2c747ade4af184"
+    },
+    "SlotVerifyMle": {
+      "baseline": "routed",
+      "path": "SlotVerifyMle.lean",
+      "sha256": "d25029819f0f29b09fd5e16f48a1da0d5faf6c7b3229ebaf341387b5892d14e2"
+    },
+    "SlotVerifySumcheck": {
+      "baseline": "routed",
+      "path": "SlotVerifySumcheck.lean",
+      "sha256": "f953b6720314600e9ce05b06b6d4061a5322a847a16abb9f20d59527c0f91966"
+    },
+    "SlotVerifyInterp": {
+      "baseline": "routed",
+      "path": "SlotVerifyInterp.lean",
+      "sha256": "49d79afe0ac9369ca5bbb694331bd29ce3c365543bc86676e0b1a65954309282"
+    },
+    "SlotVerifyInt": {
+      "baseline": "routed",
+      "path": "SlotVerifyInt.lean",
+      "sha256": "c92319cefd47fc111ffea99b36cb029b7008c625a785185a593c653657e42e39"
+    },
+    "SlotVerifyRoundCheck": {
+      "baseline": "routed",
+      "path": "SlotVerifyRoundCheck.lean",
+      "sha256": "bac9c0c02de3a628959d14a5d15cf401d611bc553c5a9c15f4f08dc174fcab5e"
+    },
+    "SlotVerifyChallenge": {
+      "baseline": "routed",
+      "path": "SlotVerifyChallenge.lean",
+      "sha256": "32868b62079a5acc0ed0a13e45a892ff6d81a510ff7847288fae736812106283"
+    },
+    "SlotVerifyPrefix": {
+      "baseline": "routed",
+      "path": "SlotVerifyPrefix.lean",
+      "sha256": "ce63db96eb98ee54997350e7f476fd3e61d87a3b5337595067db15cfde5fc335"
+    },
+    "SlotVerifyClaims": {
+      "baseline": "routed",
+      "path": "SlotVerifyClaims.lean",
+      "sha256": "4ec86de02b2a39032ec1d33eb3c48b9eaccd545882d7812b2f9acf0ccd1523f7"
+    },
+    "SlotWholeModel": {
+      "baseline": "routed",
+      "path": "SlotWholeModel.lean",
+      "sha256": "8eaf4962e13e03e4bba012e95056c36a6180b6e1d42268921935a13050a9c5be"
+    },
+    "SlotAccumulator": {
+      "baseline": "routed",
+      "path": "SlotAccumulator.lean",
+      "sha256": "39c27307f1eff67a17b00980989aba48a3e16de6d581050e7a43ec6e37a48153"
+    },
+    "SlotAccFunctionals": {
+      "baseline": "routed",
+      "path": "SlotAccFunctionals.lean",
+      "sha256": "1f5fd757d56db58b50beee27c70203dc794f9d80dd3f3130dc05ed46209fe1b2"
+    },
+    "SlotAccEval": {
+      "baseline": "routed",
+      "path": "SlotAccEval.lean",
+      "sha256": "01f5f629a54c1b8cc2769201411325ed173738258047206376754e283b1a5b8d"
+    },
+    "SlotAccClaimLoop": {
+      "baseline": "routed",
+      "path": "SlotAccClaimLoop.lean",
+      "sha256": "192c9fca1ab6eeb02b20b894d84a723e932a623779646dca76ecc669b6c459e8"
+    },
+    "SlotAccParts": {
+      "baseline": "routed",
+      "path": "SlotAccParts.lean",
+      "sha256": "ec05d6bfd923ea7d84e837f1a8b184990783b73a293988349f8892827c25c44c"
+    },
+    "SlotAccClaims": {
+      "baseline": "routed",
+      "path": "SlotAccClaims.lean",
+      "sha256": "c3c87d06deeca3deb772fc6af44adcbc3bf204cf6bb30e6259bec78747a8d662"
+    },
+    "SlotWholeDraws": {
+      "baseline": "routed",
+      "path": "SlotWholeDraws.lean",
+      "sha256": "d6bd5be1be7bbf5916afc6f4a8cc5bdcf67e8e8a8a2ef9fee144d10b52eaa512"
+    },
+    "SlotRoutedClaims": {
+      "baseline": "routed",
+      "path": "SlotRoutedClaims.lean",
+      "sha256": "98d9a4a0c7f98bb85052aae5bfe4ef074bde48f85670e32084b99de5bb32197f"
+    },
+    "SlotRoutedRecord": {
+      "baseline": "routed",
+      "path": "SlotRoutedRecord.lean",
+      "sha256": "9fc5db77bdda95b9c58b18e93e123ca405542ac4d0e1a8c4c8857f1b9deb5c05"
+    },
+    "SlotRoutedPrivate": {
+      "baseline": "routed",
+      "path": "SlotRoutedPrivate.lean",
+      "sha256": "14ccc20daaea5cae45511f4b7a547f80ed1e3d680108f07014c56a5d446d9399"
+    },
+    "SlotRoutedModel": {
+      "baseline": "routed",
+      "path": "SlotRoutedModel.lean",
+      "sha256": "ea2888da4a648a6b7d29d1906dea6e709d2bb3d331c46b1d4a37ece1909cede6"
+    },
+    "SlotRoutedChecks": {
+      "baseline": "routed",
+      "path": "SlotRoutedChecks.lean",
+      "sha256": "6b94f10941bc585f66e6007cec0adae8467d2c5b4a7603c7aeeeeedfc3663b8b"
+    },
+    "SlotLoopNative": {
+      "baseline": "ordered",
+      "path": "SlotLoopNative.lean",
+      "sha256": "c12640ea35443494b4edee354ec90558dc4459df227fa785fe0c439d70e243c0"
+    },
+    "SlotConstStageBuilder": {
+      "baseline": "provider",
+      "path": "SlotConstStageBuilder.lean",
+      "sha256": "5164887637b547f9f99ca1b483b94927f8bf74cd4b71a206d70833da01d06414"
+    },
+    "SlotConstNativeSlotShape": {
+      "baseline": "provider",
+      "path": "SlotConstNativeSlotShape.lean",
+      "sha256": "6203e31935a891912ddaf37d4dfc78a6e6bcc402e115f8cfcfb51be18d6fa147"
+    },
+    "SlotConstAdapterFinal": {
+      "baseline": "provider",
+      "path": "SlotConstAdapterFinal.lean",
+      "sha256": "cd081b27bcb3bec00e4ed586ecf6accb51506898f0669657e8fbd05e32252209"
+    },
+    "SlotConstDefinitionIndexBounds": {
+      "baseline": "provider",
+      "path": "SlotConstDefinitionIndexBounds.lean",
+      "sha256": "a2e0286e14546f45e367804849617aaecdc5d4398949700fc3844e5ff49489b8"
+    },
+    "SlotConstModel": {
+      "baseline": "provider",
+      "path": "SlotConstModel.lean",
+      "sha256": "edae62a52f589728100ea83050a21c8a1a6a3391f758ee6df61af8f4e1e0735d"
+    },
+    "SlotConstCodec": {
+      "baseline": "provider",
+      "path": "SlotConstCodec.lean",
+      "sha256": "5bfbca549b6e41bc9203c62ad58c6d693a7570cbf0ef1a1e91dbe691f5ce8ffa"
+    },
+    "SlotConstDefinitionFinal": {
+      "baseline": "provider",
+      "path": "SlotConstDefinitionFinal.lean",
+      "sha256": "8798d3eacc3ba5cbeab225285240fa028766cd04717b1cf111057690c23f2867"
+    },
+    "SlotConstDefineModel": {
+      "baseline": "provider",
+      "path": "SlotConstDefineModel.lean",
+      "sha256": "28bc7aff266a7b03a6d4d36361c7ad41e2705d621bca6f3f33e156a26ba7d334"
+    },
+    "SlotConstDefinitionData": {
+      "baseline": "provider",
+      "path": "SlotConstDefinitionData.lean",
+      "sha256": "ad3d513cac7d94379f45e15a0e75eedf9bc62ef803cb49c7c91e0661a084cbc9"
+    },
+    "SlotConstNativeDefinition": {
+      "baseline": "provider",
+      "path": "SlotConstNativeDefinition.lean",
+      "sha256": "6466a42c1d9f16d51d13c9bc647e5cdebd8f1ae5900281b4064900208bb0d07f"
+    },
+    "SlotConstEvalField": {
+      "baseline": "provider",
+      "path": "SlotConstEvalField.lean",
+      "sha256": "591a53405501d8887877f4c8b995272c1b7a8c00969940a25edbd19f09392d0b"
+    },
+    "SlotConstDefinitionResolve": {
+      "baseline": "provider",
+      "path": "SlotConstDefinitionResolve.lean",
+      "sha256": "25be2b117daea7e7e3f3d7d63002449ddfdf14987b0f1ec2c4e8df859f3dbc8a"
+    },
+    "SlotConstDefinitionOrdinals": {
+      "baseline": "provider",
+      "path": "SlotConstDefinitionOrdinals.lean",
+      "sha256": "b24b733c9c747fd7b354a27f01b5fa8c77766b750cbd5cb7069f4f7108a96214"
+    },
+    "SlotConstDefinitionPublic": {
+      "baseline": "provider",
+      "path": "SlotConstDefinitionPublic.lean",
+      "sha256": "47f0ce2e8ef6414ac60a8e2ff1690431f320ca8c186f552a1c537f7b847380fc"
+    },
+    "SlotConstEvalRead": {
+      "baseline": "provider",
+      "path": "SlotConstEvalRead.lean",
+      "sha256": "cc7f39faad6072068b0c691a9db252b1526819e8033974a19bb67e24106a2803"
+    },
+    "SlotConstEvalSpec": {
+      "baseline": "provider",
+      "path": "SlotConstEvalSpec.lean",
+      "sha256": "31b68437a5e373ec29499332a878623580562345d91389805410bff0a60c9b38"
+    },
+    "SlotConstDefinitionEvalTables": {
+      "baseline": "provider",
+      "path": "SlotConstDefinitionEvalTables.lean",
+      "sha256": "58a911b20c7b8b3a840efde7b7f508744582e308ea3a13aa6c7e310584e728a1"
+    },
+    "SlotConstDefinitionTableReader": {
+      "baseline": "provider",
+      "path": "SlotConstDefinitionTableReader.lean",
+      "sha256": "1e02c42e0ce54078bf2830e45e9cc15f778517697f7d3c648d0bcf0f97387ad5"
+    },
+    "SlotConstDefinitionTableLeaves": {
+      "baseline": "provider",
+      "path": "SlotConstDefinitionTableLeaves.lean",
+      "sha256": "c6b3e9d1883e3e0250671d1e824a6ab4dc6eae155a4ea5705507545549597ba6"
+    },
+    "SlotConstDefinitionLeaves": {
+      "baseline": "provider",
+      "path": "SlotConstDefinitionLeaves.lean",
+      "sha256": "b47a4d78dcc2bf5c4e2f10a7ba7605e419d4c57dcdd8af8460943d9f9a2d6a65"
+    },
+    "SlotConstDefinitionReader": {
+      "baseline": "provider",
+      "path": "SlotConstDefinitionReader.lean",
+      "sha256": "d7ee92c23e0b103943315ff036ecd858cccf63be67382950114882fb607efa97"
+    },
+    "SlotConstDefinitionReadList": {
+      "baseline": "provider",
+      "path": "SlotConstDefinitionReadList.lean",
+      "sha256": "303d1788c1e5323bdb32124b63e6636ae8e3390dcd59993251c6720296f48bdd"
+    },
+    "SlotConstDefinitionRanges": {
+      "baseline": "provider",
+      "path": "SlotConstDefinitionRanges.lean",
+      "sha256": "7494e1ada50a273b5bf37e83c22d3a05b4cf3c232ae2d81b09725330348e0784"
+    },
+    "SlotConstCheckedCodec": {
+      "baseline": "provider",
+      "path": "SlotConstCheckedCodec.lean",
+      "sha256": "1529ffbfd9c7e816ba373c488d3aed47e9c7f66c235422cf4ea9321f7ce85900"
+    },
+    "SlotConstEvalValidated": {
+      "baseline": "provider",
+      "path": "SlotConstEvalValidated.lean",
+      "sha256": "7ce8d8d262739a86af96f2402c8ed3101832e6bf24a407c8f562648bea3f73d7"
+    },
+    "SlotConstEvalLoop": {
+      "baseline": "provider",
+      "path": "SlotConstEvalLoop.lean",
+      "sha256": "77b4e0aa0f8d1c5eb8e2268336deb9585a61c0c176f726f92b790b47f225ba6f"
+    },
+    "SlotConstEvalOpcode": {
+      "baseline": "provider",
+      "path": "SlotConstEvalOpcode.lean",
+      "sha256": "81da738f7e4f9e017b753a9988c42deda5adc0a8b9edc16b9883c9d3e28cfb82"
+    },
+    "SlotConstEvalParse": {
+      "baseline": "provider",
+      "path": "SlotConstEvalParse.lean",
+      "sha256": "010dfa38eece100ac0ebef9baa2b03886820de2357eaa07a8e5365a28e14743d"
+    },
+    "SlotConstEvalInputs": {
+      "baseline": "provider",
+      "path": "SlotConstEvalInputs.lean",
+      "sha256": "e0efe02997452c7ef1168c92e45dc592f91f03a244c69d1825b3398e738d1c35"
+    },
+    "SlotConstEvalApply": {
+      "baseline": "provider",
+      "path": "SlotConstEvalApply.lean",
+      "sha256": "f47d57ec5c8acf394d16153f6b13215154ba272a53bc6368b01361236ef3d52b"
+    },
+    "SlotConstEvalStack": {
+      "baseline": "provider",
+      "path": "SlotConstEvalStack.lean",
+      "sha256": "2c74330e12390f80bf7ea4a29ebc76383dec6dc793db00a056a8780a70275624"
+    },
+    "SlotConstEvalPower": {
+      "baseline": "provider",
+      "path": "SlotConstEvalPower.lean",
+      "sha256": "b74b26bf42321718607ae3ecb9075fc2f499ce8cabdc0de9d04f037c3c693b31"
+    },
+    "SlotConstEvalDecode": {
+      "baseline": "provider",
+      "path": "SlotConstEvalDecode.lean",
+      "sha256": "8e0dd9b21e34c7411568cefefe64bcd9d0c0d7aa66e469b0760a4af4ef526dc2"
+    },
+    "SlotConstDefinitionReadExpr": {
+      "baseline": "provider",
+      "path": "SlotConstDefinitionReadExpr.lean",
+      "sha256": "b36d135ae404c5b02b910428c6a639b3df9d4b69b067124ba0d95aa747f68b32"
+    },
+    "SlotConstDefinitionEvalIr": {
+      "baseline": "provider",
+      "path": "SlotConstDefinitionEvalIr.lean",
+      "sha256": "7093504ccdb11332c668d7268c9c88da3bae1f5d45d8f9476b8f1d5f682f0a55"
+    },
+    "SlotConstDefinitionRelMap": {
+      "baseline": "provider",
+      "path": "SlotConstDefinitionRelMap.lean",
+      "sha256": "64788cb62f2814993e80dfcd9a91263c1652385a38ca7cddb21f70603384e080"
+    },
+    "SlotConstDefinitionMap": {
+      "baseline": "provider",
+      "path": "SlotConstDefinitionMap.lean",
+      "sha256": "19ec36ffdd86c66355e512127f33869653e296640d3b423d1029c81b1d0f1891"
+    },
+    "SlotConstDefinitionIrReader": {
+      "baseline": "provider",
+      "path": "SlotConstDefinitionIrReader.lean",
+      "sha256": "b18969dbe54eb48c33f21796da7838bb17d65f40199afa879813f436e2d43b20"
+    },
+    "SlotConstDefinitionBuild": {
+      "baseline": "provider",
+      "path": "SlotConstDefinitionBuild.lean",
+      "sha256": "a13593eba40b81e056402782500173a7d687518cef634bd9929cf508f94ac99f"
+    },
+    "SlotConstDefinitionGuard": {
+      "baseline": "provider",
+      "path": "SlotConstDefinitionGuard.lean",
+      "sha256": "0e14bea2fb22c23806e1987988ebf804b6f0ab977e49de13659987efe43d4031"
+    },
+    "SlotConstZero": {
+      "baseline": "provider",
+      "path": "SlotConstZero.lean",
+      "sha256": "035f2bf9ddb44905cfe059031e7b4d5ef651e3b4a12d38452b679fc91d02fcd3"
+    },
+    "SlotConstDefinitionDecode": {
+      "baseline": "provider",
+      "path": "SlotConstDefinitionDecode.lean",
+      "sha256": "930a8b770f315d2d8191639a5296853914498bbe965b2b5705a13ec68e56d880"
+    },
+    "SlotConstDefinitionShipped": {
+      "baseline": "provider",
+      "path": "SlotConstDefinitionShipped.lean",
+      "sha256": "77f3583573d98bbef10f7baeaf4c81f525eb5a209ad00a4bb13346edd2786e11"
+    },
+    "SlotConstValidated18": {
+      "baseline": "provider",
+      "path": "SlotConstValidated18.lean",
+      "sha256": "7dbed935b6618d652aa94971690ce527a38c54ff2ae38c41412ede268f69239f"
+    },
+    "SlotConstAgreement": {
+      "baseline": "provider",
+      "path": "SlotConstAgreement.lean",
+      "sha256": "48418e648666dc7a8207206c2e78221cc77f5099a1b693e467f5cf10b28016bf"
+    },
+    "SlotConstValidated12": {
+      "baseline": "provider",
+      "path": "SlotConstValidated12.lean",
+      "sha256": "7a268f3b822e439f7c1ee8cfac7138695e1b61cf2eaf5cee0be1b2bbb430a8cd"
+    },
+    "SlotConstValidated6": {
+      "baseline": "provider",
+      "path": "SlotConstValidated6.lean",
+      "sha256": "6376b31f6dc6aefebb2cd092208726c31d3fd9439818fdb024571e18c88c0df7"
+    },
+    "SlotConstValidated0": {
+      "baseline": "provider",
+      "path": "SlotConstValidated0.lean",
+      "sha256": "9f69fc3c3a0b859739818f889fd23c8e9a3d2e9a0f2faab830aa19ef1b9c8c1f"
+    },
+    "SlotConstDefinitionWordBounds": {
+      "baseline": "provider",
+      "path": "SlotConstDefinitionWordBounds.lean",
+      "sha256": "cf7a2d82c0a25fd5a3a86519332cc3e7833ca8556d16dfc6557224059b0a0b02"
+    },
+    "SlotConstDefinitionWordPart3": {
+      "baseline": "provider",
+      "path": "SlotConstDefinitionWordPart3.lean",
+      "sha256": "d355a46f3fd783a16e0652b88de3f12488f4103752b48505a127a3a33f9b496b"
+    },
+    "SlotConstDefinitionWordPart2": {
+      "baseline": "provider",
+      "path": "SlotConstDefinitionWordPart2.lean",
+      "sha256": "fae4033f67ece99602bbb167987cd9113fce2fd458857e5164f853fd2ecaef61"
+    },
+    "SlotConstDefinitionWordPart1": {
+      "baseline": "provider",
+      "path": "SlotConstDefinitionWordPart1.lean",
+      "sha256": "1559aa1a54fd76f6da8dfb07ba8072aa07f052f187cb58d26b9a81c77f1453f2"
+    },
+    "SlotConstDefinitionWordPart0": {
+      "baseline": "provider",
+      "path": "SlotConstDefinitionWordPart0.lean",
+      "sha256": "5a8c9ff367bed7c466d582e5b1861502c83cda18d85f66435035e17f32ec1b8c"
+    },
+    "SlotConstAdapterLoad": {
+      "baseline": "provider",
+      "path": "SlotConstAdapterLoad.lean",
+      "sha256": "432c58cc04e229cae01678d7c37db26c576fdb4d70945eef89ff24c545d929b3"
+    },
+    "SlotConstAdapterStep": {
+      "baseline": "provider",
+      "path": "SlotConstAdapterStep.lean",
+      "sha256": "98a1b12ee1120e45584e1b1f21645aa87beb066733d55be4d10fea865209919a"
+    },
+    "SlotConstAdapterChecks": {
+      "baseline": "provider",
+      "path": "SlotConstAdapterChecks.lean",
+      "sha256": "cb1f8564ed4150e0d6037d674ff4555a3821a486e36b4e5c596bb69bfe0920b3"
+    },
+    "SlotConstAdapterValues": {
+      "baseline": "provider",
+      "path": "SlotConstAdapterValues.lean",
+      "sha256": "204e1de27da445f45d3045d5ec7cc38feeabc7d64afb1d5c19b061d7d09908f6"
+    },
+    "SlotConstAdapterOwnedLoop": {
+      "baseline": "provider",
+      "path": "SlotConstAdapterOwnedLoop.lean",
+      "sha256": "d2058a93235e3482eefd8fe0ea1b3657f1b3aec52e6d0297451e5d5deb0e8a71"
+    },
+    "SlotConstNativeDrawBuffer": {
+      "baseline": "provider",
+      "path": "SlotConstNativeDrawBuffer.lean",
+      "sha256": "704decb0bf310ae51922e1246eccf7380baa229925e06905b867b9e2544f07fb"
+    },
+    "SlotConstLoopHistory": {
+      "baseline": "provider",
+      "path": "SlotConstLoopHistory.lean",
+      "sha256": "596d2ad3dea3c3b0c4a8e73a26e37ec957723558c7593c9d2ece915afedbae37"
+    },
+    "SlotLoopInstalled": {
+      "baseline": "ordered",
+      "path": "SlotLoopInstalled.lean",
+      "sha256": "4e151377fad2301b771d0a9dd626ef365958c9d1a94a26ddf83029defd0e8467"
+    },
+    "SlotRoutedCaptured": {
+      "baseline": "instances",
+      "path": "SlotRoutedCaptured.lean",
+      "sha256": "8a4376d9eb861dab159020deea6869e6dea172d556b82a950a1a2303719ca91a"
+    },
+    "SlotWholeExamples": {
+      "baseline": "instances",
+      "path": "SlotWholeExamples.lean",
+      "sha256": "305350c4447cb4bc9b5a4b9a3d2bdde29d6e162b048673e9e9b62aa5ac317373"
+    },
+    "SlotCaptureCertificates": {
+      "baseline": "instances",
+      "path": "SlotCaptureCertificates.lean",
+      "sha256": "ec4a96afb83d51e18cac841dd166a3532775da170adaeee09231d606cfea7abe"
+    },
+    "SlotCaptureAccGeometry": {
+      "baseline": "instances",
+      "path": "SlotCaptureAccGeometry.lean",
+      "sha256": "63a1c599d45fcadc2bc1b23fc827705483273576a1fe50a5142e6f413a1fd6fd"
+    },
+    "SlotCaptureGeometry": {
+      "baseline": "instances",
+      "path": "SlotCaptureGeometry.lean",
+      "sha256": "68a5f09549361050a6869bb9bca564da4584beb859c02f48d743e9c9c931f838"
+    },
+    "SlotWholeCapture": {
+      "baseline": "instances",
+      "path": "SlotWholeCapture.lean",
+      "sha256": "7b23edd1799db92b9a72c7ffcbde01ba9939ecba0a367337862a48b1f4174e42"
+    },
+    "SlotRoutedLanes": {
+      "baseline": "instances",
+      "path": "SlotRoutedLanes.lean",
+      "sha256": "1a8fa13ff9591e6e8afbc749a3dc3648d4cede09d60df996841b86f9dc9e9a3b"
+    },
+    "SlotRoutedInstalled": {
+      "baseline": "routed",
+      "path": "SlotRoutedInstalled.lean",
+      "sha256": "38bae95a948d95c3eb35c5ded5516102797bdae027c9c33674a817defc120edd"
+    },
+    "SlotEndpointProjection": {
+      "baseline": "routed",
+      "path": "SlotEndpointProjection.lean",
+      "sha256": "0e55ccbaaf8ea4f5e662fd98759a7838b4ae7f3184686daa91348d40003488c2"
+    },
+    "InstalledPublicStage": {
+      "baseline": "provider",
+      "path": "InstalledPublicStage.lean",
+      "sha256": "97d4b76c67657df090bf01a6e7cd93407b0e6f9da3cf1f729b78e7e312a01cff"
+    },
+    "SlotConstInstalledStageLoop": {
+      "baseline": "provider",
+      "path": "SlotConstInstalledStageLoop.lean",
+      "sha256": "2f40b9e141b6218cd4522aa803c99ca211cea51efabeb8e0f688e50242890e40"
+    },
+    "SlotConstLoopRows": {
+      "baseline": "tables",
+      "path": "SlotConstLoopRows.lean",
+      "sha256": "03b8338cd6ae714734f722a6c03556da4f605386d75e7e0773ac229d051f6f01"
+    },
+    "SlotConstProjectedDefinition": {
+      "baseline": "provider",
+      "path": "SlotConstProjectedDefinition.lean",
+      "sha256": "10116d51cfae6265932e6f52d51c922adb9215c518c4b10f3ccbab9076cb1cdc"
+    },
+    "SlotConstStageLoop": {
+      "baseline": "provider",
+      "path": "SlotConstStageLoop.lean",
+      "sha256": "8e6e33c34e961447243b783b0dd93830f5be230037bfc545bba4956978ba8a5f"
+    },
+    "SlotConstStageStepInputs": {
+      "baseline": "provider",
+      "path": "SlotConstStageStepInputs.lean",
+      "sha256": "a2c9e63fc5bc63cec8d922e2d7f0d07f6eaf65a9099bc4961f634cc00d1a2d78"
+    },
+    "SlotLoopCaptured": {
+      "baseline": "ordered",
+      "path": "SlotLoopCaptured.lean",
+      "sha256": "6d75f58bd3ea34b4b35448c355a91c1a82662044d5858181188b260698314322"
+    },
+    "SlotConstStageGeometry": {
+      "baseline": "provider",
+      "path": "SlotConstStageGeometry.lean",
+      "sha256": "bd316e0f7a79b308526250918eaaf35e93fa52806eed5b799c0e36eebe7f1910"
+    },
+    "SlotLoopLayer0": {
+      "baseline": "ordered",
+      "path": "SlotLoopLayer0.lean",
+      "sha256": "84f95c52b4615dfb89c67ec02ff2c2406be7163c5e8344878748c724db295b7a"
+    },
+    "ProviderMatch": {
+      "baseline": "provider",
+      "path": "ProviderMatch.lean",
+      "sha256": "2b127a3138e4b428dc71524d3cb19bd37faf495a4d143431e056c108530bc026"
+    },
+    "HostRotaryPublic": {
+      "baseline": "provider",
+      "path": "HostRotaryPublic.lean",
+      "sha256": "f1533578751fe7b6d527cb0f2d81956deaff0a7a8c751ad5412f1c7d459e7c13"
+    },
+    "HostPublic": {
+      "baseline": "provider",
+      "path": "HostPublic.lean",
+      "sha256": "c354acb6c7c65f22f2e4ee4f8bdd44f95e1e27d758cd8c49d2cfc43874872851"
+    },
+    "HostNative": {
+      "baseline": "provider",
+      "path": "HostNative.lean",
+      "sha256": "fa8949c0cbf025294dfa6d542ffd1376b581b3622a2d41ff5ae5c312acbf1267"
+    },
+    "HostIndex": {
+      "baseline": "provider",
+      "path": "HostIndex.lean",
+      "sha256": "31aac33f29bfc56efe72253d40eedd68dce60f481907389783e4f6f3f927dba3"
+    },
+    "WeightFoldField": {
+      "baseline": "provider",
+      "path": "WeightFoldField.lean",
+      "sha256": "d644afd1be6fba7e78dfac75654e9ea8abd888b2806b179c45866f0f6ab97edd"
+    },
+    "WeightFoldPublic": {
+      "baseline": "provider",
+      "path": "WeightFoldPublic.lean",
+      "sha256": "8ae45ca49eb914d7cb03aec44160f21788f56044d62cd0dd7b099c5558386bf9"
+    },
+    "WeightFoldSlot6": {
+      "baseline": "provider",
+      "path": "WeightFoldSlot6.lean",
+      "sha256": "2e5c8e05c1d44e187df6baf4af22568ed2c8e4ba2dbe0f33c519c19e3b84996f"
+    },
+    "WeightFoldPlacement": {
+      "baseline": "provider",
+      "path": "WeightFoldPlacement.lean",
+      "sha256": "ccd0244c43f03a10a15f69aab2c16f25da63b1bd3eb2fd729558aee700edb629"
+    },
+    "WeightFoldModel": {
+      "baseline": "provider",
+      "path": "WeightFoldModel.lean",
+      "sha256": "4666e766d2ef1950eab6eeba2484f9be72923cb8eff72994aa06cfbc62f5e865"
+    },
+    "WeightFoldRun": {
+      "baseline": "provider",
+      "path": "WeightFoldRun.lean",
+      "sha256": "1dac27c816455f8c6151f83663c3270e6a668a5809e4df36b2f13b94ff05afaa"
+    },
+    "WeightFoldChecks": {
+      "baseline": "provider",
+      "path": "WeightFoldChecks.lean",
+      "sha256": "29e73b53b7be1d0bf3c76258caa9315dfe7ecca68d8e09290925326715c6de52"
+    },
+    "WeightFoldRows": {
+      "baseline": "provider",
+      "path": "WeightFoldRows.lean",
+      "sha256": "853d4f085c11f9414220bce3ee84d59e5049eae00a43f2a4b46722f4fb6d9113"
+    },
+    "WeightFoldEq": {
+      "baseline": "provider",
+      "path": "WeightFoldEq.lean",
+      "sha256": "3ac175cccf1c884fd7019de2c4e0e9d1c73de12b42c9eef4d34833aa558c5a93"
+    },
+    "WeightFoldColumn": {
+      "baseline": "provider",
+      "path": "WeightFoldColumn.lean",
+      "sha256": "f5e81471ba0d5018199bedd0eaaa74bd3805c4809beea99c286edf7850c70514"
+    },
+    "WeightFoldSigned": {
+      "baseline": "provider",
+      "path": "WeightFoldSigned.lean",
+      "sha256": "ead05590acc23c21428d50ec17785702a58dc4f232c381482bf0b8da7429092c"
+    },
+    "RowPublicNative": {
+      "baseline": "provider",
+      "path": "RowPublicNative.lean",
+      "sha256": "ada8606781c043edd85720a7c99b034c2e38cc94c0053be4489a863f0f611076"
+    },
+    "RowPublicModel": {
+      "baseline": "provider",
+      "path": "RowPublicModel.lean",
+      "sha256": "15cdd2f7c6e8410974d7405f03698d082dde05fd5320080a6a766394109713db"
+    },
+    "RowDrawSegment": {
+      "baseline": "provider",
+      "path": "RowDrawSegment.lean",
+      "sha256": "c9d45fbe9b434cbb43ec6842cb215a513fd4f945ec24069c7629a7d8659fca9e"
+    },
+    "ColumnPublic": {
+      "baseline": "provider",
+      "path": "ColumnPublic.lean",
+      "sha256": "3131368e788be0f3bc3162daeabc9112295d0c804355ae8b9466769848d7b8bc"
+    },
+    "ColumnRun": {
+      "baseline": "provider",
+      "path": "ColumnRun.lean",
+      "sha256": "6b4b3c99995b55a0f0b5e1d3c0f59dbf6f474b8ae907a974da1fef05f27cb979"
+    },
+    "ColumnOutput": {
+      "baseline": "provider",
+      "path": "ColumnOutput.lean",
+      "sha256": "99c4716092ab261c994f413c3a09e6a111b8da209fb542e8246d450fdd42a10e"
+    },
+    "ColumnSlice": {
+      "baseline": "provider",
+      "path": "ColumnSlice.lean",
+      "sha256": "89b67b9d0f587505cdd6cd70a8c08631c9c6c920474844873d16de731025c3a3"
+    },
+    "ProviderRegistry": {
+      "baseline": "provider",
+      "path": "ProviderRegistry.lean",
+      "sha256": "24d87549e20374644791a83e6f9ae9cf5805746e2dcd3326fa4bab9056e6f55d"
+    },
+    "ProviderLookup": {
+      "baseline": "provider",
+      "path": "ProviderLookup.lean",
+      "sha256": "26dc71a9a1562206d47857d3af9f7800d1ce912f54a5b0096c9ffd28ee765cc5"
+    },
+    "LookupPublic": {
+      "baseline": "provider",
+      "path": "LookupPublic.lean",
+      "sha256": "d6d1d6b6437da68c864174ddcdb584055a55b688d9576badfbd50dd0fe02388c"
+    },
+    "LookupNative": {
+      "baseline": "provider",
+      "path": "LookupNative.lean",
+      "sha256": "55cc2ae7b62eab4b44901214af836b0809843648c85a5b827ed306e4ede888b6"
+    },
+    "LookupEntry": {
+      "baseline": "provider",
+      "path": "LookupEntry.lean",
+      "sha256": "503818ab70ac874f190cebd57146489b59299cfb118091daec4a2464fc83336d"
+    },
+    "LookupChecks": {
+      "baseline": "provider",
+      "path": "LookupChecks.lean",
+      "sha256": "ba3b84a4836aadf80788549742644ff1791f5bf85f0a508e04581d763e484001"
+    },
+    "LookupIndex": {
+      "baseline": "provider",
+      "path": "LookupIndex.lean",
+      "sha256": "2d8ba5a2f68e40e4a3911ba26c0bd276e469120eb032d911f915c85a5ece0146"
+    },
+    "LookupField": {
+      "baseline": "provider",
+      "path": "LookupField.lean",
+      "sha256": "7951f406cb14fccc29d8a611b7f53c03bbfb642f5ecba97c2dcb965f5a5f2ec3"
+    },
+    "ProviderVector": {
+      "baseline": "provider",
+      "path": "ProviderVector.lean",
+      "sha256": "a3fa875e54ac010ffa57d744203e2313af741fc2374205af9597d84875478035"
+    }
+  },
+  "external_imports": [
+    "FieldBridge",
+    "Mathlib.Data.List.Enum",
+    "TranscriptBridge",
+    "ZK60Formal.BlockDefineSym",
+    "ZK60Formal.BlockDefineW16Shield",
+    "ZK60Formal.BlockInstW16Shield",
+    "ZK60Formal.BlockW16U1ExportCheck",
+    "ZK60Formal.BlockW16U1TabBase",
+    "ZK60Formal.CoverW16Unmask",
+    "ZK60Formal.ExecBlockFS",
+    "ZK60Formal.ExecBlockVerify",
+    "ZK60Formal.ExecMle",
+    "ZK60Formal.ExecSumcheck",
+    "ZK60Formal.ExecWeightFoldPubs",
+    "ZK60Formal.JBlockVerify",
+    "ZK60Formal.Lib.SegmentRun.JHonest.BlkIoWireJ",
+    "ZK60Formal.Lib.SegmentRun.JPrivacy.LeafRuleExec",
+    "ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBHs2",
+    "ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBIb",
+    "ZK60Formal.Lib.SegmentRun.JRunSoundClosure.SBVer",
+    "ZK60Formal.RunShieldBlkInst",
+    "ZK60Formal.SlotW16Ir"
+  ],
+  "formal_sources": {
+    "ZK60Formal/BlockDefineSym.lean": "c23b6a68b87b0bfe05c31df16974a651c4b5fb690b5b5fb106a22ee115dae749",
+    "ZK60Formal/BlockDefineW16Shield.lean": "064f7264b679f7fa62961649d9d9365cfd115df40f33d6e276c07b18f7478bf0",
+    "ZK60Formal/BlockInstW16Shield.lean": "1b78e5513501847712095c1151af2d6072389c0a9df7905b1a7641f0ff825f72",
+    "ZK60Formal/BlockW16U1ExportCheck.lean": "6eec19d2cfa3d1d97990fe479ba53219ccf66f6708a97a1e89e3b2dd9f7e41d4",
+    "ZK60Formal/BlockW16U1TabBase.lean": "b7b6fce8d04950f48139455133489e8134ac432db2ac2a18cc17e8fbe2a45c5f",
+    "ZK60Formal/CoverW16Unmask.lean": "a2ab18a1e180a65f8d70d9bf3a405fff697b3650b26e5d384730ff825269317f",
+    "ZK60Formal/ExecBlockFS.lean": "8f4320705cb40f05c7cf06ce1203306f64a9b9ee10756a83e8a9c7f547d05117",
+    "ZK60Formal/ExecBlockVerify.lean": "0f4db40afaa80b68fe6ecf00abf05c5ae4cf444ce1c8056f6e84bbce47d11167",
+    "ZK60Formal/ExecMle.lean": "5d67566f2f05ec12eef226e01c025d9fb2e7b11ccb35fd7e05c140b2dede0ac7",
+    "ZK60Formal/ExecSumcheck.lean": "058c581e71ae521bab49e6d2d0e29b5233defe45e0b4cc72c5e6ad7ec86c434e",
+    "ZK60Formal/ExecWeightFoldPubs.lean": "0ab44c7cbd637e9cf3e8be378ec0a0ad488b442f1206df32acfe978d2aac628e",
+    "ZK60Formal/JBlockVerify.lean": "cacffd90b430522b131b36c480fb684c9737426388ded32e2e88b2354d317bd8",
+    "ZK60Formal/Lib/SegmentRun/JHonest/BlkIoWireJ.lean": "488649cdc43d35360aaf8ad49b3def23bca1aab311b9ad6b2990471ccc49cb7f",
+    "ZK60Formal/Lib/SegmentRun/JPrivacy/LeafRuleExec.lean": "b30da4f9c0bcf72283d335179f56cd52a5963fe8e12ea8d216f7552f8d186869",
+    "ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SBHs2.lean": "28ac25141712608f135fe8b98ba9b4cd82b825c87974cf83781180bf70c6753d",
+    "ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SBIb.lean": "fac773795f3b99fbd4143c36701e92f3059b62452fd02301ebfcd66217dfb129",
+    "ZK60Formal/Lib/SegmentRun/JRunSoundClosure/SBVer.lean": "6580bcb8cc7b8a987728152d72e7678f2dde96643cf65f5cc4ec27d355bc19cd",
+    "ZK60Formal/RunShieldBlkInst.lean": "9bafb9e62e951b8c51cdcb90d08a5d5c82ba098c59666decd99abff1acefea3c",
+    "ZK60Formal/SlotW16Ir.lean": "3d2334fead77f8a61b0d567837029c71b899b8bb677fcddd415b85bf4360086c"
+  },
+  "published_provider_revision": "863dcd015a9ce12f913387401ad29e6def5d28bb",
+  "scope": "Retained successful baseline compiled artifacts; pinned source verification, not recompilation"
+}
