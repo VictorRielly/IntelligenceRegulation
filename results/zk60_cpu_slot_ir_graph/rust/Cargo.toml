@@ -1,0 +1,4 @@
+[package]
+name = "slot_ir_graph"
+version = "0.1.0"
+edition = "2021"

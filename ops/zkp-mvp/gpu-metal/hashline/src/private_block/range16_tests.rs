@@ -147,6 +147,98 @@ fn the_w16_ir_evaluates_to_the_w16_closure_at_every_slot() {
     assert_eq!(transcribed, 4 * 6, "the five W16 zero-checks and the table slot at every group count");
 }
 
+/// Compare each emitted graph against the verifier's closure on the production
+/// J v2 block profile using the existing deterministic public-data fixture.
+#[test]
+fn j_v2_production_slot_ir_matches_every_verifier_closure() {
+    use super::argument::{define, Cm, Coord, Ctx, Points, Tab};
+    use super::run::RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_PROD_JV2;
+    use super::slot_ir::{build_slot_ir, Factor, IrPoints, TableKind};
+    use super::token_io::classify::registered_classify_runs;
+    use crate::field::{Fp, Fp2};
+    use crate::transcript::Transcript;
+
+    let original = registered_classify_runs().into_iter()
+        .find(|(profile, _)| *profile == RUN_PROFILE_CLASSIFY_W16B6J_SHIELD_T128_PROD_JV2)
+        .expect("registered production J v2 shape").1;
+    let mut transcript_gaps = Vec::new();
+    for ng in 1..=4 {
+        let (sh, data, public, ff) = case(original.clone(), ng);
+        assert_eq!(sh.profile, shape::W16B6B_SHIELD_T128_H24_V3);
+        assert_eq!(sh.n_slots(), N_SLOTS);
+        let lay = Layout::for_shape(&sh).unwrap();
+        let k = Fp2::from_i64;
+        let ctx = Ctx {
+            accuracy: Some(&data), lay: &lay, public: &public, ff: &ff,
+            alpha: k(7).add(Fp2::U), beta: k(11), g_u8: k(13),
+            g_exp: k(17), g_act: k(19), g_dd: k(23),
+        };
+        let mut rng = 0x5E7A_2BF4_E38D_3105u64;
+        let mut draw = || {
+            rng ^= rng << 13;
+            rng ^= rng >> 7;
+            rng ^= rng << 17;
+            Fp::new(rng)
+        };
+        let (mut pts, mut ipts) = (Points::default(), IrPoints::default());
+        let mut tr = Transcript::new(sh.profile.as_bytes());
+        let mut mutated_disagrees = false;
+        for slot in 0..sh.n_slots() {
+            let mut twin = Transcript::clone_state(&tr);
+            let mut ir = build_slot_ir(slot, &ctx, &mut ipts, &mut twin)
+                .unwrap_or_else(|e| panic!("J v2 slot {slot} IR: {e}"));
+            let def = define(slot, &ctx, &mut pts, &mut tr)
+                .unwrap_or_else(|e| panic!("J v2 slot {slot} closure: {e}"));
+            assert_eq!(ir.tables.len(), def.tabs.len(), "J v2 ng{ng} slot {slot} table count");
+            if (twin.state(), twin.counter()) != (tr.state(), tr.counter()) {
+                transcript_gaps.push((ng, slot, twin.counter(), tr.counter(), twin.state() == tr.state()));
+            }
+            let samples: Vec<Vec<Fp2>> = (0..12).map(|_| {
+                (0..ir.tables.len()).map(|_| Fp2::new(draw(), draw())).collect()
+            }).collect();
+            for values in &samples {
+                assert_eq!(ir.eval(values), (def.poly)(values), "J v2 ng{ng} slot {slot} evaluator");
+            }
+            if slot == SC_SS {
+                let [eq, plane, support] = ir.tables.as_slice() else { panic!("SC_SS IR tables") };
+                let TableKind::Eq { start, point_len } = eq.kind else { panic!("SC_SS equality table") };
+                assert_eq!(plane.kind, TableKind::PlaneA);
+                assert_eq!(support.kind, TableKind::Support { dom: Dom::D });
+                let [Tab::Eq { point, start: closure_start }, Tab::Priv(private), Tab::Pub(gate)] = def.tabs.as_slice()
+                    else { panic!("SC_SS verifier tables") };
+                assert_eq!((*closure_start, point.len()), (start, point_len));
+                assert_eq!(private.cm as usize, Cm::A as usize);
+                let [(offset, slice_coef)] = private.slices.as_slice() else { panic!("SC_SS slice count") };
+                assert_eq!(*offset, lay.a_off[lay.ids().at(A_X)]);
+                assert_eq!(gate.len(), sh.size(Dom::D));
+                let coords: Vec<usize> = private.coords.iter().map(|coord| match coord {
+                    Coord::Rho(i) => *i,
+                    _ => panic!("SC_SS private coordinate is not a rho index"),
+                }).collect();
+                let [term] = ir.terms.as_slice() else { panic!("SC_SS term count") };
+                assert!(ir.nodes.is_empty());
+                let factors: Vec<u16> = term.inner.iter().map(|factor| match *factor {
+                    Factor::Table(id) => id,
+                    Factor::Node(_) => panic!("SC_SS factor is not a table"),
+                }).collect();
+                if ng == 3 {
+                    println!("J_V2_SC_SS {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {:?} {:?} {:?}",
+                    ir.slot, ir.main_rounds, ir.extension_rounds, eq.id, plane.id, support.id,
+                    start, point_len, offset, private.log, private.mask_row, private.ext_round,
+                    slice_coef.c0.0, term.coef.value.c0.0, term.coef.value.c1.0,
+                    coords, term.wrapper, factors);
+                }
+                assert_eq!(slice_coef.c1, Fp::ZERO);
+                ir.terms[0].coef.value = ir.terms[0].coef.value.add(Fp2::ONE);
+                mutated_disagrees = samples.iter().any(|values| ir.eval(values) != (def.poly)(values));
+            }
+        }
+        assert!(mutated_disagrees, "the changed SC_SS coefficient escaped the closure comparison");
+        println!("J_V2_SLOT_ORACLE ng{ng}, {} slots, 12 samples each, changed SC_SS coefficient rejected", sh.n_slots());
+    }
+    assert!(transcript_gaps.is_empty(), "J v2 IR transcript differences (groups, slot, IR counter, native counter, same state): {transcript_gaps:?}");
+}
+
 /// **Efficiency plan A6 census (2026-11-05): what the device evaluates per point, by slot.**
 /// For each device slot of a shape: the DECLARED degree D (the round message's length),
 /// the degree the IR attains (a slot whose IR stays below D has a round polynomial of
