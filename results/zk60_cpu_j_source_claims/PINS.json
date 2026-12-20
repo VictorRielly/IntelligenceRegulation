@@ -1,0 +1,63 @@
+{
+  "claim_batch_revision": "c71900ae2a670459ddf2c5a723cf21aabc4ee175",
+  "production_revision": "7694282f536e650a6964c2d6261a6488048177cd",
+  "production_sources": {
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/native/source.rs": "7cbbc6920adf74afbde8fcf7c6da94c374b8142258ad76fee6a9d40f81ab5fc8",
+    "ops/zkp-mvp/gpu-metal/wide/wide_claim.rs": "1165c1e4b28621fd485152e69ef749723a77c177e41f6992d262f49a2f169cbc",
+    "ops/zkp-mvp/gpu-metal/zkp-core/src/field.rs": "22bd32b4e05c61a07235651c9341aecccd12f7e25abfae57851c0595bda1f446"
+  },
+  "additional_lean_sources": {
+    "SlotAccModel.lean": [
+      "57963baa820c1982041bcc619b128dccca2ba0d6",
+      "results/zk60_cpu_slot_accumulator/lean/SlotAccModel.lean"
+    ],
+    "SlotVerifyStep.lean": [
+      "40e2a421d73fa742c8feb2f04c12c9c1bddeba0c",
+      "results/zk60_cpu_slot_step/lean/SlotVerifyStep.lean"
+    ],
+    "SlotVerifyPrefix.lean": [
+      "40e2a421d73fa742c8feb2f04c12c9c1bddeba0c",
+      "results/zk60_cpu_slot_step/lean/SlotVerifyPrefix.lean"
+    ],
+    "SlotVerifyClaims.lean": [
+      "40e2a421d73fa742c8feb2f04c12c9c1bddeba0c",
+      "results/zk60_cpu_slot_step/lean/SlotVerifyClaims.lean"
+    ],
+    "SlotVerifyTerminals.lean": [
+      "d15e1027bc06ea11c0c9d36d10dae51826cb850e",
+      "results/zk60_cpu_slot_terminals/lean/SlotVerifyTerminals.lean"
+    ],
+    "SlotVerifyTerminalParts.lean": [
+      "d15e1027bc06ea11c0c9d36d10dae51826cb850e",
+      "results/zk60_cpu_slot_terminals/lean/SlotVerifyTerminalParts.lean"
+    ],
+    "SlotVerifyMle.lean": [
+      "d15e1027bc06ea11c0c9d36d10dae51826cb850e",
+      "results/zk60_cpu_slot_terminals/lean/SlotVerifyMle.lean"
+    ],
+    "SlotVerifyRoundCheck.lean": [
+      "c755b9e3625a5e8bb78148ebd524188518248df5",
+      "results/zk60_cpu_sumcheck/lean/SlotVerifyRoundCheck.lean"
+    ],
+    "SlotVerifySumcheck.lean": [
+      "c755b9e3625a5e8bb78148ebd524188518248df5",
+      "results/zk60_cpu_sumcheck/lean/SlotVerifySumcheck.lean"
+    ],
+    "SlotVerifyInterp.lean": [
+      "c755b9e3625a5e8bb78148ebd524188518248df5",
+      "results/zk60_cpu_sumcheck/lean/SlotVerifyInterp.lean"
+    ],
+    "SlotVerifyInt.lean": [
+      "c755b9e3625a5e8bb78148ebd524188518248df5",
+      "results/zk60_cpu_sumcheck/lean/SlotVerifyInt.lean"
+    ],
+    "SlotVerifyDegenerate.lean": [
+      "40e2a421d73fa742c8feb2f04c12c9c1bddeba0c",
+      "results/zk60_cpu_slot_step/lean/SlotVerifyDegenerate.lean"
+    ],
+    "SlotStepBounds.lean": [
+      "40e2a421d73fa742c8feb2f04c12c9c1bddeba0c",
+      "results/zk60_cpu_slot_step/lean/SlotStepBounds.lean"
+    ]
+  }
+}
