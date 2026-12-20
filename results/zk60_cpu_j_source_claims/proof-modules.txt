@@ -68,3 +68,6 @@ SourceCarrierTerms
 SourcePreparedAudit
 SourcePreparedSpace
 SourceBatInputs
+SourceSlotBudget
+SourceSymbolicPartBounds
+SourceInstalledBudget

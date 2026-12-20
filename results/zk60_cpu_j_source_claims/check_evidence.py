@@ -17,6 +17,9 @@ required = {
     "ClaimSource.native_prepared_bat_inputs",
     "ClaimSource.installed_prepared_source",
     "ClaimSource.native_installed_source_refines",
+    "ClaimSource.w16_defined_part_bound",
+    "ClaimSource.installed_source_budget_from_slots",
+    "ClaimSource.native_source_from_installed_slots",
 }
 if required - reports.keys():
     raise SystemExit(f"missing axiom reports for {sorted(required - reports.keys())}")
