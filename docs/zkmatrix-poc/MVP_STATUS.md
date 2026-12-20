@@ -62,12 +62,15 @@ translator cannot take as it is written. They cover reading vectors and columns,
 checks in order, and the large forward transform as one serial Rust program: for a full row of canonical
 coefficients it returns the polynomial's values at the powers of the root, in natural order. The shipped
 verifier still uses its own loops and runs the transform in parallel and in place, so these theorems say
-nothing about it yet. What separates the two is listed in the record of the serial program.
+nothing about it yet. What separates the two is listed in the record of the serial program. A serial
+version of the Merkle path check for opened salted columns accepts exactly when the Lean verifier's check
+does, assuming that the hash function it calls is the one in the Lean model.
 
 Each piece was replayed from a clean checkout, and versions with one deliberately wrong line fail. The
 rest of the verifier, and the compiled program itself, are still covered by tests and reading only.
 Records with a one-command replay: [reader](../../results/zk60_wire_field_reader/README.md),
 [ordered checks](../../results/zk60_ordered_cpu_checks/README.md),
+[Merkle path](../../results/zk60_cpu_merkle_authenticate/README.md),
 [first pass](../../results/zk60_bat_cpu_first_pass/README.md),
 [twiddle table](../../results/zk60_cpu_ntt_twiddles/README.md),
 [general pass](../../results/zk60_cpu_ntt_width_pass/README.md),
