@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "guard": "a698e4fed6d7",
+  "completed_utc": "2026-12-20T20:34:25Z",
+  "child_seconds": 17.616066932678223,
+  "peak_rss_gib": 3.75,
+  "fresh_lean_modules": 5,
+  "standard_axiom_reports": 5,
+  "new_theorems": 3,
+  "native_fixtures": 2,
+  "rust_implementation_changed": false,
+  "source_sha256": "ea8873fa79e086dc2745de32ae2075e03d540b9297ce153d28e852b14e37751e",
+  "replay_log_sha256": "484236ee17d46b906c6e8783969903c4ed09bc0c47f3de20dec4694b1e6796de"
+}
