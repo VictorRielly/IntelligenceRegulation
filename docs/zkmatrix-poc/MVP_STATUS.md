@@ -149,7 +149,8 @@ the shipped transform. Taken as given: the shape of the claims that the steps ha
 **The main opening, in work.** [Preparing its 156 claims](../../results/zk60_cpu_j_source_claims/README.md)
 and [joining them into one](../../results/zk60_cpu_j_claim_batch/README.md) are proved, on a machine with
 64-bit addresses. So is [the check of an opened column against its
-root](../../results/zk60_cpu_tower_authenticate/README.md) that all its parts use. Of the large check itself, [the first
+root](../../results/zk60_cpu_tower_authenticate/README.md) that all its parts use, and [its last
+step](../../results/zk60_cpu_tower_base/README.md), the base check. Of the large check itself, [the first
 fold](../../results/zk60_cpu_first_tower_scalar/README.md) is proved: the same draws and the same folded value. It is also
 proved that the model's first step is made of exactly these parts, in this order. The rest of
 it, and reading the opening's own bytes, are open.
