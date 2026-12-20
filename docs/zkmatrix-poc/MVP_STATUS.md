@@ -112,10 +112,10 @@ yet. Not covered yet for a whole block: most of those table values, the start of
 claims and masks after the loop, and the openings.
 
 **The table values.** Seven of the public tables come from the model's weights, and the checker computes them
-itself. [The loop for four of them](../../results/zk60_cpu_j_weight_fold/README.md) is proved, and the first table
-(step 6) is proved equal to the one in the installed Lean model, if the weights are loaded into the places the
-model expects. The speed of this loop has not been measured. Still open: the other six weight tables and the
-smaller tables.
+itself. [The loop for four of them](../../results/zk60_cpu_j_weight_fold/README.md) is proved, and these four tables
+(step 6, and [steps 5, 7 and 10](../../results/zk60_cpu_j_weight_fold/rows/README.md)) are proved equal to the ones
+in the installed Lean model, if the weights are loaded into the places the model expects. The speed of this loop has
+not been measured. Still open: the other three weight tables (steps 11, 12 and 13) and the smaller tables.
 
 **The formulas of a block.** Each block has 23 steps, and the shipped verifier writes the formula of each
 step as a Rust closure, which the translator refuses. The code also holds the same formulas as data. Proved:
