@@ -108,7 +108,8 @@ a public table is missing. [With this program, the loop over all 23
 steps](../../results/zk60_cpu_j_builder_constants/loop/README.md) gives exactly the result of the installed Lean
 verifier, for the mask rows of every block. The program also [builds the 47 public tables itself](../../results/zk60_cpu_j_public_tables/provider/README.md) and gives each
 step the right ones. What is left as a condition: the model's data is loaded in the right places and order, the data at
-the start of the block, room in the hash counter, and the hash function. All of this is a prototype; the shipped
+the start of the block, [room for 819 more calls in the hash counter](../../results/zk60_cpu_j_counter/README.md) when the steps start, and
+the hash function. All of this is a prototype; the shipped
 verifier does not use it yet. Not covered yet for a whole block: reading the block from its bytes, and the openings.
 
 **The table values.** Seven of the public tables come from the model's weights, and the checker computes them
