@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "guard": "fb2016afe2f1",
+  "completed_utc": "2026-12-20T20:21:35Z",
+  "child_seconds": 329.5822880268097,
+  "peak_rss_gib": 3.99,
+  "fresh_lean_modules": 89,
+  "standard_axiom_reports": 165,
+  "new_declaration_reports": 137,
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "native_fixtures": 14,
+  "shipped_profile_geometry_cases": 27,
+  "rejected_controls": [
+    "domain-boundary",
+    "parent-byte-order"
+  ],
+  "replay_log_sha256": "7f886167bb92ce5f98c45d8c86042f49b4ae6d6bc83194fa2176d85adbe34bc1",
+  "exact_record_lean_sources_match_replay": true
+}
