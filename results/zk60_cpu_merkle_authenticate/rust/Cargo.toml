@@ -1,0 +1,4 @@
+[package]
+name = "cpu_merkle_authenticate"
+version = "0.1.0"
+edition = "2021"
