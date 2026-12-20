@@ -87,7 +87,10 @@ accepted step hands on (the claims for the openings and the mask sums, in order)
 given the step's definition. Joined, with the checks before them, they are one serial program for a whole
 step, equal to the Lean model's step, on one condition: that the step's definition, which the shipped
 builder makes, is the model's. That is compared for all 26 blocks, not proved. The separate route that the
-production profile uses for a block's input and output is not covered yet.
+production profile uses for a block's input and output is proved on the same condition: the program sends
+exactly the claims to the joint opening that the installed Lean verifier does. [Three recorded
+steps](../../results/zk60_cpu_j_slot_instances/README.md) show that the theorem applies to real ones. The loop
+over all 23 steps of a block is not covered yet.
 
 **The formulas of a block.** Each block has 23 steps, and the shipped verifier writes the formula of each
 step as a Rust closure, which the translator refuses. The code also holds the same formulas as data. Proved:
@@ -108,6 +111,7 @@ Records with a one-command replay: [reader](../../results/zk60_wire_field_reader
 [one step](../../results/zk60_cpu_slot_step/README.md),
 [what a step hands on](../../results/zk60_cpu_slot_accumulator/README.md),
 [a whole step](../../results/zk60_cpu_slot_whole_step/README.md),
+[a step with the production route](../../results/zk60_cpu_j_slot_step/README.md),
 [first pass](../../results/zk60_bat_cpu_first_pass/README.md),
 [twiddle table](../../results/zk60_cpu_ntt_twiddles/README.md),
 [general pass](../../results/zk60_cpu_ntt_width_pass/README.md),
