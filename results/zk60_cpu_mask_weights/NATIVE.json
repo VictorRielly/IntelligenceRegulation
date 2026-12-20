@@ -1,0 +1,21 @@
+{
+  "revision": "a156784412119eb19ebdbed4b1b42abf9bb28bc7",
+  "record_base": "9c0f84900bebf9d3765e9d196cfae4f3390aad03",
+  "files": [
+    {
+      "path": "ops/zkp-mvp/gpu-metal/hashline/src/zk.rs",
+      "sha256": "96c7c2695824dcab3a452fd115b6ed999721172b961fc8e1b6e65966095f4ef3",
+      "unchanged_at_record_base": true
+    },
+    {
+      "path": "ops/zkp-mvp/gpu-metal/zkp-core/src/sumcheck.rs",
+      "sha256": "fc7374bbd5e5cc4ede62e8a21d325eb62acff9b9dcc786d12eae39efbdfdbb95",
+      "unchanged_at_record_base": true
+    },
+    {
+      "path": "ops/zkp-mvp/gpu-metal/zkp-core/src/field.rs",
+      "sha256": "22bd32b4e05c61a07235651c9341aecccd12f7e25abfae57851c0595bda1f446",
+      "unchanged_at_record_base": true
+    }
+  ]
+}
