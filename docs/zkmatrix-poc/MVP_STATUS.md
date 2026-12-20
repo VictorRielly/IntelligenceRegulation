@@ -92,8 +92,10 @@ exactly the claims to the joint opening that the installed Lean verifier does. [
 steps](../../results/zk60_cpu_j_slot_instances/README.md) show that the theorem applies to real ones.
 [The loop over all 23 steps of a block](../../results/zk60_cpu_j_slots_loop/README.md) is proved on the same
 condition: it stops at the same first refusal as the installed Lean verifier, or returns the same complete
-result. Not covered yet for a whole block: the definitions and public tables themselves, the checks of the
-claims and masks after the loop, and the openings.
+result. The step from there to the installed verifier is written down for the mask rows of the first block
+(128 and 128). Later blocks use row 130 for their input; this route does not read that number, but the
+general statement is still to be added. Not covered yet for a whole block: the definitions and public tables
+themselves, the checks of the claims and masks after the loop, and the openings.
 
 **The formulas of a block.** Each block has 23 steps, and the shipped verifier writes the formula of each
 step as a Rust closure, which the translator refuses. The code also holds the same formulas as data. Proved:
