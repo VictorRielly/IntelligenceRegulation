@@ -12,6 +12,17 @@ D114 records the console's ruling; Victor's own confirmation remains on
 [his decision list](VICTOR_ONLY.md). This is not a deployment or privacy acceptance.
 The installed app still uses its older profile with `production: false`.
 
+**Under recheck since 2026-12-20, 04:14 UTC: three parameters of the Lean model come from an older
+profile.** For the commitments of a block's input and output, the model has row width 2^14, the shipped J v2
+profile 2^12; the inverse rate (2, shipped 8) and the row count (a placeholder, shipped 133) differ too. Every
+other block value compared is equal, measured on all 26 blocks.
+[PROVED in Lean:](../../results/zk60_j_block_endpoint_projection/README.md) the installed verifier's check of a
+block gives the same answer, records and transcript for every such width and mask row, because those
+claims are routed to the joint opening. By reading only, so far: the same holds for the last stage of a run.
+Not checked yet: the model of the honest prover, which the zero-knowledge statement is about, is built with the
+old width. Until both are proved, read the two statements with this note. It is of the kind of limit five, the match
+between the model and the Rust.
+
 The fresh alternating J v1/J v2 batch comparison is complete and independently
 reviewed. On one M3 Ultra, with six prover lanes and 48 steady requests per arm:
 
