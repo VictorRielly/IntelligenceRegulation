@@ -47,19 +47,30 @@ receipt with the root given out earlier. This is a functional result, not a spee
 record. It does not establish that a set of inputs is complete or genuine, and no
 privacy statement covers early roots together with later receipts.
 
-**First pieces of the shipped verifier proved against Lean (2026-12-19 UTC) [PROVED by GPT Sol
-in Lean; replayed and read by Claude].** Three small functions that read field elements from a
-receipt (`Reader::take::<8>`, `Reader::fp` and `Reader::fp2` in
-`hashline/src/private_block/wire.rs`) return exactly what the executable Lean model says, for
-every input and every cursor position, including which error is returned and where the cursor
-then stands. The theorems are about the production source at revision `a15678441`, translated by
-Charon and Aeneas. They rely on that translation, on models of a few Rust library calls and on
-Lean's three standard axioms. Each piece was replayed from a clean checkout, and a version with one
-deliberately wrong line fails. Together with the field operations and the weight kernel of Dec 3,
-these are the only parts of the Rust with such a proof. The rest of the verifier, and the compiled
-program itself, are still covered by tests and reading only. The next function, which reads a list of
-such values, cannot be translated as it is written; a survey of all such places comes first. Record
-and one-command replay: [results/zk60_wire_field_reader](../../results/zk60_wire_field_reader/README.md).
+**First pieces of the shipped verifier proved against Lean (updated 2026-12-20 UTC) [PROVED by GPT Sol
+in Lean; replayed and read by Claude].** Four small functions of the shipped source return exactly what
+the executable Lean model says: three that read field elements from a receipt (`Reader::take::<8>`,
+`Reader::fp` and `Reader::fp2` in `hashline/src/private_block/wire.rs`, for every input and cursor,
+including which error is returned and where the cursor then stands) and `Fp::two_adic_root` in
+`zkp-core/src/field.rs`, for every supported order. The theorems are about the production source at
+revision `a15678441`, translated by Charon and Aeneas. They rely on that translation, on models of a few
+Rust library calls and on Lean's three standard axioms. Together with the field operations and the
+weight kernel of Dec 3, these are the only parts of the Rust with such a proof.
+
+**Proved, but not in the shipped verifier:** simple serial loops that could later replace code the
+translator cannot take as it is written. They cover reading vectors and columns, launching independent
+checks in order, and four parts of the large forward transform (first pass, twiddle table, general
+pass, bit-reversed scatter). The shipped verifier still uses its own loops and runs the transform in
+parallel and in place, so these theorems say nothing about it yet. The whole transform is not proved.
+
+Each piece was replayed from a clean checkout, and versions with one deliberately wrong line fail. The
+rest of the verifier, and the compiled program itself, are still covered by tests and reading only.
+Records with a one-command replay: [reader](../../results/zk60_wire_field_reader/README.md),
+[ordered checks](../../results/zk60_ordered_cpu_checks/README.md),
+[first pass](../../results/zk60_bat_cpu_first_pass/README.md),
+[twiddle table](../../results/zk60_cpu_ntt_twiddles/README.md),
+[general pass](../../results/zk60_cpu_ntt_width_pass/README.md),
+[scatter](../../results/zk60_cpu_ntt_scatter/README.md).
 
 **Anyone can rebuild the programs byte for byte (2026-12-19 UTC).**
 `scripts/build_zk60_classify.sh REPOSITORY REVISION NEW_OUTPUT_DIRECTORY` builds the
