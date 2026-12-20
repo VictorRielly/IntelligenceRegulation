@@ -140,7 +140,9 @@ given, unpacking the compressed columns of the mask opening.
 code draws the positions that a receipt has to open exactly as the Lean model does, in the same order. For the mask
 opening, [joining all claims into one](../../results/zk60_cpu_mask_weights/README.md) is proved as well, and so is its
 [whole first half](../../results/zk60_cpu_mask_prefix/README.md), up to the check of the opened columns: the same draws,
-the same refusals in the same order. For the main opening, [joining its 156 claims into
+the same refusals in the same order. The [calculation for each opened
+column](../../results/zk60_cpu_opening_direct/README.md) is proved too; it evaluates directly, as the Lean model does,
+instead of using the shipped transform. For the main opening, [joining its 156 claims into
 one](../../results/zk60_cpu_j_claim_batch/README.md) is proved; preparing these claims and the large check itself are open.
 
 **The start of a block.** [Proved](../../results/zk60_cpu_j_header/README.md): our code puts the three commitment roots
