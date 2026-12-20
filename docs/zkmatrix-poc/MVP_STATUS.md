@@ -145,8 +145,9 @@ columns](../../results/zk60_cpu_mask_prefix/README.md), and [the calculation for
 column](../../results/zk60_cpu_opening_direct/README.md), which evaluates directly, as the model does, instead of using
 the shipped transform. Taken as given: the shape of the claims that the steps hand over, and the hash function.
 
-**The main opening, in work.** [Joining its 156 claims into one](../../results/zk60_cpu_j_claim_batch/README.md) is
-proved; preparing these claims and the large check itself are open.
+**The main opening, in work.** [Preparing its 156 claims](../../results/zk60_cpu_j_source_claims/README.md)
+and [joining them into one](../../results/zk60_cpu_j_claim_batch/README.md) are proved, if the number of raw claim parts
+stays under a fixed bound. The large check itself, and reading the opening's own bytes, are open.
 
 **The start of a block.** [Proved](../../results/zk60_cpu_j_header/README.md): our code puts the three commitment roots
 and their sizes into the transcript and draws the three random values exactly as the Lean model does. The sizes and the
