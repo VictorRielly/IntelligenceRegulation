@@ -1,0 +1,24 @@
+{
+  "native_revision": "a156784412119eb19ebdbed4b1b42abf9bb28bc7",
+  "native_sources": {
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/wire.rs": "7cf93df56eb2f4f9aab95b03b53246426063aaafee74a857d96257b5bcee5093",
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/wire/joint.rs": "aab7bfd244fbd77e15b7dd3cb713abcc125dc2adafce82d6fa7ccf4ca8c1551b",
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/wire/compact.rs": "f584f5138e0da2cbd13cf2422108abfd44c47f6e83fc32158d0ae8965e2efac3",
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/block_compact.rs": "e67bb5637623aa39d435858f895c52586261ed335092136087fce9527a078921",
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_joint_run.rs": "baa2ab0bec4367248cbf225cf173f330da5450acdd37145a317c278932886b33",
+    "ops/zkp-mvp/gpu-metal/hashline/src/private_block/joint_boundary.rs": "fe972ec0b6007789ec012ed2b44c97f737bad8ce8c63ac68de514684075c557f",
+    "ops/zkp-mvp/gpu-metal/multiproof/src/retained.rs": "3004da6617cb115e5ce74edda18a1a1945b98eeb9e49565fa0ac7022c7129524",
+    "ops/zkp-mvp/gpu-metal/zkp-core/src/pcs.rs": "3e342ad20fbd51f648e64885c0d52115c45edb023d717cdec5907b7b746b17d9"
+  },
+  "dependency_sources": {
+    "results/zk60_agy_d102c_transcript_20261203/lean/TranscriptBridge.lean": "ad62bf879ccdc3e06cbe69c70d81e5ec6b25235a4725ca07eb438ae82c18dd80",
+    "results/zk60_wire_field_reader/WireFieldReaderBridge.lean": "8b2601d4f682e7d50c23c103bc12907e057a69576f479ab4b7b48762444d3194",
+    "results/zk60_wire_field_reader/rust/Cargo.lock": "776a6432429dffe9132171da6599a822be615b20c08cf6aa5e7a75d9b833dd27",
+    "results/zk60_wire_field_reader/rust/Cargo.toml": "2b9581d51fb7d55079ec74b1105053ef94d3baa3a8be789e927af93a19d6d5e0",
+    "results/zk60_wire_field_reader/rust/src/lib.rs": "622e1bd6aa9c1296ad98347f0f54e18ce675f0ee668bcaadc80c57080d6a41c4",
+    "results/zk60_wire_field_reader/rust/src/production_loop_baseline.rs": "0309deefbfb80692cc5226fed318c24d248479964c87b8e08894a5308d0dcb6c",
+    "results/zk60_wire_field_reader/rust/src/proposed.rs": "d8805627d8eda50addf02c0d1d5bfb6e89400eefdbdb07719c15ac69e97cf04c",
+    "results/zk60_wire_field_reader/rust/src/tests.rs": "60801ec8daff72a7de48265a735e04382b915d92dbcb98f0cfa4ae1e5f1ad4d4"
+  },
+  "tools_revision": "b2d596e35ba44de440a29a98c5d1215ea863b8bb"
+}
