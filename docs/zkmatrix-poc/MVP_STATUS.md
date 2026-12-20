@@ -66,7 +66,8 @@ nothing about it yet. What separates the two is listed in the record of the seri
 version of the Merkle path check for opened salted columns accepts exactly when the Lean verifier's check
 does, assuming that the hash function it calls is the one in the Lean model. Under the same assumption, a
 serial sumcheck verifier gives the result of the Lean verifier: the same verdict, the same challenges and the
-same transcript, and on a refusal the same round and reason.
+same transcript, and on a refusal the same round and reason. The values that go into a step's formula after
+the sumcheck are computed by a serial program that is proved to give the Lean model's values, in order.
 
 **The formulas of a block.** Each block has 23 steps, and the shipped verifier writes the formula of each
 step as a Rust closure, which the translator refuses. The code also holds the same formulas as data. Proved:
@@ -83,6 +84,7 @@ Records with a one-command replay: [reader](../../results/zk60_wire_field_reader
 [ordered checks](../../results/zk60_ordered_cpu_checks/README.md),
 [Merkle path](../../results/zk60_cpu_merkle_authenticate/README.md),
 [sumcheck](../../results/zk60_cpu_sumcheck/README.md),
+[values at the end of a step](../../results/zk60_cpu_slot_terminals/README.md),
 [first pass](../../results/zk60_bat_cpu_first_pass/README.md),
 [twiddle table](../../results/zk60_cpu_ntt_twiddles/README.md),
 [general pass](../../results/zk60_cpu_ntt_width_pass/README.md),
