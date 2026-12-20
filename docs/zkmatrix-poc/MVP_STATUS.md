@@ -110,7 +110,7 @@ verifier, for the mask rows of every block. The program also [builds the 47 publ
 step the right ones. What is left as a condition: the model's data is loaded in the right places and order, the data at
 the start of the block, [room for 819 more calls in the hash counter](../../results/zk60_cpu_j_counter/README.md) when the steps start, and
 the hash function. All of this is a prototype; the shipped
-verifier does not use it yet. Not covered yet for a whole block: reading the block from its bytes, and the openings.
+verifier does not use it yet. Not covered yet for a whole block: the openings, and unpacking the compressed mask columns.
 
 **The table values.** Seven of the public tables come from the model's weights, and the checker computes them
 itself. The loops for them are proved, and all seven tables ([step 6](../../results/zk60_cpu_j_weight_fold/README.md),
@@ -128,6 +128,10 @@ lengths) and the unchanged rest of the block accept. The count of claims after t
 end (no claims left over, the receipt's end marker) are proved too, and so is [computing that
 marker](../../results/zk60_cpu_j_position/README.md) from the transcript. Some inputs of these checks are still taken as
 given, for example the claim counts; the records list them.
+
+**Reading a block from its bytes.** [Proved](../../results/zk60_cpu_j_block_frame/README.md): for any bytes, our reader and the reader of
+the installed Lean model accept the same blocks with the same content, and refuse the same ones. One part is taken as
+given, unpacking the compressed columns of the mask opening.
 
 **The start of a block.** [Proved](../../results/zk60_cpu_j_header/README.md): our code puts the three commitment roots
 and their sizes into the transcript and draws the three random values exactly as the Lean model does. The sizes and the
