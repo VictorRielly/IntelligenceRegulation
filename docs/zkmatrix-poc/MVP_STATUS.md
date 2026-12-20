@@ -102,9 +102,11 @@ what today's shipped code built in the 598 recorded cases. A small program calcu
 definitions from the table and the random values of the proof. It is proved as well: for every step it returns
 the model's value, and the shipped table can never be refused as malformed. The test that refuses a zero random
 value is proved, and so is that the loop passes on only values in standard form, if the block starts with three
-such values. All of this is a prototype; the shipped verifier does not use it yet. Not covered yet for a whole
-block: putting the calculated definitions together,
-the values of the public tables, the checks of the claims and masks after the loop, and the openings.
+such values. [The program that assembles a complete step definition](../../results/zk60_cpu_j_builder_constants/builder/README.md)
+from the table is proved too, for all 23 steps, and equals today's code in the 598 recorded cases. It refuses if
+a public table is missing. All of this is a prototype; the shipped verifier does not use it yet. Not covered yet
+for a whole block: connecting this program to the loop over the 23 steps, the values of the public tables, the
+checks of the claims and masks after the loop, and the openings.
 
 **The formulas of a block.** Each block has 23 steps, and the shipped verifier writes the formula of each
 step as a Rust closure, which the translator refuses. The code also holds the same formulas as data. Proved:
