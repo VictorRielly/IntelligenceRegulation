@@ -59,9 +59,10 @@ weight kernel of Dec 3, these are the only parts of the Rust with such a proof.
 
 **Proved, but not in the shipped verifier:** simple serial loops that could later replace code the
 translator cannot take as it is written. They cover reading vectors and columns, launching independent
-checks in order, and four parts of the large forward transform (first pass, twiddle table, general
-pass, bit-reversed scatter). The shipped verifier still uses its own loops and runs the transform in
-parallel and in place, so these theorems say nothing about it yet. The whole transform is not proved.
+checks in order, and the large forward transform as one serial Rust program: for a full row of canonical
+coefficients it returns the polynomial's values at the powers of the root, in natural order. The shipped
+verifier still uses its own loops and runs the transform in parallel and in place, so these theorems say
+nothing about it yet. What separates the two is listed in the record of the serial program.
 
 Each piece was replayed from a clean checkout, and versions with one deliberately wrong line fail. The
 rest of the verifier, and the compiled program itself, are still covered by tests and reading only.
@@ -70,7 +71,10 @@ Records with a one-command replay: [reader](../../results/zk60_wire_field_reader
 [first pass](../../results/zk60_bat_cpu_first_pass/README.md),
 [twiddle table](../../results/zk60_cpu_ntt_twiddles/README.md),
 [general pass](../../results/zk60_cpu_ntt_width_pass/README.md),
-[scatter](../../results/zk60_cpu_ntt_scatter/README.md).
+[scatter](../../results/zk60_cpu_ntt_scatter/README.md),
+[one stage](../../results/zk60_cpu_ntt_stage_step/README.md),
+[all stages](../../results/zk60_cpu_ntt_all_stages/README.md),
+[serial program](../../results/zk60_cpu_ntt_driver/README.md).
 
 **Anyone can rebuild the programs byte for byte (2026-12-19 UTC).**
 `scripts/build_zk60_classify.sh REPOSITORY REVISION NEW_OUTPUT_DIRECTORY` builds the
