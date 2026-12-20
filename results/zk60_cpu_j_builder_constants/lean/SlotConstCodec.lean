@@ -179,11 +179,11 @@ def readSym (calibration : Calibration) : Reader Sym
     else none
   | [] => none
 
-def readCoord (calibration : Calibration) : Reader CoordS := do
+def readCoordWith (readExpr : Reader Sym) : Reader CoordS := do
   match ← word with
   | 0 => pure (.rho (← word))
   | 1 => pure (.flip (← word))
-  | 2 => pure (.fixed (← readSym calibration))
+  | 2 => pure (.fixed (← readExpr))
   | _ => reject
 
 def readCm : Reader Cm := do
@@ -194,11 +194,11 @@ def readCm : Reader Cm := do
   | 3 => pure .out
   | _ => reject
 
-def readTab (stage : StageInputs) : Reader TabS := do
+def readTabWith (stage : StageInputs) (readExpr : Reader Sym) : Reader TabS := do
   match ← word with
   | 0 =>
     let start ← word
-    pure (.eq (← readList (readSym stage.calibration)) start)
+    pure (.eq (← readList readExpr) start)
   | 1 => pure (.pub (← word))
   | 2 =>
     let cm ← readCm
@@ -209,7 +209,7 @@ def readTab (stage : StageInputs) : Reader TabS := do
       | _ => word
     let extRound ← word
     let slices ← readList (do pure (← word, ← readBool))
-    let coords ← readList (readCoord stage.calibration)
+    let coords ← readList (readCoordWith readExpr)
     pure (.priv ⟨cm, slices, log, coords, maskRow, extRound⟩)
   | _ => reject
 
@@ -219,30 +219,42 @@ def readFactor : Reader Factor := do
   | 1 => pure (.node (← word))
   | _ => reject
 
-def readSub (calibration : Calibration) : Reader (SubTerm Sym) := do
-  pure ⟨← readSym calibration, ← readList readFactor⟩
+def readSubWith (readExpr : Reader Sym) : Reader (SubTerm Sym) := do
+  pure ⟨← readExpr, ← readList readFactor⟩
 
-def readBody (calibration : Calibration) : Reader (Body Sym) := do
+def readBodyWith (readExpr : Reader Sym) : Reader (Body Sym) := do
   match ← word with
   | 0 =>
-    let constant ← readSym calibration
+    let constant ← readExpr
     let entries ← readList (do
       let index ← word
-      pure (← readSym calibration, index))
+      pure (← readExpr, index))
     pure (.affine constant entries)
-  | 1 => pure (.sum (← readList (readSub calibration)))
+  | 1 => pure (.sum (← readList (readSubWith readExpr)))
   | _ => reject
 
-def readTerm (calibration : Calibration) : Reader (Term Sym) := do
-  pure ⟨← readSym calibration, ← readList word, ← readList readFactor⟩
+def readTermWith (readExpr : Reader Sym) : Reader (Term Sym) := do
+  pure ⟨← readExpr, ← readList word, ← readList readFactor⟩
 
-def readSlot (stage : StageInputs) : Reader SlotS := do
-  let tabs ← readList (readTab stage)
-  let nodes ← readList (readBody stage.calibration)
-  let terms ← readList (readTerm stage.calibration)
-  let hosted ← readList (do pure (← word, ← readSym stage.calibration))
-  let nonzero ← readList (readSym stage.calibration)
+def readSlotWith (stage : StageInputs) (readExpr : Reader Sym) : Reader SlotS := do
+  let tabs ← readList (readTabWith stage readExpr)
+  let nodes ← readList (readBodyWith readExpr)
+  let terms ← readList (readTermWith readExpr)
+  let hosted ← readList (do pure (← word, ← readExpr))
+  let nonzero ← readList readExpr
   pure ⟨tabs, ⟨nodes, terms⟩, hosted, nonzero⟩
+
+abbrev readCoord (calibration : Calibration) : Reader CoordS := readCoordWith (readSym calibration)
+
+abbrev readTab (stage : StageInputs) : Reader TabS := readTabWith stage (readSym stage.calibration)
+
+abbrev readSub (calibration : Calibration) : Reader (SubTerm Sym) := readSubWith (readSym calibration)
+
+abbrev readBody (calibration : Calibration) : Reader (Body Sym) := readBodyWith (readSym calibration)
+
+abbrev readTerm (calibration : Calibration) : Reader (Term Sym) := readTermWith (readSym calibration)
+
+def readSlot (stage : StageInputs) : Reader SlotS := readSlotWith stage (readSym stage.calibration)
 
 def decodeSlot (stage : StageInputs) (words : List Nat) : Option SlotS := do
   let (slot, rest) ← readSlot stage words

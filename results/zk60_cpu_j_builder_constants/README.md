@@ -20,4 +20,18 @@ The replay regenerates the Rust constants, reproduces the extracted Lean files b
 
 The clean replay passed the extraction, kernel, and capture gates `c1365b4a048e`, `ff4065fb04fc`, and `3ad8835243bb`. The kernel check took 43.40 seconds and peaked at 4.31 GiB sampled RSS. All 26 axiom reports and 598 recorded comparisons passed.
 
-The Rust numeric evaluator, the complete `DefinitionMatches` adapter, and the public table values are subsequent proof work. The files in this record are prototypes under `results/`.
+## Numeric evaluator
+
+The [evaluator](evaluator/rust/src/lib.rs) runs one forward loop over the postfix instructions of an expression. Its bounded decoder checks stack use, powers, limb shifts, and draw addresses. Lean proves that every extracted shipped slot decodes with those checks enabled. For every expression read by that decoder, `checkedExpression_run` proves the extracted Rust evaluator returns the value of the decoded expression on the corresponding stage calibration and transcript.
+
+`DrawBufferMatches` specifies the flat draw buffer in terms of `Hist.draws` and the current slot's draws, using `drawAt` for the zero default. `evaluate_required_refusal` maps a malformed evaluator input to `MalformedTable`, and `evaluate_required_checked` proves that checked expressions return a value. The numeric replay compares all 30,082 captured expression values across the 26 layers.
+
+Run the evaluator replay with the routed-step and constant-table scratch directories. It regenerates the Rust extraction and checks the machine bounds again from the pinned word stream.
+
+```sh
+bash evaluator/replay.sh D102_TOOL_DIRECTORY BUILT_FORMAL_DIRECTORY ROUTED_REPLAY TABLE_REPLAY
+```
+
+Clean evaluator replay `be09e2ca449c` passed with 82 standard-axiom reports and all 30,082 recorded values. It took 111 seconds and peaked at 4.32 GiB sampled RSS.
+
+The zero-challenge refusal in the builder, the complete `DefinitionMatches` adapter, and the public table values are subsequent proof work. The files in this record are prototypes under `results/`.
