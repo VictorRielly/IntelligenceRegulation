@@ -1,0 +1,42 @@
+{
+  "routed_revision": "ac05f16b3cf60f109e22e2770a567c2568bedd67",
+  "rust_base": {
+    "Cargo.toml": "8aaea1026ab85825a38a2ad06348f2c21c9f407d95ccdf5481a6b63440678046",
+    "Cargo.lock": "b38f7a956633e1fdcb17120a040723ea9a43afb8eae2a60dabbe493eecc6a3f5",
+    "src/accumulator.rs": "5c607bc914984c329ee5b07f5e79efc66fdae44d6e468e9c78726c3660cf3e7a",
+    "src/field.rs": "22bd32b4e05c61a07235651c9341aecccd12f7e25abfae57851c0595bda1f446",
+    "src/lib.rs": "2c55953247348da71ba9a5a03eaf4a1170d45fa738488e1306394ddf43d62b79",
+    "src/routed_step.rs": "f1815d498741306bc80f6567dc8cd65fc847a7949a43414b4f08e6333f9bd7ca",
+    "src/rs_ir.rs": "52e0820ec77802d912f46aee517825e9ce919a01dd79d446639529c4c4e5ee19",
+    "src/rs_sumcheck.rs": "b95925c8297fccc0ab2d38867451d60c0fcf1445855bc1a1d91f607a04d1ee6e",
+    "src/rs_terminals.rs": "0a30addd906d1c5e5e88c8a35dbf2ffdbf00d1fa6d785f4b1ee825d5751b24e9",
+    "src/slot_step.rs": "06b38739b84613808d5c168df23c7ee6502a308403b4ba5e073050503750ed4f"
+  },
+  "proof_sources": {
+    "SlotIrEval/Loop.lean": {
+      "revision": "5b7368ceb592d18c7fa0785a40564539efb90e96",
+      "path": "results/zk60_cpu_slot_ir_eval/SlotIrEval/Loop.lean",
+      "sha256": "1cc7d9958323f761ae681218cff6348e639c9b51895d8ab5e8ce4467b0589706"
+    },
+    "SlotIrEvalBridge.lean": {
+      "revision": "5b7368ceb592d18c7fa0785a40564539efb90e96",
+      "path": "results/zk60_cpu_slot_ir_eval/SlotIrEvalBridge.lean",
+      "sha256": "9b82b64b88b5731021c038bca548f75a897c82e0abcb936d8ae8023984ae774a"
+    },
+    "SlotVerifyBytes.lean": {
+      "revision": "c755b9e3625a5e8bb78148ebd524188518248df5",
+      "path": "results/zk60_cpu_sumcheck/lean/SlotVerifyBytes.lean",
+      "sha256": "b4ec985631c5bfb39939a586fd99caacce950c252cb0753006f9827a05a7b3c0"
+    },
+    "SlotVerifyWords.lean": {
+      "revision": "40e2a421d73fa742c8feb2f04c12c9c1bddeba0c",
+      "path": "results/zk60_cpu_slot_step/lean/SlotVerifyWords.lean",
+      "sha256": "5c009b37e6bc24d9927f48c052dbcc4490afcbc44df4fbed52a34dd28bacb03b"
+    },
+    "SlotVerifyChallenge.lean": {
+      "revision": "c755b9e3625a5e8bb78148ebd524188518248df5",
+      "path": "results/zk60_cpu_sumcheck/lean/SlotVerifyChallenge.lean",
+      "sha256": "32868b62079a5acc0ed0a13e45a892ff6d81a510ff7847288fae736812106283"
+    }
+  }
+}
