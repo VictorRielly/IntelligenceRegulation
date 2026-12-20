@@ -110,7 +110,7 @@ verifier, for the mask rows of every block. The program also [builds the 47 publ
 step the right ones. What is left as a condition: the model's data is loaded in the right places and order, the data at
 the start of the block, [room for 819 more calls in the hash counter](../../results/zk60_cpu_j_counter/README.md) when the steps start, and
 the hash function. All of this is a prototype; the shipped
-verifier does not use it yet. Not covered yet for a whole block: the main opening, and unpacking the compressed mask columns.
+verifier does not use it yet. Not covered yet for a whole block: the main opening.
 
 **The table values.** Seven of the public tables come from the model's weights, and the checker computes them
 itself. The loops for them are proved, and all seven tables ([step 6](../../results/zk60_cpu_j_weight_fold/README.md),
@@ -133,8 +133,9 @@ variant (`jBlockVerifyR lrV2`) that hashes the opened columns of the main openin
 statement is now proved for that variant too.
 
 **Reading a block from its bytes.** [Proved](../../results/zk60_cpu_j_block_frame/README.md): for any bytes, our reader and the reader of
-the installed Lean model accept the same blocks with the same content, and refuse the same ones. One part is taken as
-given, unpacking the compressed columns of the mask opening.
+the installed Lean model accept the same blocks with the same content, and refuse the same ones. [Unpacking the
+compressed columns](../../results/zk60_cpu_mask_expand/README.md) of the mask opening is proved too, on a machine with
+64-bit addresses, and for any size, so that the main opening can use the same proof.
 
 **The mask opening.** [Proved as a whole](../../results/zk60_cpu_mask_columns/README.md): our new code (a
 prototype, not the shipped verifier) accepts and refuses exactly as the installed Lean model does, with the same first
