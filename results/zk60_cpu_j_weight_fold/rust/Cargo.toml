@@ -1,0 +1,4 @@
+[package]
+name = "slot_weight_fold"
+version = "0.1.0"
+edition = "2021"

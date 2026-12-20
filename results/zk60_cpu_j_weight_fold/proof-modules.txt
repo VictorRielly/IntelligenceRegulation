@@ -1,0 +1,11 @@
+WeightFoldModel
+WeightFoldField
+WeightFoldChecks
+WeightFoldPlacement
+WeightFoldEq
+WeightFoldSigned
+WeightFoldColumn
+WeightFoldRows
+WeightFoldRun
+WeightFoldSlot6
+WeightFoldPublic
