@@ -124,8 +124,9 @@ the right order.
 **The fixed checks around a block.** [Proved](../../results/zk60_cpu_j_fixed_checks/README.md): the block verifier of
 the Lean model accepts exactly when our checks before the steps (version, parameters, no old-style openings, path
 lengths) and the unchanged rest of the block accept. The count of claims after the 23 steps and the two checks at the
-end (no claims left over, the receipt's end marker) are proved too. Some inputs of these checks are still taken as
-given, for example the marker itself; the record lists them.
+end (no claims left over, the receipt's end marker) are proved too, and so is [computing that
+marker](../../results/zk60_cpu_j_position/README.md) from the transcript. Some inputs of these checks are still taken as
+given, for example the claim counts; the records list them.
 
 **The start of a block.** [Proved](../../results/zk60_cpu_j_header/README.md): our code puts the three commitment roots
 and their sizes into the transcript and draws the three random values exactly as the Lean model does. The sizes and the
