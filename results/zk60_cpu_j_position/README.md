@@ -66,3 +66,6 @@ reports and both native fixtures passed. The changed second-half copy failed
 `join_refines` at `PositionBytes.lean:116`; the repeated first draw failed
 `tag_refines` at `PositionTag.lean:31`. Neither rejection was a resource failure.
 All retained Rust and new Lean source bytes matched the successful replay.
+The 32 axiom reports refer only to the successful positive compilation.
+The deliberately broken controls have failed compilations and `sorryAx` in
+their diagnostic reports; those reports are not accepted proof evidence.
