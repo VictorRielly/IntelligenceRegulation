@@ -134,7 +134,8 @@ the installed Lean model accept the same blocks with the same content, and refus
 given, unpacking the compressed columns of the mask opening.
 
 **The two openings, in work.** A first shared piece is [proved](../../results/zk60_cpu_opening_indices/README.md): our
-code draws the positions that a receipt has to open exactly as the Lean model does, in the same order.
+code draws the positions that a receipt has to open exactly as the Lean model does, in the same order. For the mask
+opening, [joining all claims into one](../../results/zk60_cpu_mask_weights/README.md) is proved as well.
 
 **The start of a block.** [Proved](../../results/zk60_cpu_j_header/README.md): our code puts the three commitment roots
 and their sizes into the transcript and draws the three random values exactly as the Lean model does. The sizes and the
