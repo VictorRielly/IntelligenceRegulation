@@ -49,7 +49,9 @@ cp "$here"/lean/*.lean "$scratch/lean/"
 cp "$bundle/rustup/settings.toml" "$scratch/rustup/settings.toml"
 export RUSTUP_TOOLCHAIN=nightly-2026-11-25-aarch64-apple-darwin
 ln -s "$bundle/rustup/toolchains/$RUSTUP_TOOLCHAIN" "$scratch/rustup/toolchains/"
-export PATH="$bundle/aeneas:$bundle/cargo/bin:$PATH"
+lean_bin="${LEAN_BIN:-$HOME/.elan/toolchains/leanprover--lean4---v4.34.1/bin/lean}"
+test -x "$lean_bin"
+export PATH="$(dirname "$lean_bin"):$bundle/aeneas:$bundle/cargo/bin:$PATH"
 export RUSTUP_HOME="$scratch/rustup" CARGO_HOME="$scratch/cargo" CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=2
 export LEAN_PATH="$scratch/lean:$installed/lean:$ordered/lean:$instances/lean:$routed/lean:$tables/lean:$model/.lake/build/lib/lean:$spike/.lake/build/lib/lean"
 for package in "$spike"/.lake/packages/*/.lake/build/lib/lean; do LEAN_PATH="$LEAN_PATH:$package"; done
@@ -77,5 +79,6 @@ python3 "$repo/scripts/zk60_resource_guard.py" run --class build --label cpu-j-f
         done
         while IFS= read -r module; do lean -o "$module.olean" "$module.lean"; done < "$here/proof-modules.txt"
         python3 "$here/negative.py" "$here" "$scratch"
+        python3 "$here/rule-negative.py" "$here" "$scratch"
     ' bash "$here" "$scratch"
 python3 "$here/check_evidence.py" "$scratch/replay.log"

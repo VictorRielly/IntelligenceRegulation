@@ -5,7 +5,13 @@ interior. It changes no deployed verifier. The reference is native revision
 `a156784412119eb19ebdbed4b1b42abf9bb28bc7`; the relevant source files are unchanged
 at this record's base, `ac05f16b3`.
 
-`native_block_entry` proves an equivalence with the existing `jBlockVerify`:
+`native_block_entry_installed` proves an equivalence with the installed
+`jBlockVerifyR lrV2`, using `blockTailR lrV2` and its `towerStepR lrV2`.
+`native_block_entryR` gives the same equivalence for any leaf rule. Both reuse
+the exact original entry checks and representation conditions. The older
+`native_block_entry` theorem for `jBlockVerify` is retained.
+
+In each case,
 the block accepts exactly when the extracted entry check accepts, compact bytes
 are present, and the unchanged interior accepts those bytes. Entry checks cover
 revision 2, the supplied parameter-validation result, compact-opening presence,
@@ -59,12 +65,21 @@ bash results/zk60_cpu_j_fixed_checks/replay.sh \
 ```
 
 The replay checks native/model/tool pins, regenerates both extracted Lean modules,
-compares their hashes, checks the four proof modules and their axiom reports, and
+compares their hashes, checks the five proof modules and their axiom reports, and
 runs four Rust tests. Two additional extractions deliberately reverse the path
 comparison and stop the digest comparison at byte 31. Each must fail its intended
 Lean loop proof; an extraction, resource or hash mismatch alone is not counted.
-All inputs to these tests are synthetic public values.
+A third proof control replaces the rule-specific tail's tower step by the older
+one; the exact installed block cut must reject that substitution. Failed
+diagnostics stay separate from accepted proof reports. All inputs to the Rust
+tests are synthetic public values.
 
 Clean replay `2a3ce4d6400e` passed both extraction hashes, all 20 reports with only
 the three standard Lean axioms, four Rust tests and both negative proof controls.
 The guarded macOS arm64 run took 29 seconds and peaked at 3.93 GiB sampled RSS.
+
+The installed-rule extension passed clean replay `1d38d19d8501` on 2026-12-20:
+both unchanged extraction hashes, 24 standard-axiom reports, four Rust tests
+and all three proof controls, including the wrong tower-step substitution.
+The plain-PATH replay took 36 seconds and sampled 4.04 GiB peak RSS. No native
+source or original theorem changed in this extension.
