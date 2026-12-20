@@ -1,0 +1,26 @@
+{
+  "revision": "a156784412119eb19ebdbed4b1b42abf9bb28bc7",
+  "record_base": "357fe64d5",
+  "files": [
+    {
+      "path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_run.rs",
+      "sha256": "451af9d9d722ff65dfcd8d49f3c0bc5899c8b974012414fcf96d9269a950beb6",
+      "unchanged_at_record_base": true
+    },
+    {
+      "path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/run.rs",
+      "sha256": "38e7dfa75688f1daac3cfe5078d8b78752e782e6029524c18d246f09ea892c22",
+      "unchanged_at_record_base": true
+    },
+    {
+      "path": "ops/zkp-mvp/gpu-metal/zkp-core/src/transcript.rs",
+      "sha256": "9f6e6d8bf495c686d72c2085ccdc32961db39137cf049972b5870008cfb2a377",
+      "unchanged_at_record_base": true
+    },
+    {
+      "path": "ops/zkp-mvp/gpu-metal/zkp-core/src/field.rs",
+      "sha256": "22bd32b4e05c61a07235651c9341aecccd12f7e25abfae57851c0595bda1f446",
+      "unchanged_at_record_base": true
+    }
+  ]
+}
