@@ -72,8 +72,8 @@ export PATH="$scratch/bin:$bundle/cargo/bin:$PATH"
 export RUSTUP_HOME="$scratch/rustup" CARGO_HOME="$scratch/cargo" CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=2
 export LEAN_PATH="$scratch/lean:$loop/lean:$instances/lean:$routed/lean:$model/.lake/build/lib/lean:$spike/.lake/build/lib/lean"
 for package in "$spike"/.lake/packages/*/.lake/build/lib/lean; do LEAN_PATH="$LEAN_PATH:$package"; done
-lean --version | rg -F 'version 4.34.1, arm64-apple-darwin'
-rustc --version | rg -F 'rustc 1.102.0-nightly (739adecd4 2026-11-24)'
+lean --version | grep -F 'version 4.34.1, arm64-apple-darwin'
+rustc --version | grep -F 'rustc 1.102.0-nightly (739adecd4 2026-11-24)'
 export ZK60_GUARD_HISTORY="$scratch/guard-history.jsonl"
 
 python3 "$repo/scripts/zk60_resource_guard.py" run --class build --label cpu-j-table-builder-replay \
