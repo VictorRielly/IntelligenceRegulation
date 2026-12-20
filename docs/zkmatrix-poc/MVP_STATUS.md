@@ -89,8 +89,11 @@ step, equal to the Lean model's step, on one condition: that the step's definiti
 builder makes, is the model's. That is compared for all 26 blocks, not proved. The separate route that the
 production profile uses for a block's input and output is proved on the same condition: the program sends
 exactly the claims to the joint opening that the installed Lean verifier does. [Three recorded
-steps](../../results/zk60_cpu_j_slot_instances/README.md) show that the theorem applies to real ones. The loop
-over all 23 steps of a block is not covered yet.
+steps](../../results/zk60_cpu_j_slot_instances/README.md) show that the theorem applies to real ones.
+[The loop over all 23 steps of a block](../../results/zk60_cpu_j_slots_loop/README.md) is proved on the same
+condition: it stops at the same first refusal as the installed Lean verifier, or returns the same complete
+result. Not covered yet for a whole block: the definitions and public tables themselves, the checks of the
+claims and masks after the loop, and the openings.
 
 **The formulas of a block.** Each block has 23 steps, and the shipped verifier writes the formula of each
 step as a Rust closure, which the translator refuses. The code also holds the same formulas as data. Proved:
