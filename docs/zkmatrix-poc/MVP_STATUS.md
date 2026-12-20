@@ -86,7 +86,7 @@ entry to its last, with every refusal) equals the Lean model's step. A second se
 accepted step hands on (the claims for the openings and the mask sums, in order) equals the model's too,
 given the step's definition. Joined, with the checks before them, they are one serial program for a whole
 step, equal to the Lean model's step, on one condition: that the step's definition, which the shipped
-builder makes, is the model's. That is compared for all 26 blocks, not proved. The separate route that the
+builder makes, is the model's. For the shipped builder that is compared for all 26 blocks, not proved; for the new table-based builder below it is proved. The separate route that the
 production profile uses for a block's input and output is proved on the same condition: the program sends
 exactly the claims to the joint opening that the installed Lean verifier does. [Three recorded
 steps](../../results/zk60_cpu_j_slot_instances/README.md) show that the theorem applies to real ones.
@@ -104,9 +104,12 @@ the model's value, and the shipped table can never be refused as malformed. The 
 value is proved, and so is that the loop passes on only values in standard form, if the block starts with three
 such values. [The program that assembles a complete step definition](../../results/zk60_cpu_j_builder_constants/builder/README.md)
 from the table is proved too, for all 23 steps, and equals today's code in the 598 recorded cases. It refuses if
-a public table is missing. All of this is a prototype; the shipped verifier does not use it yet. Not covered yet
-for a whole block: connecting this program to the loop over the 23 steps, the values of the public tables, the
-checks of the claims and masks after the loop, and the openings.
+a public table is missing. [With this program, the loop over all 23
+steps](../../results/zk60_cpu_j_builder_constants/loop/README.md) gives exactly the result of the installed Lean
+verifier, for the mask rows of every block. What is left as a condition: the values of the public tables, the data
+at the start of the block, and the hash function. All of this is a prototype; the shipped verifier does not use it
+yet. Not covered yet for a whole block: those table values, the start of the block, the checks of the claims and
+masks after the loop, and the openings.
 
 **The formulas of a block.** Each block has 23 steps, and the shipped verifier writes the formula of each
 step as a Rust closure, which the translator refuses. The code also holds the same formulas as data. Proved:
