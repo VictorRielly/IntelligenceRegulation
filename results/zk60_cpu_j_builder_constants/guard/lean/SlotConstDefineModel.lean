@@ -10,15 +10,15 @@ open ZK60.Exec ZK60.Exec.Block DefW16
 def stageProgram (stage : StageInputs) : List SlotS :=
   progW16 (cfgShieldU1 stage.calibration.cnA stage.calibration.cnM) stage.ioIn stage.ioOut
 
-/-- The condition is local to the public-table families actually used by the
-slot. Each family can discharge its own indices. Neither private tables nor
-public families absent from this slot contribute a premise. -/
-def PublicTablesAgree (stage : StageInputs) (slot : Nat) (provided expected : PubTabs) : Prop :=
-  ∀ hist draws table, TabS.pub table ∈ (shieldSlot stage slot).tabs →
+/-- Agreement at the public indices read by this slot with its current
+history and draws. Each public table family can discharge its own indices. -/
+def PublicTablesAgree (stage : StageInputs) (slot : Nat) (hist : Hist) (draws : List Fp2)
+    (provided expected : PubTabs) : Prop :=
+  ∀ table, TabS.pub table ∈ (shieldSlot stage slot).tabs →
     provided slot hist draws table = expected slot hist draws table
 
 private theorem public_tables_eq (stage : StageInputs) (slot : Nat) (hist : Hist) (draws : List Fp2)
-    (provided expected : PubTabs) (agrees : PublicTablesAgree stage slot provided expected) :
+    (provided expected : PubTabs) (agrees : PublicTablesAgree stage slot hist draws provided expected) :
     (shieldSlot stage slot).tabs.map (TabS.eval (Sym.eval hist slot draws) (provided slot hist draws)) =
       (shieldSlot stage slot).tabs.map (TabS.eval (Sym.eval hist slot draws) (expected slot hist draws)) := by
   apply List.map_congr_left
@@ -26,10 +26,10 @@ private theorem public_tables_eq (stage : StageInputs) (slot : Nat) (hist : Hist
   cases table with
   | eq => rfl
   | priv => rfl
-  | pub table => simp only [TabS.eval, agrees hist draws table member]
+  | pub table => simp only [TabS.eval, agrees table member]
 
 theorem defineS_public_tables (stage : StageInputs) (slot : Nat) (hist : Hist) (draws : List Fp2)
-    (provided expected : PubTabs) (agrees : PublicTablesAgree stage slot provided expected) :
+    (provided expected : PubTabs) (agrees : PublicTablesAgree stage slot hist draws provided expected) :
     defineS (stageProgram stage) provided slot hist draws =
       defineS (stageProgram stage) expected slot hist draws := by
   have program : (stageProgram stage).getD slot SlotS.empty = shieldSlot stage slot := rfl
@@ -41,7 +41,7 @@ theorem definitionMatches_public (P : BlockParams) (stage : StageInputs) (slot :
     (hist : Hist) (draws : List Fp2) (provided expected : PubTabs)
     (result : Except String SlotVerify.Whole.DefinitionData)
     (installed : P.define = defineS (stageProgram stage) expected)
-    (agrees : PublicTablesAgree stage slot provided expected) :
+    (agrees : PublicTablesAgree stage slot hist draws provided expected) :
     SlotVerify.Whole.DefinitionMatches { P with define := defineS (stageProgram stage) provided }
       slot hist draws result ↔
     SlotVerify.Whole.DefinitionMatches P slot hist draws result := by

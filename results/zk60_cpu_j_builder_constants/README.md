@@ -38,7 +38,7 @@ Clean evaluator replay `be09e2ca449c` passed with 82 standard-axiom reports and 
 
 The [zero guard](guard/check_nonzero.rs) scans the evaluated nonzero expressions in order and stops at the first zero. Lean proves that it returns the model's exact refusal, `zero batching challenge; discard attempt`. The [history proof](guard/lean/SlotConstHistory.lean) shows that every successful native definition draw is canonical. Every accepted loop step keeps the three header challenges and appends exactly those draws. The block-start condition `HeaderCanonical` covers the three header challenges. Starting from empty history, it yields `HistCanon` for each reached definition and its successfully drawn values.
 
-The [public table agreement theorem](guard/lean/SlotConstDefineModel.lean) transfers the `DefinitionMatches` contract from the builder's table provider to the installed model. `PublicTablesAgree` asks for equality only at public table indices used by that slot.
+The [public table agreement theorem](guard/lean/SlotConstDefineModel.lean) transfers the `DefinitionMatches` contract from the builder's table provider to the installed model. `PublicTablesAgree` asks for equality at the public table indices read by the current slot on its actual history and draws.
 
 ```sh
 bash guard/replay.sh D102_TOOL_DIRECTORY BUILT_FORMAL_DIRECTORY \
