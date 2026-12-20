@@ -39,6 +39,7 @@ structure Coefficient where
 
 structure CapturedSlot where
   draws : List Fp2
+  nonzero : List Nat
   tables : List Table
   tableNames : List String
   tableOrigins : List String
@@ -50,6 +51,11 @@ structure Capture where
   groups : Nat
   cnA : Nat
   cnM : Nat
+  shAo : Nat
+  shS : Nat
+  shH : Nat
+  shZ : Nat
+  gate : Nat
   ioIn : Nat
   ioOut : Nat
   beta : Fp2
@@ -149,6 +155,13 @@ private def mismatch {α : Type} [DecidableEq α] [Repr α] (label : String)
   let idx ← (List.range (max captured.length expected.length)).find? fun i => captured[i]? != expected[i]?
   some s!"{label}[{idx}] native {repr captured[idx]?}; Lean {repr expected[idx]?}"
 
+/-- The captured counter offsets identify the precise `define` draws checked by `nonzero`. -/
+def nonzeroDiff (s : Nat) (observed : CapturedSlot) (expected : SlotS) : Option String :=
+  let model := expected.nonzero.map fun
+    | .dr slot i => if slot = s ∧ i < observed.draws.length then some i else none
+    | _ => none
+  mismatch "nonzero draw" (observed.nonzero.map some) model
+
 def Capture.diffAt (c : Capture) (s : Nat) : Option String := do
   match c.slots[s]? with
   | none => some "missing captured slot"
@@ -162,6 +175,7 @@ def Capture.diffAt (c : Capture) (s : Nat) : Option String := do
     let sh := (Join.W16U1.cfgU1 c.cnA c.cnM).sh
     if got.draws.length != ZK60.Exec.Slot.W16R2.drawLen sh s then some "draw count"
     else
+      (nonzeroDiff s got expected).orElse fun _ =>
       (mismatch "table" got.tables modelTables).orElse fun _ =>
         (mismatch "node" built.nodes modelNodes).orElse fun _ =>
         (mismatch "term" built.terms modelTerms).orElse fun _ =>
@@ -175,6 +189,6 @@ def Capture.diffAt (c : Capture) (s : Nat) : Option String := do
 def Capture.layerMatches (c : Capture) : Bool :=
   match ZK60.RunShape.ShieldU1.shieldExportU1[c.layer]? with
   | none => false
-  | some l => c.groups == l.nG && c.cnA == l.cnA && c.cnM == l.cnM
+  | some l => decide (l = ⟨c.shAo, c.shS, c.shH, c.shZ, c.gate, c.cnA, c.cnM, c.groups⟩)
 
 end SlotLayouts

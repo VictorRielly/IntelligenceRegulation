@@ -48,6 +48,8 @@ git -C "$repo" archive "$pin" "$native"/{hashline,multiproof,wide,zkp-core,priva
 } >> "$scratch/native/$native/hashline/src/private_block/lean_l11_export_tests.rs"
 export SOL_J_V2_SLOT_CAPTURE="$scratch"
 export ZK60_GUARD_HISTORY="$scratch/guard-history.jsonl"
+python3 "$here/emit.py" --calibrations "$model/ZK60Formal/RunShapeShieldU1.lean" > "$scratch/calibrations.txt"
+python3 "$here/emit.py" --instrument "$scratch/native/$native/hashline/src/private_block"
 
 python3 "$repo/scripts/zk60_resource_guard.py" run --class build --label cpu-slot-ir-all-slots-replay \
     --need-gib 6 --cap-gib 16 --wait-secs 600 --max-secs 480 \
@@ -63,7 +65,10 @@ python3 "$repo/scripts/zk60_resource_guard.py" run --class build --label cpu-slo
         shasum -a 256 -c "$here/CAPTURE.sha256"
         cd "$here"
         lean -o "$scratch/lean/SlotLayouts/Model.olean" SlotLayouts/Model.lean
-        python3 emit.py "$scratch/groups-3" "$scratch/groups-4" > "$scratch/lean/SlotLayouts/Captured.lean"
+        set -- "$scratch"/layer-??.txt
+        captures=()
+        for capture in "$@"; do captures+=("${capture%.txt}"); done
+        python3 emit.py "${captures[@]}" > "$scratch/lean/SlotLayouts/Captured.lean"
         (
             cd "$scratch/lean"
             lean -o SlotLayouts/Captured.olean SlotLayouts/Captured.lean
@@ -85,7 +90,7 @@ import sys
 text = Path(sys.argv[1]).read_text()
 allowed = {'propext', 'Classical.choice', 'Quot.sound'}
 names = [f'layer_{g}' for g in (3, 4)] + [f'slot_{g}_{s}' for g in (3, 4) for s in range(23)]
-names.append('rejects_swapped_zero_check_tables')
+names.extend(('rejects_swapped_zero_check_tables', 'rejects_omitted_zeta'))
 for name in names:
     pattern = rf"^'SlotLayouts\.{name}' (?:does not depend on any axioms|depends on axioms: \[([^\]]+)\])$"
     report = re.search(pattern, text, re.M)

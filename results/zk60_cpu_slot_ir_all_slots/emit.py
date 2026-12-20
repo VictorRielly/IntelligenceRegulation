@@ -92,6 +92,32 @@ def table(row):
     return f'.priv {cm} {items(slices)} {log} {coords} {mask} {ext}'
 
 
+def emit_calibrations(source):
+    text = source.read_text()
+    match = re.search(r'def shieldExportU1\s*:\s*List ShieldLayer\s*:=\s*\[([^\]]+)\]', text, re.S)
+    if match is None:
+        raise ValueError('shieldExportU1 calibration rows are missing')
+    rows = [tuple(integer(part.strip()) for part in row.split(','))
+            for row in re.findall(r'⟨([^⟩]+)⟩', match[1])]
+    if len(rows) != 26 or any(len(row) != 8 for row in rows):
+        raise ValueError('expected 26 installed calibration rows, with eight fields each')
+    for row in rows:
+        print(' '.join(row))
+
+
+def instrument_builder(directory):
+    pattern = r'\bnonzero\(\s*tr\.challenge_fp2_vec\(([0-9]+)\)\s*\)'
+    for name in ('argument.rs', 'argument_accuracy.rs'):
+        path = directory / name
+        source, count = re.subn(pattern, r'capture_nonzero(tr, \1)', path.read_text())
+        remaining = re.findall(r'\bnonzero\s*\(', source)
+        if count == 0 or len(remaining) != int(name == 'argument.rs'):
+            raise ValueError(f'{name}: unexpected nonzero call sites')
+        if name == 'argument.rs':
+            source += '\n' + Path(__file__).with_name('capture_nonzero.rs').read_text()
+        path.write_text(source)
+
+
 def read_capture(base):
     irs = json.loads(base.with_suffix('.json').read_text())['slots']
     slots = []
@@ -102,13 +128,19 @@ def read_capture(base):
         match row[0]:
             case 'CASE':
                 layer, groups, cn_a, cn_m, io_in, io_out = map(integer, row[1:])
+                assert base.name == f'layer-{int(layer):02}'
+            case 'SHIFTS':
+                sh_ao, sh_s, sh_h, sh_z, gate = map(integer, row[1:])
             case 'LOGUP':
                 beta, gamma, alpha = (word(*x.split(':')) for x in row[1:])
             case 'SLOT':
                 assert current is None and len(slots) == int(row[1])
-                current = {'draws': None, 'tables': [], 'hosts': [], 'nodes': [], 'terms': [], 'ir_tables': []}
+                current = {'draws': None, 'nonzero': None, 'tables': [], 'hosts': [], 'nodes': [],
+                           'terms': [], 'ir_tables': []}
             case 'DRAWS':
                 current['draws'] = word_pairs(row[1])
+            case 'NONZERO':
+                current['nonzero'] = items(map(integer, row[1:]))
             case 'TAB':
                 current['tables'].append(table(row))
             case 'HOST':
@@ -121,11 +153,11 @@ def read_capture(base):
                 current['terms'].append(f'⟨{coef(row[1])}, {wrapper}, {factor_list(row[3])}⟩')
             case 'END':
                 index = len(slots)
-                assert index == int(row[1]) and current['draws'] is not None
+                assert index == int(row[1]) and current['draws'] is not None and current['nonzero'] is not None
                 labels = irs[index]['tables']
                 assert [t['id'] for t in labels] == list(range(len(current['tables'])))
                 provenance = items(json.dumps(t['prov']) for t in labels)
-                name = f'observed{groups}_{index}'
+                name = f'observedLayer{layer}_{index}'
                 types = {'tables': 'Table', 'ir_tables': 'String', 'nodes': 'Body Coefficient'}
                 lists = {}
                 for key, item_type in types.items():
@@ -138,7 +170,8 @@ def read_capture(base):
                         chunks.append(chunk)
                     lists[key] = f'({items(chunks)}.flatten)'
                 record = '⟨' + ',\n    '.join((
-                    current['draws'], lists['tables'], lists['ir_tables'], provenance, items(current['hosts']),
+                    current['draws'], current['nonzero'], lists['tables'], lists['ir_tables'], provenance,
+                    items(current['hosts']),
                     '⟨' + lists['nodes'] + ', ' + items(current['terms']) + '⟩',
                 )) + '⟩'
                 definitions.append(f'private def {name} : CapturedSlot :=\n  {record}')
@@ -152,22 +185,32 @@ def read_capture(base):
             case _:
                 raise ValueError(f'unknown record: {line}')
     assert current is None and len(slots) == len(irs) == 23
-    definitions.append(f'''def observed{groups} : Capture :=
-  ⟨{layer}, {groups}, {cn_a}, {cn_m}, {io_in}, {io_out}, {beta}, {gamma}, {alpha}, {items(slots)}⟩''')
-    return '\n\n'.join(definitions)
+    name = f'observedLayer{layer}'
+    definitions.append(f'''def {name} : Capture :=
+  ⟨{layer}, {groups}, {cn_a}, {cn_m}, {sh_ao}, {sh_s}, {sh_h}, {sh_z}, {gate}, {io_in}, {io_out},
+    {beta}, {gamma}, {alpha}, {items(slots)}⟩''')
+    return name, '\n\n'.join(definitions)
 
 
 if sys.argv[1:] == ['--proofs']:
     print('import SlotLayouts.Captured\n\nnamespace SlotLayouts')
-    for groups in (3, 4):
-        print(f'\ntheorem layer_{groups} : observed{groups}.layerMatches = true := by decide')
+    for groups, layer in ((3, 0), (4, 2)):
+        print(f'\ntheorem layer_{groups} : observedLayer{layer}.layerMatches = true := by decide')
         print(f'#print axioms layer_{groups}')
         for slot in range(23):
             name = f'slot_{groups}_{slot}'
-            print(f'theorem {name} : observed{groups}.diffAt {slot} = none := by decide +kernel')
+            print(f'theorem {name} : observedLayer{layer}.diffAt {slot} = none := by decide +kernel')
             print(f'#print axioms {name}')
+    print('\nend SlotLayouts')
+elif len(sys.argv) == 3 and sys.argv[1] == '--calibrations':
+    emit_calibrations(Path(sys.argv[2]))
+elif len(sys.argv) == 3 and sys.argv[1] == '--instrument':
+    instrument_builder(Path(sys.argv[2]))
 else:
     print('import SlotLayouts.Model\n\nnamespace SlotLayouts\n\nopen ZK60.Exec ZK60.Exec.Slot ZK60.Exec.Block')
+    captures = []
     for arg in sys.argv[1:]:
-        print(f'\n{read_capture(Path(arg))}')
-print('\nend SlotLayouts')
+        name, definitions = read_capture(Path(arg))
+        captures.append(name)
+        print(f'\n{definitions}')
+    print(f'\ndef captures : List Capture := {items(captures)}\n\nend SlotLayouts')
