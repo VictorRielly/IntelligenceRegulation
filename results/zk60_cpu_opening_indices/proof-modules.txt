@@ -1,0 +1,11 @@
+SlotIrEval/Loop
+SlotIrEvalBridge
+SlotVerifyBytes
+SlotVerifyWords
+SlotVerifyChallenge
+HeaderSource
+HeaderDraws
+OpeningIndexSqueeze
+OpeningIndexInner
+OpeningIndexLoop
+OpeningIndexMask
