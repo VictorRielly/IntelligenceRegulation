@@ -152,8 +152,10 @@ and [joining them into one](../../results/zk60_cpu_j_claim_batch/README.md) are 
 root](../../results/zk60_cpu_tower_authenticate/README.md) that all its parts use, and [its last
 step](../../results/zk60_cpu_tower_base/README.md), the base check. Of the large check itself, [the first
 fold](../../results/zk60_cpu_first_tower_scalar/README.md) is proved: the same draws and the same folded value. It is also
-proved that the model's first step is made of exactly these parts, in this order. The rest of
-it, and reading the opening's own bytes, are open.
+proved that the model's first step is made of exactly these parts, in this order, and [the whole
+first step](../../results/zk60_cpu_first_tower_replay/README.md) is proved: our code gives the same weights for the next
+step, or the same refusal, as the installed model, if the terms of the claims fit their rows and their points are in
+standard form. The two middle steps, and reading the opening's own bytes, are open.
 
 **The start of a block.** [Proved](../../results/zk60_cpu_j_header/README.md): our code puts the three commitment roots
 and their sizes into the transcript and draws the three random values exactly as the Lean model does. The sizes and the
