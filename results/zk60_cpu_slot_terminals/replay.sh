@@ -1,0 +1,102 @@
+#!/bin/bash
+set -euo pipefail
+
+if [[ $# -ne 3 ]]; then
+    printf 'usage: bash replay.sh D102_TOOL_DIRECTORY BUILT_FORMAL_DIRECTORY OFFLINE_CARGO_HOME\n' >&2
+    exit 2
+fi
+
+bundle=$(cd "$1" && pwd -P)
+model=$(cd "$2" && pwd -P)
+cached_cargo=$(cd "$3" && pwd -P)
+here=$(cd "$(dirname "$0")" && pwd -P)
+repo=$(git -C "$here" rev-parse --show-toplevel)
+spike="$bundle/work/lean_v434"
+native_pin=b2d596e35ba44de440a29a98c5d1215ea863b8bb
+ir_pin=5b7368ceb592d18c7fa0785a40564539efb90e96
+field_bridge=results/zk60_agy_d102c_spike_20261203
+native=ops/zkp-mvp/gpu-metal/zkp-core/src
+
+for source in lean-toolchain ZK60Formal/ExecField.lean ZK60Formal/ExecTranscript.lean \
+    ZK60Formal/ExecMle.lean ZK60Formal/ExecSumcheck.lean; do
+    git -C "$repo" show "$native_pin:formal/$source" | cmp - "$model/$source"
+done
+git -C "$repo" show "$native_pin:$field_bridge/lean/FieldBridge.lean" | cmp - "$spike/FieldBridge.lean"
+
+scratch=$(mktemp -d "${TMPDIR:-/tmp}/cpu-slot-terminals.XXXXXX")
+printf 'Serial terminal-value replay evidence: %s\n' "$scratch"
+mkdir -p "$scratch"/{cargo/registry,rustup/toolchains,bin,lean/SlotIrEval,extracted}
+git -C "$repo" show "$native_pin:$field_bridge/PINS.json" > "$scratch/d102-pins.json"
+python3 - "$bundle" "$scratch/d102-pins.json" <<'PY'
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+bundle, pin = map(Path, sys.argv[1:])
+expected = json.loads(pin.read_text())['upstream_aeneas']
+for binary, key in (
+    ('charon', 'bundled_charon_bin_sha256'),
+    ('charon-driver', 'bundled_charon_driver_sha256'),
+    ('aeneas', 'aeneas_bin_sha256'),
+):
+    if hashlib.sha256((bundle / 'aeneas' / binary).read_bytes()).hexdigest() != expected[key]:
+        raise SystemExit(f'unexpected SHA-256 for {binary}')
+PY
+cp "$bundle/aeneas/"{charon,charon-driver,aeneas} "$scratch/bin/"
+cp -R "$bundle/aeneas/libs" "$scratch/bin/"
+cp -cR "$cached_cargo/registry/cache" "$cached_cargo/registry/index" "$scratch/cargo/registry/"
+cp "$bundle/rustup/settings.toml" "$scratch/rustup/settings.toml"
+cp -R "$here/rust" "$scratch/rust"
+git -C "$repo" show "$native_pin:$native/field.rs" > "$scratch/rust/src/field.rs"
+git -C "$repo" show "$native_pin:results/zk60_lean_l11_20261107/corpus.txt" > "$scratch/rust/tests/corpus.txt"
+git -C "$repo" show "$ir_pin:results/zk60_cpu_slot_ir_eval/SlotIrEval/Loop.lean" > "$scratch/lean/SlotIrEval/Loop.lean"
+cp "$here"/lean/SlotVerify*.lean "$scratch/lean/"
+export RUSTUP_TOOLCHAIN=nightly-2026-11-25-aarch64-apple-darwin
+ln -s "$bundle/rustup/toolchains/$RUSTUP_TOOLCHAIN" "$scratch/rustup/toolchains/"
+export PATH="$scratch/bin:$bundle/cargo/bin:$PATH"
+export RUSTUP_HOME="$scratch/rustup" CARGO_HOME="$scratch/cargo" CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=2
+export LEAN_PATH="$scratch/lean:$model/.lake/build/lib/lean:$spike/.lake/build/lib/lean"
+for package in "$spike"/.lake/packages/*/.lake/build/lib/lean; do LEAN_PATH="$LEAN_PATH:$package"; done
+lean --version | grep -F 'version 4.34.1, arm64-apple-darwin'
+rustc --version | grep -F 'rustc 1.102.0-nightly (739adecd4 2026-11-24)'
+export ZK60_GUARD_HISTORY="$scratch/guard-history.jsonl"
+
+python3 "$repo/scripts/zk60_resource_guard.py" run --class build --label cpu-slot-terminals-replay \
+    --need-gib 5 --cap-gib 12 --wait-secs 600 --max-secs 240 \
+    --result-json "$scratch/guard.json" --log "$scratch/replay.log" -- /bin/bash -euo pipefail -c '
+        here=$1
+        scratch=$2
+        cd "$scratch/rust"
+        cargo test --offline --locked
+        charon cargo --preset=aeneas --start-from "crate::terminal_values" \
+            --dest-file "$scratch/extracted/SlotIrEval.llbc" -- --lib --offline --locked
+        aeneas -backend lean -split-files -no-progress-bar \
+            -dest "$scratch/extracted" "$scratch/extracted/SlotIrEval.llbc"
+        cd "$scratch/lean"
+        for module in Types Funs; do
+            cmp "$scratch/extracted/$module.lean" "$here/lean/SlotIrEval/$module.lean"
+            cp "$scratch/extracted/$module.lean" "SlotIrEval/$module.lean"
+        done
+        for module in SlotIrEval/Types SlotIrEval/Funs SlotIrEval/Loop SlotVerifyField \
+            SlotVerifyTerminalParts SlotVerifyMle SlotVerifyTerminals; do
+            lean -o "$module.olean" "$module.lean"
+        done
+    ' bash "$here" "$scratch"
+
+python3 - "$scratch/replay.log" <<'PY'
+from pathlib import Path
+import re
+import sys
+
+text = Path(sys.argv[1]).read_text()
+allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+reports = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]+)\]$", text, re.M)
+if 'SlotVerify.terminal_values_refines' not in dict(reports):
+    raise SystemExit('missing terminal-value refinement axiom report')
+for name, axioms in reports:
+    unexpected = set(axioms.replace('\n', '').replace(' ', '').split(',')) - allowed
+    if unexpected:
+        raise SystemExit(f'{name}: unexpected axioms {sorted(unexpected)}')
+print(f'{len(reports)} axiom reports checked')
+PY
