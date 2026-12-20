@@ -108,8 +108,14 @@ a public table is missing. [With this program, the loop over all 23
 steps](../../results/zk60_cpu_j_builder_constants/loop/README.md) gives exactly the result of the installed Lean
 verifier, for the mask rows of every block. What is left as a condition: the values of the public tables, the data
 at the start of the block, and the hash function. All of this is a prototype; the shipped verifier does not use it
-yet. Not covered yet for a whole block: those table values, the start of the block, the checks of the claims and
-masks after the loop, and the openings.
+yet. Not covered yet for a whole block: most of those table values, the start of the block, the checks of the
+claims and masks after the loop, and the openings.
+
+**The table values.** Seven of the public tables come from the model's weights, and the checker computes them
+itself. [The loop for four of them](../../results/zk60_cpu_j_weight_fold/README.md) is proved, and the first table
+(step 6) is proved equal to the one in the installed Lean model, if the weights are loaded into the places the
+model expects. The speed of this loop has not been measured. Still open: the other six weight tables and the
+smaller tables.
 
 **The formulas of a block.** Each block has 23 steps, and the shipped verifier writes the formula of each
 step as a Rust closure, which the translator refuses. The code also holds the same formulas as data. Proved:
