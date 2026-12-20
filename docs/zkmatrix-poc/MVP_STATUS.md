@@ -68,12 +68,10 @@ does, assuming that the hash function it calls is the one in the Lean model.
 
 **The formulas of a block.** Each block has 23 steps, and the shipped verifier writes the formula of each
 step as a Rust closure, which the translator refuses. The code also holds the same formulas as data. Proved:
-a serial evaluator gives the Lean model's value for every such formula whose references are valid. Compared
-in Lean: what the builder produced for all 23 steps, with the settings of each of the 26 production blocks,
-equals the Lean model, down to the order of the factors and the challenges that must not be zero (checked by
-Lean's kernel for two of the blocks, by its evaluator for all). Tested, not proved: the data and the shipped
-closures agree for all 23 steps on random values. Both comparisons use made-up public tables. The shipped
-verifier still uses the closures.
+a serial evaluator gives the Lean model's value for every such formula whose references are valid, and the
+data built for the first step are the ones in the Lean model. Tested, not proved: at the size of the
+production profile the data and the shipped closures agree for all 23 steps, on random values and made-up
+public inputs. The shipped verifier still uses the closures.
 
 Each piece was replayed from a clean checkout, and versions with one deliberately wrong line fail. The
 rest of the verifier, and the compiled program itself, are still covered by tests and reading only.
@@ -89,8 +87,7 @@ Records with a one-command replay: [reader](../../results/zk60_wire_field_reader
 [serial program](../../results/zk60_cpu_ntt_driver/README.md),
 [why the block builder does not translate](../../results/zk60_cpu_block_slot_ss_probe/README.md),
 [formula evaluator](../../results/zk60_cpu_slot_ir_eval/README.md),
-[formulas at production size](../../results/zk60_cpu_slot_ir_graph/README.md),
-[formulas of all 26 blocks](../../results/zk60_cpu_slot_ir_all_slots/README.md).
+[formulas at production size](../../results/zk60_cpu_slot_ir_graph/README.md).
 
 **Anyone can rebuild the programs byte for byte (2026-12-19 UTC).**
 `scripts/build_zk60_classify.sh REPOSITORY REVISION NEW_OUTPUT_DIRECTORY` builds the
