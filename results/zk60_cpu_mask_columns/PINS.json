@@ -1,0 +1,254 @@
+{
+  "rust_base": {
+    "src/accumulator.rs": "5c607bc914984c329ee5b07f5e79efc66fdae44d6e468e9c78726c3660cf3e7a",
+    "src/field.rs": "22bd32b4e05c61a07235651c9341aecccd12f7e25abfae57851c0595bda1f446",
+    "src/header.rs": "8d77b99fe3cf9cc85f713b15ac8c909486dacc8683a77888a43a4b00956d373f",
+    "src/lib.rs": "5fb8ca8a36fe4e42864797afd3ff98be22cf3cc97d10ae4ebcd33f64fd565bd7",
+    "src/mask_direct.rs": "fefc685985388c088ff0949acd1ae8b86ee725218ea2011fa634fb182d5d7855",
+    "src/mask_eval.rs": "c2459c8db9f2e3453f972f912dafe0a5dd0377a8ab21a22e8dd5c4cfec477e01",
+    "src/mask_prefix.rs": "1af4ca16b6911522c593b21083cf9056e0fc4ca2068f7bbefdfcd350494721c9",
+    "src/mask_weights.rs": "cfb22bde9c061cd41add7dd76467d4e343071bc7fcce509b90a3c8b105f34226",
+    "src/opening_indices.rs": "fd71b3c8eba8402f7d313aa557fb40692532e77df832f1c42cda8ce7429693c5",
+    "src/position.rs": "997ea57bcc666bec97d87ffddbaf85b97ec94c2a6b3b40ad5ea4ec16ccfb992f",
+    "src/routed_step.rs": "f1815d498741306bc80f6567dc8cd65fc847a7949a43414b4f08e6333f9bd7ca",
+    "src/rs_ir.rs": "52e0820ec77802d912f46aee517825e9ce919a01dd79d446639529c4c4e5ee19",
+    "src/rs_sumcheck.rs": "b95925c8297fccc0ab2d38867451d60c0fcf1445855bc1a1d91f607a04d1ee6e",
+    "src/rs_terminals.rs": "0a30addd906d1c5e5e88c8a35dbf2ffdbf00d1fa6d785f4b1ee825d5751b24e9",
+    "src/slot_step.rs": "06b38739b84613808d5c168df23c7ee6502a308403b4ba5e073050503750ed4f",
+    "Cargo.toml": "8aaea1026ab85825a38a2ad06348f2c21c9f407d95ccdf5481a6b63440678046",
+    "Cargo.lock": "b38f7a956633e1fdcb17120a040723ea9a43afb8eae2a60dabbe493eecc6a3f5"
+  },
+  "proof_sources": {
+    "SlotIrEval/Loop.lean": {
+      "revision": "5b7368ceb592d18c7fa0785a40564539efb90e96",
+      "path": "results/zk60_cpu_slot_ir_eval/SlotIrEval/Loop.lean",
+      "sha256": "1cc7d9958323f761ae681218cff6348e639c9b51895d8ab5e8ce4467b0589706"
+    },
+    "SlotIrEvalBridge.lean": {
+      "revision": "5b7368ceb592d18c7fa0785a40564539efb90e96",
+      "path": "results/zk60_cpu_slot_ir_eval/SlotIrEvalBridge.lean",
+      "sha256": "9b82b64b88b5731021c038bca548f75a897c82e0abcb936d8ae8023984ae774a"
+    },
+    "SlotVerifyBytes.lean": {
+      "revision": "c755b9e3625a5e8bb78148ebd524188518248df5",
+      "path": "results/zk60_cpu_sumcheck/lean/SlotVerifyBytes.lean",
+      "sha256": "b4ec985631c5bfb39939a586fd99caacce950c252cb0753006f9827a05a7b3c0"
+    },
+    "SlotVerifyWords.lean": {
+      "revision": "40e2a421d73fa742c8feb2f04c12c9c1bddeba0c",
+      "path": "results/zk60_cpu_slot_step/lean/SlotVerifyWords.lean",
+      "sha256": "5c009b37e6bc24d9927f48c052dbcc4490afcbc44df4fbed52a34dd28bacb03b"
+    },
+    "SlotVerifyChallenge.lean": {
+      "revision": "c755b9e3625a5e8bb78148ebd524188518248df5",
+      "path": "results/zk60_cpu_sumcheck/lean/SlotVerifyChallenge.lean",
+      "sha256": "32868b62079a5acc0ed0a13e45a892ff6d81a510ff7847288fae736812106283"
+    },
+    "HeaderSource.lean": {
+      "revision": "11f98bc620f32a25d0aed39627b979271ff4c629",
+      "path": "results/zk60_cpu_j_header/lean/HeaderSource.lean",
+      "sha256": "abdcd9cbed597f66cb733024727f3d1f9b56ffebd3b1d4d1fae03fdc1c65b8f9"
+    },
+    "HeaderDraws.lean": {
+      "revision": "11f98bc620f32a25d0aed39627b979271ff4c629",
+      "path": "results/zk60_cpu_j_header/lean/HeaderDraws.lean",
+      "sha256": "058c2d905babea74d67200874a5d8e0b082d58d7751cbebdff06839d023e7a28"
+    },
+    "OpeningIndexSqueeze.lean": {
+      "revision": "e518d614060785ebf6dc24ba9178d4d09c18ddc0",
+      "path": "results/zk60_cpu_opening_indices/lean/OpeningIndexSqueeze.lean",
+      "sha256": "09228d815ff6f8361121a066f99b2e0d0e5effb20c1438235ded29a1e5bee9d6"
+    },
+    "OpeningIndexInner.lean": {
+      "revision": "e518d614060785ebf6dc24ba9178d4d09c18ddc0",
+      "path": "results/zk60_cpu_opening_indices/lean/OpeningIndexInner.lean",
+      "sha256": "ab2a9a638567e3dbdd6b1c1aadea153b9aeeb9b49bbc011101ced5c34edfa386"
+    },
+    "OpeningIndexLoop.lean": {
+      "revision": "e518d614060785ebf6dc24ba9178d4d09c18ddc0",
+      "path": "results/zk60_cpu_opening_indices/lean/OpeningIndexLoop.lean",
+      "sha256": "63d272730e9ccb90f3bce73e257059c5284cdea4ca46dfdc09f04fa22aa66a53"
+    },
+    "OpeningIndexMask.lean": {
+      "revision": "e518d614060785ebf6dc24ba9178d4d09c18ddc0",
+      "path": "results/zk60_cpu_opening_indices/lean/OpeningIndexMask.lean",
+      "sha256": "3026a75753ef0d90b716882e3a919318129715262f587d18d1c28855dae65eec"
+    },
+    "MaskWeightRow.lean": {
+      "revision": "e518d614060785ebf6dc24ba9178d4d09c18ddc0",
+      "path": "results/zk60_cpu_mask_weights/lean/MaskWeightRow.lean",
+      "sha256": "5e0fbc838338503c359ad38de8ebf6c9cfdf37b64bdc5a9c15284daa9ee6bfab"
+    },
+    "MaskWeightTerms.lean": {
+      "revision": "e518d614060785ebf6dc24ba9178d4d09c18ddc0",
+      "path": "results/zk60_cpu_mask_weights/lean/MaskWeightTerms.lean",
+      "sha256": "28a0f1960ff81e8a309289a742008d0ec7779a772686d90384de51f602fbd45c"
+    },
+    "MaskWeightCombined.lean": {
+      "revision": "e518d614060785ebf6dc24ba9178d4d09c18ddc0",
+      "path": "results/zk60_cpu_mask_weights/lean/MaskWeightCombined.lean",
+      "sha256": "0cae89df9608d2e9680f598837a835a3b35490f9b1471324c80ae22debfeaea6"
+    },
+    "MaskWeightFunctional.lean": {
+      "revision": "e518d614060785ebf6dc24ba9178d4d09c18ddc0",
+      "path": "results/zk60_cpu_mask_weights/lean/MaskWeightFunctional.lean",
+      "sha256": "8e1858607813d02513a06ba8d67cb05cf08c5fbd542554308b3eb4190303f656"
+    },
+    "MaskWeightSpecs.lean": {
+      "revision": "e518d614060785ebf6dc24ba9178d4d09c18ddc0",
+      "path": "results/zk60_cpu_mask_weights/lean/MaskWeightSpecs.lean",
+      "sha256": "5ab3f428f8394673858c4f77f16b226c3d4fb642f53ecdeab5c29b618fb8585c"
+    },
+    "MaskWeightZero.lean": {
+      "revision": "e518d614060785ebf6dc24ba9178d4d09c18ddc0",
+      "path": "results/zk60_cpu_mask_weights/lean/MaskWeightZero.lean",
+      "sha256": "6148dee2a9e60236815ca13ac4017b867fa5759c9ce3f5ab5c8f443586eadc76"
+    },
+    "MaskWeightTerm.lean": {
+      "revision": "e518d614060785ebf6dc24ba9178d4d09c18ddc0",
+      "path": "results/zk60_cpu_mask_weights/lean/MaskWeightTerm.lean",
+      "sha256": "daa4645a98b82fcbd295723fa381591a34297011c22370c7b4a0cbdf4d12c421"
+    },
+    "MaskWeightModel.lean": {
+      "revision": "e518d614060785ebf6dc24ba9178d4d09c18ddc0",
+      "path": "results/zk60_cpu_mask_weights/lean/MaskWeightModel.lean",
+      "sha256": "271c1e3d7840ce593d2c4976251e0c50f3b0e13cbb1bd0d870ed35207e9d02e8"
+    },
+    "MaskWeightFold.lean": {
+      "revision": "e518d614060785ebf6dc24ba9178d4d09c18ddc0",
+      "path": "results/zk60_cpu_mask_weights/lean/MaskWeightFold.lean",
+      "sha256": "96fab3656dddf23074986ee5971f851a1a3ddecc0d808c65af8e264ce495c38d"
+    },
+    "SlotVerifyField.lean": {
+      "revision": "e518d614060785ebf6dc24ba9178d4d09c18ddc0",
+      "path": "results/zk60_cpu_slot_step/lean/SlotVerifyField.lean",
+      "sha256": "981f9992b90a8a757737ddd427ce94d84ea9538d3b2578b01274808a5c79b00d"
+    },
+    "MaskDirectBary.lean": {
+      "revision": "2e0d066bc3a5669a0597dfb367434b85e32032e5",
+      "path": "results/zk60_cpu_opening_direct/lean/MaskDirectBary.lean",
+      "sha256": "3b0cb747238f020042e3caca7ac8638051020ff751e022eac6d49ccddf43afb7"
+    },
+    "MaskDirectBatch.lean": {
+      "revision": "2e0d066bc3a5669a0597dfb367434b85e32032e5",
+      "path": "results/zk60_cpu_opening_direct/lean/MaskDirectBatch.lean",
+      "sha256": "3bea82350943718ef3d78957e7b28e3e62686598f839afcac93960470fa59ed3"
+    },
+    "MaskDirectDot.lean": {
+      "revision": "2e0d066bc3a5669a0597dfb367434b85e32032e5",
+      "path": "results/zk60_cpu_opening_direct/lean/MaskDirectDot.lean",
+      "sha256": "83f555299c28853dc5cc9512920596390e35108fad5af4ed31485b369e85b2fb"
+    },
+    "MaskDirectEncoding.lean": {
+      "revision": "2e0d066bc3a5669a0597dfb367434b85e32032e5",
+      "path": "results/zk60_cpu_opening_direct/lean/MaskDirectEncoding.lean",
+      "sha256": "ad4f59431fd312d69d7d0d0d767033f48f67eb79fb552e0dcfceb7ad9cd47807"
+    },
+    "MaskDirectField.lean": {
+      "revision": "2e0d066bc3a5669a0597dfb367434b85e32032e5",
+      "path": "results/zk60_cpu_opening_direct/lean/MaskDirectField.lean",
+      "sha256": "2e74ded6571583c1dbd6293d4ade88d7d0f94788a6da14a5463faaf27405c602"
+    },
+    "MaskDirectMap.lean": {
+      "revision": "2e0d066bc3a5669a0597dfb367434b85e32032e5",
+      "path": "results/zk60_cpu_opening_direct/lean/MaskDirectMap.lean",
+      "sha256": "be66119b91959d1eee639b0fa42fba8abb9ab46d46b5ad6d1430796265e27ccb"
+    },
+    "MaskDirectPairs.lean": {
+      "revision": "2e0d066bc3a5669a0597dfb367434b85e32032e5",
+      "path": "results/zk60_cpu_opening_direct/lean/MaskDirectPairs.lean",
+      "sha256": "6bbabcae67f3a8d93ec0c59752c25edc6ab0b2d4fd58e76de77abd9699189379"
+    },
+    "MaskDirectPowers.lean": {
+      "revision": "2e0d066bc3a5669a0597dfb367434b85e32032e5",
+      "path": "results/zk60_cpu_opening_direct/lean/MaskDirectPowers.lean",
+      "sha256": "3e47273e19a1f74f87aa41e61eccfd025d481ee445cad8b881ea49542471a0b9"
+    },
+    "MaskDirectPrepared.lean": {
+      "revision": "2e0d066bc3a5669a0597dfb367434b85e32032e5",
+      "path": "results/zk60_cpu_opening_direct/lean/MaskDirectPrepared.lean",
+      "sha256": "40e6577cf1da88a99d81f341c130fd5f6063f79901e7ef14753d42cbb65cc75e"
+    },
+    "MaskDirectSuffix.lean": {
+      "revision": "2e0d066bc3a5669a0597dfb367434b85e32032e5",
+      "path": "results/zk60_cpu_opening_direct/lean/MaskDirectSuffix.lean",
+      "sha256": "196042647d2f8d1e6a2734b3486770372c592a664492a8c045a7d67597ba48a1"
+    },
+    "MaskDrawLoop.lean": {
+      "revision": "2e0d066bc3a5669a0597dfb367434b85e32032e5",
+      "path": "results/zk60_cpu_mask_prefix/lean/MaskDrawLoop.lean",
+      "sha256": "73d17f3c595ccd256ccb7e3fd92a805ac9fc3b688ceabab5454f02f4b53b0a2f"
+    },
+    "MaskDrawModel.lean": {
+      "revision": "2e0d066bc3a5669a0597dfb367434b85e32032e5",
+      "path": "results/zk60_cpu_mask_prefix/lean/MaskDrawModel.lean",
+      "sha256": "3dd326bb3703e3aca66075cddcecdca33a16af4a98bcb704fc5bbca14c19cb8f"
+    },
+    "MaskPrefixColumns.lean": {
+      "revision": "2e0d066bc3a5669a0597dfb367434b85e32032e5",
+      "path": "results/zk60_cpu_mask_prefix/lean/MaskPrefixColumns.lean",
+      "sha256": "87e2f7616019216757efbde973ea9647f9e837abff6b891c38118f0541df49b0"
+    },
+    "MaskPrefixCost.lean": {
+      "revision": "2e0d066bc3a5669a0597dfb367434b85e32032e5",
+      "path": "results/zk60_cpu_mask_prefix/lean/MaskPrefixCost.lean",
+      "sha256": "e3db5c68fcd564c0a7f6262e0dc0cce045f691a02c41e835cbcb24b111bd716b"
+    },
+    "MaskPrefixInterface.lean": {
+      "revision": "2e0d066bc3a5669a0597dfb367434b85e32032e5",
+      "path": "results/zk60_cpu_mask_prefix/lean/MaskPrefixInterface.lean",
+      "sha256": "50796b57a8054fc52afdd1899001ab6c45d39c534281899fd913c526da7f134e"
+    },
+    "MaskPrefixModel.lean": {
+      "revision": "2e0d066bc3a5669a0597dfb367434b85e32032e5",
+      "path": "results/zk60_cpu_mask_prefix/lean/MaskPrefixModel.lean",
+      "sha256": "3a4cfe9b18b615642c7bf483530011095f7903fd68c275d65e4622f1db67b21e"
+    },
+    "MaskPrefixNative.lean": {
+      "revision": "2e0d066bc3a5669a0597dfb367434b85e32032e5",
+      "path": "results/zk60_cpu_mask_prefix/lean/MaskPrefixNative.lean",
+      "sha256": "2899ff4d531d4f0fd71d21e640a06b34ca42d63d8f93c8c17b025f2b0d23ca70"
+    },
+    "MaskPrefixStart.lean": {
+      "revision": "2e0d066bc3a5669a0597dfb367434b85e32032e5",
+      "path": "results/zk60_cpu_mask_prefix/lean/MaskPrefixStart.lean",
+      "sha256": "149e6bd39c6721c6860fee9880840c7b95c9092e58b693c181986f7e5e7e7cc9"
+    },
+    "MaskPrefixSum.lean": {
+      "revision": "2e0d066bc3a5669a0597dfb367434b85e32032e5",
+      "path": "results/zk60_cpu_mask_prefix/lean/MaskPrefixSum.lean",
+      "sha256": "abb355ee6d6d894d0c9d019fa8daef07fae338d6a849f35f0c03cd2f5ab91e16"
+    },
+    "MaskPrefixTail.lean": {
+      "revision": "2e0d066bc3a5669a0597dfb367434b85e32032e5",
+      "path": "results/zk60_cpu_mask_prefix/lean/MaskPrefixTail.lean",
+      "sha256": "0e9ce83a333359d9a4cee51bc8af497ec4713d5317a8ba2b885cd1f588435e7c"
+    },
+    "MaskPrefixTrace.lean": {
+      "revision": "2e0d066bc3a5669a0597dfb367434b85e32032e5",
+      "path": "results/zk60_cpu_mask_prefix/lean/MaskPrefixTrace.lean",
+      "sha256": "d42d18db830684db80861e672303e7292250d87a914ab6fe8fe40973da99afe7"
+    },
+    "CpuMerkleAuthenticate/Types.lean": {
+      "revision": "2e0d066bc3a5669a0597dfb367434b85e32032e5",
+      "path": "results/zk60_cpu_merkle_authenticate/CpuMerkleAuthenticate/Types.lean",
+      "sha256": "1745ec9cef972976630b8cd3aed23ef442a5761df4d8b3294d045d2d536ef320"
+    },
+    "CpuMerkleAuthenticate/Funs.lean": {
+      "revision": "2e0d066bc3a5669a0597dfb367434b85e32032e5",
+      "path": "results/zk60_cpu_merkle_authenticate/CpuMerkleAuthenticate/Funs.lean",
+      "sha256": "9409d4266b1a424cbc613c6a1172f47e669e2cd62a7712b0a155447e11628052"
+    },
+    "CpuMerkleAuthenticate/Bytes.lean": {
+      "revision": "2e0d066bc3a5669a0597dfb367434b85e32032e5",
+      "path": "results/zk60_cpu_merkle_authenticate/CpuMerkleAuthenticate/Bytes.lean",
+      "sha256": "80477e945530320458a4373d0b92d86973e2895c950d4becbae74fa1301fe6c3"
+    },
+    "CpuMerkleAuthenticateBridge.lean": {
+      "revision": "2e0d066bc3a5669a0597dfb367434b85e32032e5",
+      "path": "results/zk60_cpu_merkle_authenticate/CpuMerkleAuthenticateBridge.lean",
+      "sha256": "b71008d68e306df4b3192a117fdeedf6de98d0ca4c4fa0fa2de2ceecfeb936d4"
+    }
+  },
+  "baseline": "2e0d066bc3a5669a0597dfb367434b85e32032e5"
+}
