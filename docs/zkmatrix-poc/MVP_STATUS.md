@@ -84,8 +84,10 @@ the sumcheck are computed by a serial program that is proved to give the Lean mo
 Put together, a serial program for the verifier's own calculation in one step (from its first transcript
 entry to its last, with every refusal) equals the Lean model's step. A second serial program for what an
 accepted step hands on (the claims for the openings and the mask sums, in order) equals the model's too,
-given the step's definition. Joining the two, and the separate route that the production profile uses for a
-block's input and output, are not covered yet.
+given the step's definition. Joined, with the checks before them, they are one serial program for a whole
+step, equal to the Lean model's step, on one condition: that the step's definition, which the shipped
+builder makes, is the model's. That is compared for all 26 blocks, not proved. The separate route that the
+production profile uses for a block's input and output is not covered yet.
 
 **The formulas of a block.** Each block has 23 steps, and the shipped verifier writes the formula of each
 step as a Rust closure, which the translator refuses. The code also holds the same formulas as data. Proved:
@@ -105,6 +107,7 @@ Records with a one-command replay: [reader](../../results/zk60_wire_field_reader
 [values at the end of a step](../../results/zk60_cpu_slot_terminals/README.md),
 [one step](../../results/zk60_cpu_slot_step/README.md),
 [what a step hands on](../../results/zk60_cpu_slot_accumulator/README.md),
+[a whole step](../../results/zk60_cpu_slot_whole_step/README.md),
 [first pass](../../results/zk60_bat_cpu_first_pass/README.md),
 [twiddle table](../../results/zk60_cpu_ntt_twiddles/README.md),
 [general pass](../../results/zk60_cpu_ntt_width_pass/README.md),
