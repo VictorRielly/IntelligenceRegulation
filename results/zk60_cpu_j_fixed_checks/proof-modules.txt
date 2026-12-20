@@ -2,3 +2,4 @@ FixedModel
 FixedNative
 FixedInterface
 FixedLoop
+FixedRuleInterface
