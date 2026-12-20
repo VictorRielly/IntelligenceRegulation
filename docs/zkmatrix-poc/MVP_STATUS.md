@@ -66,6 +66,13 @@ nothing about it yet. What separates the two is listed in the record of the seri
 version of the Merkle path check for opened salted columns accepts exactly when the Lean verifier's check
 does, assuming that the hash function it calls is the one in the Lean model.
 
+**The formulas of a block.** Each block has 23 steps, and the shipped verifier writes the formula of each
+step as a Rust closure, which the translator refuses. The code also holds the same formulas as data. Proved:
+a serial evaluator gives the Lean model's value for every such formula whose references are valid, and the
+data built for the first step are the ones in the Lean model. Tested, not proved: at the size of the
+production profile the data and the shipped closures agree for all 23 steps, on random values and made-up
+public inputs. The shipped verifier still uses the closures.
+
 Each piece was replayed from a clean checkout, and versions with one deliberately wrong line fail. The
 rest of the verifier, and the compiled program itself, are still covered by tests and reading only.
 Records with a one-command replay: [reader](../../results/zk60_wire_field_reader/README.md),
@@ -77,7 +84,10 @@ Records with a one-command replay: [reader](../../results/zk60_wire_field_reader
 [scatter](../../results/zk60_cpu_ntt_scatter/README.md),
 [one stage](../../results/zk60_cpu_ntt_stage_step/README.md),
 [all stages](../../results/zk60_cpu_ntt_all_stages/README.md),
-[serial program](../../results/zk60_cpu_ntt_driver/README.md).
+[serial program](../../results/zk60_cpu_ntt_driver/README.md),
+[why the block builder does not translate](../../results/zk60_cpu_block_slot_ss_probe/README.md),
+[formula evaluator](../../results/zk60_cpu_slot_ir_eval/README.md),
+[formulas at production size](../../results/zk60_cpu_slot_ir_graph/README.md).
 
 **Anyone can rebuild the programs byte for byte (2026-12-19 UTC).**
 `scripts/build_zk60_classify.sh REPOSITORY REVISION NEW_OUTPUT_DIRECTORY` builds the
