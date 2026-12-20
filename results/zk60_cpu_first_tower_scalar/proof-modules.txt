@@ -19,3 +19,6 @@ TowerFoldTranscript
 TowerFoldStart
 TowerFoldScalar
 TowerFoldInstalled
+TowerFirstAfter
+TowerFirstScalarChain
+TowerFirstReplay

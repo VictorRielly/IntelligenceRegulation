@@ -7,6 +7,8 @@ from pathlib import Path
 output = Path(sys.argv[1]).read_text()
 reports = dict(re.findall(r"^'([^']+)' (?:depends on axioms: \[([^\]]+)\]|does not depend on any axioms)$", output, re.M))
 required = {
+    "TowerFold.first_replay_scalar_split",
+    "TowerFold.first_scalar_chain",
     "TowerFold.advance_refines",
     "TowerFold.first_transcript_refines",
     "TowerFold.native_installed_scalar",
