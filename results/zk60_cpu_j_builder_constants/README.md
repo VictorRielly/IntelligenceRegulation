@@ -34,4 +34,17 @@ bash evaluator/replay.sh D102_TOOL_DIRECTORY BUILT_FORMAL_DIRECTORY ROUTED_REPLA
 
 Clean evaluator replay `be09e2ca449c` passed with 82 standard-axiom reports and all 30,082 recorded values. It took 111 seconds and peaked at 4.32 GiB sampled RSS.
 
-The zero-challenge refusal in the builder, the complete `DefinitionMatches` adapter, and the public table values are subsequent proof work. The files in this record are prototypes under `results/`.
+## Definition checks
+
+The [zero guard](guard/check_nonzero.rs) scans the evaluated nonzero expressions in order and stops at the first zero. Lean proves that it returns the model's exact refusal, `zero batching challenge; discard attempt`. The [history proof](guard/lean/SlotConstHistory.lean) shows that every successful native definition draw is canonical. Every accepted loop step keeps the three header challenges and appends exactly those draws. The block-start condition `HeaderCanonical` covers the three header challenges. Starting from empty history, it yields `HistCanon` for each reached definition and its successfully drawn values.
+
+The [public table agreement theorem](guard/lean/SlotConstDefineModel.lean) transfers the `DefinitionMatches` contract from the builder's table provider to the installed model. `PublicTablesAgree` asks for equality only at public table indices used by that slot.
+
+```sh
+bash guard/replay.sh D102_TOOL_DIRECTORY BUILT_FORMAL_DIRECTORY \
+  ROUTED_REPLAY INSTANCES_REPLAY LOOP_REPLAY EVALUATOR_REPLAY
+```
+
+The guard replay `d26813dc29e1` reproduced the extraction and passed 18 standard-axiom reports in 19 seconds at 3.46 GiB sampled peak RSS.
+
+The planned verifier replacement covers `argument::define`, `argument_accuracy::define_changed`, and the round-polynomial closures those functions return. The prover will continue to use those functions and closures. The full native builder adapter and the public table values are subsequent proof work. This record lives under `results/`. [Shared slot definition](../../ops/zkp-mvp/gpu-metal/hashline/src/private_block/argument.rs#L3032) · [Accuracy definition](../../ops/zkp-mvp/gpu-metal/hashline/src/private_block/argument_accuracy.rs#L11)
