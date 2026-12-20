@@ -1,0 +1,14 @@
+{
+  "published_first_record": "b48f6a9c1228be5c8f7ecb37288bd087886aedcb",
+  "run_id": "6242186b3e87",
+  "child_exit": 0,
+  "child_seconds": 104.66,
+  "peak_rss_gib": 3.79,
+  "cap_gib": 12.0,
+  "new_lean_modules": 31,
+  "standard_axiom_declarations": 43,
+  "native_fixtures": 1,
+  "verified_extraction_files": 2,
+  "positive_log_sha256": "d46d382b34369529668650940e9d16be5444a4ae782be38c98198b08786a0c9a",
+  "initial_clean_attempt": "Rust compilation required the same crate visibility for three helpers as the focused extraction. The successful replay applies that visibility while leaving the helper bodies unchanged."
+}
