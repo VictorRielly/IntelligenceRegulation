@@ -1,0 +1,47 @@
+{
+  "tools_revision": "b2d596e35ba44de440a29a98c5d1215ea863b8bb",
+  "rust": {
+    "Cargo.lock": {
+      "revision": "2e0d066bc3a5669a0597dfb367434b85e32032e5",
+      "path": "results/zk60_cpu_merkle_authenticate/rust/Cargo.lock",
+      "sha256": "6f8765711cc7f71aabf99061fb7276a11a1b9bf82ad3e427919430782d282d6a"
+    },
+    "Cargo.toml": {
+      "revision": "2e0d066bc3a5669a0597dfb367434b85e32032e5",
+      "path": "results/zk60_cpu_merkle_authenticate/rust/Cargo.toml",
+      "sha256": "50db2e40c6a2ce26d8f96b8c4a584d82e852b3200746bf85b3ba0f4821556103"
+    },
+    "src/lib.rs": {
+      "revision": "2e0d066bc3a5669a0597dfb367434b85e32032e5",
+      "path": "results/zk60_cpu_merkle_authenticate/rust/src/lib.rs",
+      "sha256": "7db54c0528237ae5f2399536695177801b414b78fceca51b7a61e56873e9caf7"
+    },
+    "tests/authenticate.rs": {
+      "revision": "2e0d066bc3a5669a0597dfb367434b85e32032e5",
+      "path": "results/zk60_cpu_merkle_authenticate/rust/tests/authenticate.rs",
+      "sha256": "21d14dc96d35abd4ce1d9ff93bf894f5d34d85e448298868f04d8bea6377e922"
+    }
+  },
+  "lean": {
+    "CpuMerkleAuthenticate/Types.lean": {
+      "revision": "2e0d066bc3a5669a0597dfb367434b85e32032e5",
+      "path": "results/zk60_cpu_merkle_authenticate/CpuMerkleAuthenticate/Types.lean",
+      "sha256": "1745ec9cef972976630b8cd3aed23ef442a5761df4d8b3294d045d2d536ef320"
+    },
+    "CpuMerkleAuthenticate/Funs.lean": {
+      "revision": "2e0d066bc3a5669a0597dfb367434b85e32032e5",
+      "path": "results/zk60_cpu_merkle_authenticate/CpuMerkleAuthenticate/Funs.lean",
+      "sha256": "9409d4266b1a424cbc613c6a1172f47e669e2cd62a7712b0a155447e11628052"
+    },
+    "CpuMerkleAuthenticate/Bytes.lean": {
+      "revision": "2e0d066bc3a5669a0597dfb367434b85e32032e5",
+      "path": "results/zk60_cpu_merkle_authenticate/CpuMerkleAuthenticate/Bytes.lean",
+      "sha256": "80477e945530320458a4373d0b92d86973e2895c950d4becbae74fa1301fe6c3"
+    },
+    "CpuMerkleAuthenticateBridge.lean": {
+      "revision": "2e0d066bc3a5669a0597dfb367434b85e32032e5",
+      "path": "results/zk60_cpu_merkle_authenticate/CpuMerkleAuthenticateBridge.lean",
+      "sha256": "b71008d68e306df4b3192a117fdeedf6de98d0ca4c4fa0fa2de2ceecfeb936d4"
+    }
+  }
+}
