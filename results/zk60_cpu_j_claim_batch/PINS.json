@@ -1,0 +1,93 @@
+{
+  "native_revision": "a156784412119eb19ebdbed4b1b42abf9bb28bc7",
+  "native_sources": {
+    "ops/zkp-mvp/gpu-metal/zkp-core/src/field.rs": "22bd32b4e05c61a07235651c9341aecccd12f7e25abfae57851c0595bda1f446",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold.rs": "d89e629d751630094d474e5ac4d71331d4fa0431cae3db87dc85ec396afbf7c7",
+    "ops/zkp-mvp/gpu-metal/wide/row_fold/native/source.rs": "7cbbc6920adf74afbde8fcf7c6da94c374b8142258ad76fee6a9d40f81ab5fc8",
+    "ops/zkp-mvp/gpu-metal/wide/wide_claim.rs": "1165c1e4b28621fd485152e69ef749723a77c177e41f6992d262f49a2f169cbc"
+  },
+  "tools_revision": "b2d596e35ba44de440a29a98c5d1215ea863b8bb",
+  "built_bridge_sources": {
+    "FieldBridge.lean": [
+      "b2d596e35ba44de440a29a98c5d1215ea863b8bb",
+      "results/zk60_agy_d102c_spike_20261203/lean/FieldBridge.lean"
+    ],
+    "TranscriptBridge.lean": [
+      "b2d596e35ba44de440a29a98c5d1215ea863b8bb",
+      "results/zk60_agy_d102c_transcript_20261203/lean/TranscriptBridge.lean"
+    ]
+  },
+  "dependencies": {
+    "rust/Cargo.toml": [
+      "40e2a421d73fa742c8feb2f04c12c9c1bddeba0c",
+      "results/zk60_cpu_slot_step/rust/Cargo.toml"
+    ],
+    "rust/Cargo.lock": [
+      "40e2a421d73fa742c8feb2f04c12c9c1bddeba0c",
+      "results/zk60_cpu_slot_step/rust/Cargo.lock"
+    ],
+    "rust/src/lib.rs": [
+      "40e2a421d73fa742c8feb2f04c12c9c1bddeba0c",
+      "results/zk60_cpu_slot_step/rust/src/lib.rs"
+    ],
+    "rust/src/field.rs": [
+      "b2d596e35ba44de440a29a98c5d1215ea863b8bb",
+      "ops/zkp-mvp/gpu-metal/zkp-core/src/field.rs"
+    ],
+    "rust/src/routed_step.rs": [
+      "54263afaa9f37eb30f8dd3e29ac1a75751d1abb9",
+      "results/zk60_cpu_j_slot_step/rust/src/routed_step.rs"
+    ],
+    "rust/src/slot_step.rs": [
+      "de2a9773951dfc795efd9a523b13c7a426438b1e",
+      "results/zk60_cpu_slot_whole_step/rust/src/slot_step.rs"
+    ],
+    "rust/src/accumulator.rs": [
+      "57963baa820c1982041bcc619b128dccca2ba0d6",
+      "results/zk60_cpu_slot_accumulator/rust/src/accumulator.rs"
+    ],
+    "rust/src/rs_ir.rs": [
+      "5b7368ceb592d18c7fa0785a40564539efb90e96",
+      "results/zk60_cpu_slot_ir_eval/rust/src/lib.rs",
+      2
+    ],
+    "rust/src/rs_sumcheck.rs": [
+      "c755b9e3625a5e8bb78148ebd524188518248df5",
+      "results/zk60_cpu_sumcheck/rust/src/lib.rs",
+      2
+    ],
+    "rust/src/rs_terminals.rs": [
+      "d15e1027bc06ea11c0c9d36d10dae51826cb850e",
+      "results/zk60_cpu_slot_terminals/rust/src/lib.rs",
+      2
+    ],
+    "lean/SlotIrEval/Loop.lean": [
+      "5b7368ceb592d18c7fa0785a40564539efb90e96",
+      "results/zk60_cpu_slot_ir_eval/SlotIrEval/Loop.lean"
+    ],
+    "lean/SlotIrEvalBridge.lean": [
+      "5b7368ceb592d18c7fa0785a40564539efb90e96",
+      "results/zk60_cpu_slot_ir_eval/SlotIrEvalBridge.lean"
+    ],
+    "lean/SlotVerifyBytes.lean": [
+      "c755b9e3625a5e8bb78148ebd524188518248df5",
+      "results/zk60_cpu_sumcheck/lean/SlotVerifyBytes.lean"
+    ],
+    "lean/SlotVerifyChallenge.lean": [
+      "c755b9e3625a5e8bb78148ebd524188518248df5",
+      "results/zk60_cpu_sumcheck/lean/SlotVerifyChallenge.lean"
+    ],
+    "lean/SlotVerifyField.lean": [
+      "40e2a421d73fa742c8feb2f04c12c9c1bddeba0c",
+      "results/zk60_cpu_slot_step/lean/SlotVerifyField.lean"
+    ],
+    "lean/SlotVerifyWords.lean": [
+      "40e2a421d73fa742c8feb2f04c12c9c1bddeba0c",
+      "results/zk60_cpu_slot_step/lean/SlotVerifyWords.lean"
+    ],
+    "adapt.py": [
+      "54263afaa9f37eb30f8dd3e29ac1a75751d1abb9",
+      "results/zk60_cpu_j_slot_step/adapt.py"
+    ]
+  }
+}
