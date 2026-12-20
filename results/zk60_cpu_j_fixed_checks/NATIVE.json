@@ -1,0 +1,36 @@
+{
+  "revision": "a156784412119eb19ebdbed4b1b42abf9bb28bc7",
+  "record_base": "ac05f16b3",
+  "files": [
+    {
+      "path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/protocol.rs",
+      "sha256": "534ecde796ec4562236e259d0f5c0e1048df71f0383555f0ac543be7bc198562",
+      "unchanged_at_record_base": true
+    },
+    {
+      "path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/block_compact.rs",
+      "sha256": "e67bb5637623aa39d435858f895c52586261ed335092136087fce9527a078921",
+      "unchanged_at_record_base": true
+    },
+    {
+      "path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/hash_domain.rs",
+      "sha256": "a777ebd0794131bcb3ba5c1bb2e6c1ea4a392cc111336ab3bffd12dff6cbb0e9",
+      "unchanged_at_record_base": true
+    },
+    {
+      "path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_joint_run.rs",
+      "sha256": "baa2ab0bec4367248cbf225cf173f330da5450acdd37145a317c278932886b33",
+      "unchanged_at_record_base": true
+    },
+    {
+      "path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify_run.rs",
+      "sha256": "451af9d9d722ff65dfcd8d49f3c0bc5899c8b974012414fcf96d9269a950beb6",
+      "unchanged_at_record_base": true
+    },
+    {
+      "path": "ops/zkp-mvp/gpu-metal/hashline/src/private_block/argument.rs",
+      "sha256": "186fb805a32a258f997b746608d0ead28775caf151c16e1e664e468fc3a01adb",
+      "unchanged_at_record_base": true
+    }
+  ]
+}
