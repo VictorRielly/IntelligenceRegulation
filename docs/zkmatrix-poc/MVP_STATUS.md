@@ -108,8 +108,8 @@ a public table is missing. [With this program, the loop over all 23
 steps](../../results/zk60_cpu_j_builder_constants/loop/README.md) gives exactly the result of the installed Lean
 verifier, for the mask rows of every block. What is left as a condition: the values of the public tables, the data
 at the start of the block, and the hash function. All of this is a prototype; the shipped verifier does not use it
-yet. Not covered yet for a whole block: the smaller public tables, the start of the block, the checks of the
-claims and masks after the loop, and the openings.
+yet. Not covered yet for a whole block: the smaller public tables, the start of the block, and the
+openings.
 
 **The table values.** Seven of the public tables come from the model's weights, and the checker computes them
 itself. The loops for them are proved, and all seven tables ([step 6](../../results/zk60_cpu_j_weight_fold/README.md),
@@ -117,6 +117,12 @@ itself. The loops for them are proved, and all seven tables ([step 6](../../resu
 [steps 11, 12 and 13](../../results/zk60_cpu_j_weight_fold/columns/README.md)) are proved equal to the ones in the
 installed Lean model, if the weights are loaded into the places the model expects. The speed of these loops has not
 been measured. Still open: the smaller tables.
+
+**The fixed checks around a block.** [Proved](../../results/zk60_cpu_j_fixed_checks/README.md): the block verifier of
+the Lean model accepts exactly when our checks before the steps (version, parameters, no old-style openings, path
+lengths) and the unchanged rest of the block accept. The count of claims after the 23 steps and the two checks at the
+end (no claims left over, the receipt's end marker) are proved too. Some inputs of these checks are still taken as
+given, for example the marker itself; the record lists them.
 
 **The formulas of a block.** Each block has 23 steps, and the shipped verifier writes the formula of each
 step as a Rust closure, which the translator refuses. The code also holds the same formulas as data. Proved:
