@@ -1,0 +1,16 @@
+{
+  "guard_run": "e8c12a06b091",
+  "exit": 0,
+  "replay_wall_seconds": 364.4793620109558,
+  "peak_aggregate_rss_gib": 11.98,
+  "rss_cap_gib": 12,
+  "lean_modules": 125,
+  "standard_axiom_reports": 168,
+  "native_checks": 11,
+  "positive_log_sha256": "73ff6d0f37327f39e23d05955958f67c23810ba00fc1b631a872d13b74cd1eae",
+  "extraction_checked": [
+    "Types.lean",
+    "Funs.lean"
+  ],
+  "comment_normalization": "Absolute paths of the two external Rust dependencies in extraction source comments only."
+}
