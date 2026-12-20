@@ -12,17 +12,18 @@ D114 records the console's ruling; Victor's own confirmation remains on
 [his decision list](VICTOR_ONLY.md). This is not a deployment or privacy acceptance.
 The installed app still uses its older profile with `production: false`.
 
-**Under recheck since 2026-12-20, 04:14 UTC: three parameters of the Lean model come from an older
-profile.** For the commitments of a block's input and output, the model has row width 2^14, the shipped J v2
-profile 2^12; the inverse rate (2, shipped 8) and the row count (a placeholder, shipped 133) differ too. Every
-other block value compared is equal, measured on all 26 blocks.
-PROVED in Lean, each for every such width, because those claims are routed to the joint opening:
-the installed verifier's [check of a block](../../results/zk60_j_block_endpoint_projection/README.md), also for
-every mask row; its [checks of the first and the last stage](../../results/zk60_j_stage_endpoint_width/README.md);
-and, in the same record, everything the modelled honest prover computes step by step in the blocks and in both
-stages. The simulator of the zero-knowledge statement runs that same prover. Still missing: one theorem that
-joins these parts for a whole run; so far that step is by reading. Until it is proved, read the two
-statements with this note. It is of the kind of limit five, the match between the model and the Rust.
+**Rechecked and settled on 2026-12-20 (04:14 to 05:27 UTC): three parameters of the Lean model come from an
+older profile, and they do not matter.** For the commitments of a block's input and output, the model has row
+width 2^14, the shipped J v2 profile 2^12; the inverse rate (2, shipped 8) and the row count (a placeholder,
+shipped 133) differ too. Every other block value compared is equal, measured on all 26 blocks.
+PROVED in Lean, for every such width: the receipt verifier named in the two statements
+[gives the same answer on every receipt](../../results/zk60_j_receipt_endpoint_width/README.md), and the modelled
+honest prover releases the same receipt, byte for byte, for every sample; the simulator of the zero-knowledge
+statement runs that same prover. The parts are in two earlier records, for a
+[block](../../results/zk60_j_block_endpoint_projection/README.md) and for the
+[first and last stage](../../results/zk60_j_stage_endpoint_width/README.md). The model's path reads neither the
+row count nor the rate: the joint opening replaces the openings that would. The two statements stand as
+published, with the six limits; that the Rust makes the same replacement is part of limit five.
 
 The fresh alternating J v1/J v2 batch comparison is complete and independently
 reviewed. On one M3 Ultra, with six prover lanes and 48 steady requests per arm:
