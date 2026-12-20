@@ -1,0 +1,15 @@
+[package]
+name = "frontier-native-interop"
+version = "0.1.0"
+edition = "2021"
+publish = false
+[lib]
+name = "native_multiproof"
+path = "pinned/multiproof/src/lib.rs"
+[features]
+wide-rung = []
+[dependencies]
+zkp-core = { path = "pinned/zkp-core" }
+[dev-dependencies]
+slot_ir_eval = { path = "../rust" }
+blake3 = "1.8"
