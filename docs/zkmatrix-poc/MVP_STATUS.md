@@ -92,10 +92,15 @@ exactly the claims to the joint opening that the installed Lean verifier does. [
 steps](../../results/zk60_cpu_j_slot_instances/README.md) show that the theorem applies to real ones.
 [The loop over all 23 steps of a block](../../results/zk60_cpu_j_slots_loop/README.md) is proved on the same
 condition: it stops at the same first refusal as the installed Lean verifier, or returns the same complete
-result. The step from there to the installed verifier is written down for the mask rows of the first block
-(128 and 128). Later blocks use row 130 for their input; this route does not read that number, but the
-general statement is still to be added. Not covered yet for a whole block: the definitions and public tables
-themselves, the checks of the claims and masks after the loop, and the openings.
+result. This holds for the mask rows of every block.
+
+**The definitions as one table.** The shipped verifier builds the 23 step definitions with more than a thousand
+lines of code. For the version that can be proved, they are [one fixed table of 12,911
+numbers](../../results/zk60_cpu_j_builder_constants/README.md). Proved: read back, the table is exactly the
+definition in the Lean model, for all 23 steps, every calibration and every pair of mask rows. It also equals
+what today's shipped code built in the 598 recorded cases. This is a prototype; the shipped verifier does not
+use it yet. Not covered yet for a whole block: the program that calculates with the table, the values of the
+public tables, the checks of the claims and masks after the loop, and the openings.
 
 **The formulas of a block.** Each block has 23 steps, and the shipped verifier writes the formula of each
 step as a Rust closure, which the translator refuses. The code also holds the same formulas as data. Proved:
