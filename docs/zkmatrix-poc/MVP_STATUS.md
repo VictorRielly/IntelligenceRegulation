@@ -108,8 +108,8 @@ a public table is missing. [With this program, the loop over all 23
 steps](../../results/zk60_cpu_j_builder_constants/loop/README.md) gives exactly the result of the installed Lean
 verifier, for the mask rows of every block. What is left as a condition: the values of the public tables, the data
 at the start of the block, and the hash function. All of this is a prototype; the shipped verifier does not use it
-yet. Not covered yet for a whole block: joining the tables to the steps, the start of the block, and
-the openings.
+yet. Not covered yet for a whole block: joining the tables to the steps, reading the block from its
+bytes, and the openings.
 
 **The table values.** Seven of the public tables come from the model's weights, and the checker computes them
 itself. The loops for them are proved, and all seven tables ([step 6](../../results/zk60_cpu_j_weight_fold/README.md),
@@ -126,6 +126,10 @@ the Lean model accepts exactly when our checks before the steps (version, parame
 lengths) and the unchanged rest of the block accept. The count of claims after the 23 steps and the two checks at the
 end (no claims left over, the receipt's end marker) are proved too. Some inputs of these checks are still taken as
 given, for example the marker itself; the record lists them.
+
+**The start of a block.** [Proved](../../results/zk60_cpu_j_header/README.md): our code puts the three commitment roots
+and their sizes into the transcript and draws the three random values exactly as the Lean model does. The sizes and the
+roots themselves are still taken as given, and so is the hash function.
 
 **The formulas of a block.** Each block has 23 steps, and the shipped verifier writes the formula of each
 step as a Rust closure, which the translator refuses. The code also holds the same formulas as data. Proved:
