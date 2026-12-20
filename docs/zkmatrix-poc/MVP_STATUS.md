@@ -98,9 +98,11 @@ result. This holds for the mask rows of every block.
 lines of code. For the version that can be proved, they are [one fixed table of 12,911
 numbers](../../results/zk60_cpu_j_builder_constants/README.md). Proved: read back, the table is exactly the
 definition in the Lean model, for all 23 steps, every calibration and every pair of mask rows. It also equals
-what today's shipped code built in the 598 recorded cases. This is a prototype; the shipped verifier does not
-use it yet. Not covered yet for a whole block: the program that calculates with the table, the values of the
-public tables, the checks of the claims and masks after the loop, and the openings.
+what today's shipped code built in the 598 recorded cases. A small program calculates the numbers in these
+definitions from the table and the random values of the proof. It is proved as well: for every step it returns
+the model's value, and the shipped table can never be refused as malformed. Both are prototypes; the shipped
+verifier does not use them yet. Not covered yet for a whole block: putting the calculated definitions together,
+the values of the public tables, the checks of the claims and masks after the loop, and the openings.
 
 **The formulas of a block.** Each block has 23 steps, and the shipped verifier writes the formula of each
 step as a Rust closure, which the translator refuses. The code also holds the same formulas as data. Proved:
