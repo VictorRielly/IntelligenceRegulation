@@ -165,8 +165,6 @@ To add a suite, write one function in `ops/zkp-mvp/gpu-metal/checks/src/main.rs`
 
 ## Other directions in this repository
 
-- [Music provenance](docs/provenance/MUSIC_PROVENANCE_POC.md): proving music is human-made (attested capture, a ZK
-  edit chain), and the honest limits of a classifier screen.
 - `zk_lattice/`: a lattice-based (post-quantum) proof of matrix multiplication, the reference implementation of an
   earlier route.
 
