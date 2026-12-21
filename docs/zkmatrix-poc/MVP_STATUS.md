@@ -156,8 +156,8 @@ proved that the model's first step is made of exactly these parts, in this order
 first step](../../results/zk60_cpu_first_tower_replay/README.md) is proved: our code gives the same weights for the next
 step, or the same refusal, as the installed model, if the terms of the claims fit their rows and their points are in
 standard form. [The two middle
-steps](../../results/zk60_cpu_later_tower_replay/README.md) are proved as well. Reading the opening's own bytes, and joining
-all its parts into one, are open.
+steps](../../results/zk60_cpu_later_tower_replay/README.md) are proved as well, and so is [reading the opening's own
+bytes](../../results/zk60_cpu_tower_wire/README.md). Joining all its parts into one is open.
 
 **The start of a block.** [Proved](../../results/zk60_cpu_j_header/README.md): our code puts the three commitment roots
 and their sizes into the transcript and draws the three random values exactly as the Lean model does. The sizes and the
