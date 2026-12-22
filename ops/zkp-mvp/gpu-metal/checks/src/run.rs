@@ -216,9 +216,13 @@ impl Run {
 }
 
 impl Staged {
-    /// `cargo test --release ...` on the staged `hashline` crate, followed by `tail`.
+    /// `cargo test --release ...` on the staged `hashline` crate, followed by `tail`. The Apple GPU feature
+    /// (`--features gpu-metal`) is passed on macOS only.
     pub fn cargo_test<'a>(&'a self, cargo: &'a str, tail: &[&'a str]) -> Vec<&'a str> {
-        let mut c = vec![cargo, "test", "--release", "--offline", "--locked", "-j", JOBS, "--manifest-path", &self.manifest, "--features", "gpu-metal"];
+        let mut c = vec![cargo, "test", "--release", "--offline", "--locked", "-j", JOBS, "--manifest-path", &self.manifest];
+        if cfg!(target_os = "macos") {
+            c.extend_from_slice(&["--features", "gpu-metal"]);
+        }
         c.extend_from_slice(tail);
         c
     }
