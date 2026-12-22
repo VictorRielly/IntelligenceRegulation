@@ -505,6 +505,94 @@ class TestScopeIdentity(GuardCase):
         self.assertEqual(t.cg, cg / rel)
         self.assertEqual(t.pids({}), {555})
 
+    def test_cgroup_memory_current_is_compared_instead_of_rss_sum(self):
+        rel = f"user.slice/user-1000.slice/user@1000.service/zk60.slice/{self.UNIT}"
+        proc, cg = self.fakes(f"0::/{rel}\n", rel, "555\n666\n")
+        cg_dir = cg / rel
+        (cg_dir / "memory.current").write_text(f"{12 * guard.GIB}\n")
+        (cg_dir / "memory.peak").write_text(f"{13 * guard.GIB}\n")
+        t = self.tracker(proc, cg)
+        fake_table = {
+            555: (4242, 4242, 31 * guard.GIB),
+            666: (4242, 4242, 31 * guard.GIB),
+        }
+        with mock.patch.object(guard, "proc_table", return_value=fake_table):
+            rss, pids = t.sample()
+        self.assertEqual(pids, {555, 666})
+        self.assertEqual(rss, 62 * guard.GIB)
+        self.assertEqual(t.cgroup_current, 12 * guard.GIB)
+        self.assertEqual(t.peak_cgroup, 13 * guard.GIB)
+        # Summed RSS (62 GiB) exceeds 40 GiB cap, but real cgroup memory.current (12 GiB) does not.
+        self.assertIsNone(guard._memory_cap_reason(rss, t.cgroup_current, 40.0))
+
+        # When cgroup memory.current truly exceeds the cap, the watchdog still kills it.
+        (cg_dir / "memory.current").write_text(f"{45 * guard.GIB}\n")
+        small_table = {555: (4242, 4242, 1 * guard.GIB), 666: (4242, 4242, 1 * guard.GIB)}
+        with mock.patch.object(guard, "proc_table", return_value=small_table):
+            rss_small, _ = t.sample()
+        self.assertEqual(t.cgroup_current, 45 * guard.GIB)
+        self.assertEqual(t.peak_cgroup, 45 * guard.GIB)
+        why = guard._memory_cap_reason(rss_small, t.cgroup_current, 40.0)
+        self.assertIsNotNone(why)
+        self.assertIn("cgroup memory", why)
+
+        # If memory.current disappears/cannot be read, fail closed to the RSS sum.
+        (cg_dir / "memory.current").unlink()
+        with mock.patch.object(guard, "proc_table", return_value=fake_table):
+            rss_fb, _ = t.sample()
+        self.assertIsNone(t.cgroup_current)
+        why_fb = guard._memory_cap_reason(rss_fb, t.cgroup_current, 40.0)
+        self.assertIsNotNone(why_fb)
+        self.assertIn("job RSS", why_fb)
+
+        # Watchdog-only mode (no cgroup, e.g. macOS / --no-cgroup) keeps comparing summed RSS.
+        t_nocg = guard.Tracker(4242, None)
+        with mock.patch.object(guard, "proc_table", return_value={4242: (1, 4242, 62 * guard.GIB)}):
+            rss_nocg, _ = t_nocg.sample()
+        self.assertIsNone(t_nocg.cgroup_current)
+        why_nocg = guard._memory_cap_reason(rss_nocg, t_nocg.cgroup_current, 40.0)
+        self.assertIsNotNone(why_nocg)
+        self.assertIn("job RSS", why_nocg)
+
+    @unittest.skipUnless(HAVE_SCOPE, "no systemd user scope on this host")
+    def test_shared_mmap_across_processes_passes_in_cgroup_mode(self):
+        # Multiple processes sharing one read-only 60 MiB file mmap: summed RSS (~300+ MiB)
+        # exceeds the 0.18 GiB (~184 MiB) cap, while cgroup memory.current counts the shared
+        # pages once (~75-110 MiB < 0.18 GiB).
+        shared = Path(self.tmp.name) / "shared.bin"
+        shared.write_bytes(b"\x5a" * (60 * 1024 * 1024))
+        script = (
+            "import mmap, os, subprocess, sys, time\n"
+            "p = sys.argv[1]\n"
+            "def touch(path):\n"
+            "    f = open(path, 'rb')\n"
+            "    m = mmap.mmap(f.fileno(), 0, mmap.MAP_SHARED, mmap.PROT_READ)\n"
+            "    acc = 0\n"
+            "    for i in range(0, len(m), 4096): acc ^= m[i]\n"
+            "    time.sleep(2.5)\n"
+            "    m.close(); f.close()\n"
+            "if len(sys.argv) == 3 and sys.argv[2] == 'child':\n"
+            "    touch(p)\n"
+            "else:\n"
+            "    kids = [subprocess.Popen([sys.executable, '-c', sys.argv[2], p, 'child']) for _ in range(4)]\n"
+            "    touch(p)\n"
+            "    for k in kids: assert k.wait() == 0\n"
+        )
+        r = self.guard("run", "--class", "light", "--cap-gib", "0.18", "--",
+                       sys.executable, "-c", script, str(shared), script)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        rec = self.records()[-1]
+        self.assertEqual(rec["enforcement"], "cgroup+watchdog")
+        self.assertIsNone(rec["guard_killed"])
+        self.assertGreater(rec["peak_rss_gib"], 0.18)
+        self.assertLess(rec["peak_cgroup_gib"], 0.18)
+
+        # Without cgroups (watchdog-only), the exact same summed RSS exceeds the cap and is killed.
+        r_nocg = self.guard("run", "--class", "light", "--cap-gib", "0.18", "--no-cgroup", "--",
+                            sys.executable, "-c", script, str(shared), script)
+        self.assertEqual(r_nocg.returncode, 75, r_nocg.stderr)
+        self.assertIn("RSS", self.records()[-1]["guard_killed"])
+
     @unittest.skipUnless(HAVE_SCOPE, "no systemd user scope on this host")
     def test_a_guard_started_inside_a_scope_leaves_that_scope_alone(self):
         t = Path(self.tmp.name)

@@ -49,9 +49,10 @@ What `run` does for one command:
      double-fork are still counted, capped and killed.  Without cgroups the
      guard follows the parent chain plus process group instead;
   4. watchdog (0.5 s): kills the whole job if host MemAvailable falls under the
-     floor, its RSS passes the cap, VRAM passes the cap or GPU telemetry is
-     lost, the host drive falls under the disk kill floor (checked every 5 s),
-     or --max-secs passes.  A watchdog exception also kills the job;
+     floor, its cgroup memory.current (or summed RSS without a cgroup) passes
+     the cap, VRAM passes the cap or GPU telemetry is lost, the host drive
+     falls under the disk kill floor (checked every 5 s), or --max-secs passes.
+     A watchdog exception also kills the job;
   5. SIGTERM/SIGINT/SIGHUP to the guard = terminate the job (SIGTERM, grace,
      then SIGKILL), publish the terminal record, then release the locks.  The
      caller should send SIGTERM and WAIT, never SIGKILL the guard;
@@ -590,6 +591,7 @@ class Tracker:
         self.unit = unit                       # exact expected unit name, or None
         self.cg: Path | None = None
         self.peak_cgroup = 0
+        self.cgroup_current: int | None = None
         self.systemctl_tries = 0
         self.refused_cgroups: set[str] = set()
         self.ps_failures = 0                   # Darwin: consecutive unreadable ps samples
@@ -677,7 +679,14 @@ class Tracker:
         else:
             table = proc_table()
         pids = self.pids(table)
+        self.cgroup_current = None
         if self.cg:
+            try:
+                cur = int((self.cg / "memory.current").read_text())
+                self.cgroup_current = cur
+                self.peak_cgroup = max(self.peak_cgroup, cur)
+            except (OSError, ValueError):
+                pass
             try:
                 self.peak_cgroup = max(self.peak_cgroup, int((self.cg / "memory.peak").read_text()))
             except (OSError, ValueError):
@@ -1149,6 +1158,21 @@ def _bad_number(name: str, v: float | None, allow_zero: bool) -> str | None:
     return None
 
 
+def _memory_cap_reason(rss: int, cgroup_current: int | None, cap_gib: float) -> str | None:
+    """Compare cgroup memory.current against cap when the job runs in its own
+    cgroup (avoiding double-counting shared mmaps across processes); fall back
+    to summed process RSS in watchdog-only mode (macOS / --no-cgroup) or when
+    memory.current cannot be read."""
+    limit = cap_gib * GIB * 1.02
+    if cgroup_current is not None:
+        if cgroup_current > limit:
+            return f"job cgroup memory {cgroup_current / GIB:.2f} GiB > cap {cap_gib:g} GiB"
+        return None
+    if rss > limit:
+        return f"job RSS {rss / GIB:.2f} GiB > cap {cap_gib:g} GiB"
+    return None
+
+
 # --------------------------------------------------------------------- run --
 
 def cmd_run(args: argparse.Namespace) -> int:
@@ -1382,8 +1406,8 @@ def cmd_run(args: argparse.Namespace) -> int:
                 if not reason and mem["MemAvailable"] < FLOOR_GIB * GIB:
                     reason = (f"host MemAvailable {mem['MemAvailable'] / GIB:.2f} GiB "
                               f"< floor {FLOOR_GIB:g} GiB")
-                elif not reason and rss > cap * GIB * 1.02:
-                    reason = f"job RSS {rss / GIB:.2f} GiB > cap {cap:g} GiB"
+                elif not reason:
+                    reason = _memory_cap_reason(rss, tracker.cgroup_current, cap)
                 if cls == "gpu" and now() - last_gpu >= 2:
                     last_gpu = now()
                     g = gpu_used_mib()
