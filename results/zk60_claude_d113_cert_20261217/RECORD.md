@@ -6,23 +6,34 @@ the Lean seal supplies the rest. Read-only on the export; no data file written; 
 
 **Re-issued 2026-12-18** against the final production constants. The first issue (certificate `286853c3...`,
 script `432b0b33...`) read the development profile's config JSON and the constants file before it was regenerated
-from the production export. This issue reads `results/zk60_claude_d113_prof_20261217/j_v2prod_config.json`
-(`6d4680b6...`) and `JDeployedConstsJ.lean` (`daa1387e...`). Only the script's two defaults and its text labels
-changed; `--b3` gives the helper's path when it is not in cargo's default target folder. Guarded runs: full
-(8 s, 1.27 GiB), a repeat (byte-identical), the self-test (7 of 7), and a control on a scratch copy of the
-constants with one byte of block digest 0 changed (exit 1, failing on exactly `block_digest[0]`).
+from the production export. That issue read `results/zk60_claude_d113_prof_20261217/j_v2prod_config.json`
+(`6d4680b6...`) and `JDeployedConstsJ.lean` (`daa1387e...`), producing `j_prod_cert.json` (`cc2f7355...`)
+and `selftest.json` (`f0bb4348...`) with script `c040fa65...`.
+
+**Re-issued 2026-12-23** with the updated `scripts/zk60_check_j_prod_cert.py` (`45f366d1...`), which adds:
+(1) static Rust source-text parsing and checking of all three D113 category policies
+(`shieldstral-1.0-3b-moderate-sexual/1`, `shieldstral-1.0-3b-moderate-violence/1`,
+`shieldstral-1.0-3b-moderate-hate/1`, including `margin_scale_bits` and strict structural checks on
+`policy_shieldstral_category` and `shieldstral_category_policies()`, cross-checked against
+`formal/ZK60Formal/StageCheckValid.lean` and `j_v2prod_config.json`; note this statically parses the Rust
+source text rather than compiling and executing the built Rust `Policy` constructors), and (2) the 26-layer
+`ShieldU1Run` export check folded in from `verify_export_u1.py` against `formal/ZK60Formal/RunShapeShieldU1.lean`.
+Guarded runs: build (`45 s`, `1.90 GiB`), `--self-test` (`17 of 17`, `4 s`, `1.71 GiB`), full run (`7 s`, `0.93 GiB`),
+repeat full run (`7 s`, `0.93 GiB`, byte-identical), and a full-run control with `QUERY_HATE[0] = 131072`
+(exit 1, failing `InPublic.Valid.kap.hate`, `StageCheckValid.policy_match.hate`, and `InPublic.Valid.kap`).
 
 ## Result
 
 **PASS.** 28 of 28 digests match the Lean constants byte for byte. Every clause holds on the data
-(67 clause keys, 609 input files, 4,249,132,083 bytes hashed). `--self-test`: 7 of 7 negative controls behave
+(86 clause keys, 609 input files, 4,249,132,083 bytes hashed; all 3 D113 policies checked; all 26
+`ShieldU1Run` layers match `RunShapeShieldU1.lean`). `--self-test`: 17 of 17 negative controls behave
 as expected. The certificate JSON is byte-identical on repeated runs.
 
 | artifact | SHA-256 |
 |---|---|
-| `j_prod_cert.json` (98,639 bytes) | `cc2f73553bc3ae4f7430cad5beb4ff380dc0ca05ee2e34f18b5f01007ff64d43` |
-| `selftest.json` (1,264 bytes) | `f0bb43482181cd8f084346fba1eda04b67c3ae9ba2bcaf1490ef5adef89330ec` |
-| `scripts/zk60_check_j_prod_cert.py` | `c040fa65dabec6cf587804f4d53e1e58ed9ddaa183108cc1d658e3050a9a408d` |
+| `j_prod_cert.json` (107,750 bytes) | `89c99993d6ff853e5e7c98660a45bc6c0d17fd25aad4386d2d04cb1187ced536` |
+| `selftest.json` (3,399 bytes) | `29255fca427927424d7297cbfe16423a590c04f1273c5bd43ff67011a32f4bfc` |
+| `scripts/zk60_check_j_prod_cert.py` | `45f366d1d3bd9198fe7db2cfe833d10408bf771cbf5201a8334c6e696765b141` |
 | `.../hashline/examples/zk60_b3sum.rs` | `4b07311b484f432038dc3fb5aeb8f0b549f201d0cdd7163b6830e56b7b1bc0c2` |
 
 The certificate holds the script's own hash, the Lean file's hash, the config JSON's hash, the classify.rs
@@ -56,10 +67,10 @@ Defaults: export `~/zk60-artifacts/astra-merged-w16r2-slget05j/verifier-export-w
 
 | step | exit | wall | peak RSS | min available RAM |
 |---|---|---|---|---|
-| build (cargo, example) | 0 | 44.8 s | 1.83 GiB | 229.7 GiB |
-| self-test | 0 | 3.4 s | 0.99 GiB | 231.4 GiB |
-| full run | 0 | 6.8 s | 1.02 GiB | 231.3 GiB |
-| full run, repeat (identical certificate) | 0 | 6.8 s | 1.00 GiB | 231.3 GiB |
+| build (cargo, example) | 0 | 45 s | 1.90 GiB | 226.25 GiB |
+| self-test (17 controls) | 0 | 4 s | 1.71 GiB | 226.81 GiB |
+| full run | 0 | 7 s | 0.93 GiB | 227.61 GiB |
+| full run, repeat (identical certificate) | 0 | 7 s | 0.93 GiB | 227.60 GiB |
 
 The full run reads files already in the page cache (a cold read of 4.2 GB takes longer). The 0.5 s sampling
 can under-read a short peak: the embedding (805 MB) is held in memory once.
@@ -111,7 +122,7 @@ Files are under `layer_NN/` (26 layers) and `token_io/`. Lean's `S.Wid` = 3072, 
 | `InPublic.Valid.V1, V2` | `token_io.json` `embedding_table.shape[0]` | 2 <= V = 131072 <= 2^17 |
 | `bos` | `token_io.json` `bos`, equal in `classifier.json` and `profile.json` | 1 < V |
 | `emb` | `embedding_int16.bin` (int16 [131072,3072]) | int16 range (by dtype); min -16, max 16 |
-| `kap`, `ns` | **no file**: Rust constants of policy `shieldstral-1.0-3b-moderate-sexual/1` (`classify.rs` `CATEGORY_TEMPLATE_HEAD`, `QUERY_SEXUAL`, `CATEGORY_TEMPLATE_TAIL`, suffix, `num_special`). The script parses them from the source text | every id < V (max 83779; 72 prefix + 1 suffix, as in `j_v2_config.json`); ns = 1000 < V, equal to the config's `num_special` |
+| `kap`, `ns`, `margin_scale_bits` | **no file**: Rust constants of all three D113 category policies (`shieldstral-1.0-3b-moderate-{sexual,violence,hate}/1`, `classify.rs` `CATEGORY_TEMPLATE_HEAD`, `QUERY_{SEXUAL,VIOLENCE,HATE}`, `CATEGORY_TEMPLATE_TAIL`, `policy_shieldstral_category`, `shieldstral_category_policies()`). The script statically parses the Rust source text (enforcing exact template chaining and pure constructor bodies, not compiling/executing Rust) and cross-checks against `StageCheckValid.lean` and `j_v2prod_config.json` | every id < V (max 84083 in `QUERY_HATE`; lengths 72/72/78 + 1, `n_max` 55/55/49); `ns = 1000 < V`; `margin_scale_bits = 0x3ed11ff597db2fb6` |
 | `isT` (a Bool per position) | no data counterpart; it is the template layout | not checked (carries no bound clause) |
 | `OutCPublic.Valid.w` | `margin_int16.bin` (int16 [3072]) | -32767 <= w <= 32767 (min -32767, max 31800) |
 | `c`, `g0a/b`, `cna/b`, `cepsa/b`, `tn` | `classifier.json` `threshold_c`, `final_norm.{g0,cn,ceps,tn}`; equal to `j_v2_config.json` `p0.embedding_fold` (127, 1024, 2439, 10, c = 0) | the Lean bounds |

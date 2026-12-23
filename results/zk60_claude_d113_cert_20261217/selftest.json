@@ -48,10 +48,95 @@
    "clauses_failed": [],
    "control": "one embedding word changed",
    "digest_matches_lean": false
+  },
+  {
+   "as_expected": true,
+   "clauses_failed": [],
+   "control": "baseline policies (sexual, violence, hate)"
+  },
+  {
+   "as_expected": true,
+   "clauses_failed": [
+    "InPublic.Valid.kap.sexual",
+    "StageCheckValid.policy_match.sexual",
+    "InPublic.Valid.kap"
+   ],
+   "control": "policy sexual (QUERY_SEXUAL[0] = 131072 >= V)"
+  },
+  {
+   "as_expected": true,
+   "clauses_failed": [
+    "InPublic.Valid.kap.violence",
+    "StageCheckValid.policy_match.violence",
+    "InPublic.Valid.kap"
+   ],
+   "control": "policy violence (QUERY_VIOLENCE[0] = 131072 >= V)"
+  },
+  {
+   "as_expected": true,
+   "clauses_failed": [
+    "InPublic.Valid.kap.hate",
+    "StageCheckValid.policy_match.hate",
+    "InPublic.Valid.kap"
+   ],
+   "control": "policy hate (QUERY_HATE[0] = 131072 >= V)"
+  },
+  {
+   "as_expected": true,
+   "clauses_failed": [
+    "InPublic.Valid.policies_complete",
+    "InPublic.Valid.kap.hate",
+    "InPublic.Valid.ns.hate",
+    "InPublic.Valid.margin_scale_bits.hate",
+    "InPublic.Valid.kap",
+    "InPublic.Valid.ns"
+   ],
+   "control": "drop QUERY_HATE from shieldstral_category_policies()"
+  },
+  {
+   "as_expected": true,
+   "clauses_failed": [
+    "InPublic.Valid.margin_scale_bits.sexual",
+    "InPublic.Valid.kap.sexual",
+    "InPublic.Valid.margin_scale_bits.violence",
+    "InPublic.Valid.kap.violence",
+    "InPublic.Valid.margin_scale_bits.hate",
+    "InPublic.Valid.kap.hate",
+    "InPublic.Valid.kap"
+   ],
+   "control": "margin_scale_bits tampered by 1 ULP"
+  },
+  {
+   "as_expected": true,
+   "clauses_failed": [],
+   "control": "baseline ShieldU1Run (26 layers)"
+  },
+  {
+   "as_expected": true,
+   "clauses_failed": [
+    "ShieldU1Run.layer_tuple_match",
+    "ShieldU1Run.all_26_layers_match"
+   ],
+   "control": "ShieldU1Run layer 0 norm_cn_a + 1"
+  },
+  {
+   "as_expected": true,
+   "clauses_failed": [
+    "ShieldU1Run.layer_tuple_match",
+    "ShieldU1Run.all_26_layers_match"
+   ],
+   "control": "ShieldU1Run layer 25 sh_ao + 1"
+  },
+  {
+   "as_expected": true,
+   "clauses_failed": [
+    "ShieldU1Run.fixed_constants"
+   ],
+   "control": "ShieldU1Run layer 12 fixed norm_tn = 10 (!= 9)"
   }
  ],
  "in_memory_only": true,
- "schema": "zk60-j-prod-cert-selftest/1",
- "script_sha256": "c040fa65dabec6cf587804f4d53e1e58ed9ddaa183108cc1d658e3050a9a408d",
+ "schema": "zk60-j-prod-cert-selftest/2",
+ "script_sha256": "45f366d1d3bd9198fe7db2cfe833d10408bf771cbf5201a8334c6e696765b141",
  "verdict": "PASS"
 }
