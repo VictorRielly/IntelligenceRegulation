@@ -29,27 +29,49 @@ extreme values only: no weight, table or embedding value beyond min/max.
 from __future__ import annotations
 
 import argparse
+import copy
 import hashlib
 import json
 import math
 import os
 import re
+import struct
 import subprocess
 import sys
 import time
 from pathlib import Path
 
-import numpy as np
+try:
+    import numpy as np
+except ModuleNotFoundError:
+    np = None  # type: ignore[assignment]
 
 REPO = Path(__file__).resolve().parent.parent
 DEFAULT_EXPORT = Path.home() / "zk60-artifacts/astra-merged-w16r2-slget05j/verifier-export-w16r2-94643880"
 DEFAULT_LEAN = REPO / "formal/ZK60Formal/Lib/SegmentRun/JPrivacy/JDeployedConstsJ.lean"
+DEFAULT_STAGE_VALID_LEAN = REPO / "formal/ZK60Formal/StageCheckValid.lean"
+DEFAULT_U1_LEAN = REPO / "formal/ZK60Formal/RunShapeShieldU1.lean"
 DEFAULT_CONFIG = REPO / "results/zk60_claude_d113_prof_20261217/j_v2prod_config.json"
 DEFAULT_CLASSIFY_RS = REPO / "ops/zkp-mvp/gpu-metal/hashline/src/private_block/token_io/classify.rs"
 DEFAULT_B3 = REPO / "ops/zkp-mvp/gpu-metal/hashline/target/release/examples/zk60_b3sum"  # cargo's default; else --b3
 
 EXPECTED_PROFILE_SHA = "9464388091d8095f8491f2990fde54e3b1f2b06f2a5c6ad1e72eff09cd4ce20a"
 GOLDILOCKS_P = (1 << 64) - (1 << 32) + 1  # CircuitField.lean: gP
+U1_FIXED_CONSTANTS = (9, 2439, 8, 9, 8, 0, 9, 12, 7)
+
+# Expected D113 category policies in D37 order:
+# (short_key, policy_id, rust_query_const, stage_valid_lean_def, expected_query_len, expected_prefix_len, expected_n_max)
+EXPECTED_D113_POLICIES = (
+    ("sexual", "shieldstral-1.0-3b-moderate-sexual/1", "QUERY_SEXUAL", "qSexual", 7, 72, 55),
+    ("violence", "shieldstral-1.0-3b-moderate-violence/1", "QUERY_VIOLENCE", "qViolence", 7, 72, 55),
+    ("hate", "shieldstral-1.0-3b-moderate-hate/1", "QUERY_HATE", "qHate", 13, 78, 49),
+)
+
+
+def _require_numpy():
+    if np is None:
+        raise RuntimeError("numpy is required for full tensor/digest checks; use --check-policies-and-u1 or --policy-u1-self-test without numpy")
+    return np
 
 # ---- geometry of the production export (profile.json: geometry shieldstral-3b-t128) ----
 WIDTH, QW, KVW, HIDDEN, TOKENS, HALF = 3072, 4096, 1024, 9216, 128, 64
@@ -471,25 +493,691 @@ def block_digest(b3: B3, arrays: dict, man: dict) -> tuple[str, int]:
 
 
 # ------------------------------------------------------------------------------------
-# token_io
+# token_io: all three D113 policies (classify.rs + StageCheckValid.lean) and ShieldU1Run
 # ------------------------------------------------------------------------------------
-def parse_policy_from_rust(classify_rs: Path) -> dict:
-    """The registered policy `shieldstral-1.0-3b-moderate-sexual/1`: template ids and num_special, read from the Rust source text."""
-    text = classify_rs.read_text()
+def _strip_rust_comments(text: str) -> str:
+    """Remove // line comments and /* ... */ block comments while preserving string literals."""
+    out: list[str] = []
+    i = 0
+    n = len(text)
+    in_str = False
+    while i < n:
+        ch = text[i]
+        if in_str:
+            out.append(ch)
+            if ch == "\\" and i + 1 < n:
+                out.append(text[i + 1])
+                i += 2
+                continue
+            if ch == '"':
+                in_str = False
+            i += 1
+            continue
+        if ch == "'" and i + 2 < n and text[i + 1] == '"' and text[i + 2] == "'":
+            out.append(text[i : i + 3])
+            i += 3
+            continue
+        if ch == '"':
+            in_str = True
+            out.append(ch)
+            i += 1
+            continue
+        if ch == "/" and i + 1 < n and text[i + 1] == "/":
+            i += 2
+            while i < n and text[i] != "\n":
+                i += 1
+            continue
+        if ch == "/" and i + 1 < n and text[i + 1] == "*":
+            depth = 1
+            i += 2
+            while i < n and depth > 0:
+                if text[i] == "/" and i + 1 < n and text[i + 1] == "*":
+                    depth += 1
+                    i += 2
+                elif text[i] == "*" and i + 1 < n and text[i + 1] == "/":
+                    depth -= 1
+                    i += 2
+                else:
+                    i += 1
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
 
-    def arr(name: str) -> list[int]:
-        m = re.search(r"const\s+" + name + r"\s*:\s*\[u64;\s*\d+\]\s*=\s*\[(.*?)\];", text, re.S)
+
+def _brace_span(text: str, start: int) -> str:
+    depth = 0
+    in_str = False
+    i = start
+    while i < len(text):
+        ch = text[i]
+        if in_str:
+            if ch == "\\" and i + 1 < len(text):
+                i += 2
+                continue
+            if ch == '"':
+                in_str = False
+            i += 1
+            continue
+        if ch == "'" and i + 2 < len(text) and text[i + 1] == '"' and text[i + 2] == "'":
+            i += 3
+            continue
+        if ch == '"':
+            in_str = True
+        elif ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return text[start : i + 1]
+        i += 1
+    raise ValueError("unbalanced braces in Rust source")
+
+
+def _parse_rust_uint_list(body: str, label: str) -> list[int]:
+    """Strictly parse a comma-separated list of unsigned Rust integer literals (allows _ separators)."""
+    cleaned = body.strip()
+    if not cleaned:
+        return []
+    parts = [p.strip() for p in cleaned.split(",")]
+    if parts and parts[-1] == "":
+        parts = parts[:-1]
+    vals: list[int] = []
+    for tok in parts:
+        if not re.fullmatch(r"\d+(?:_\d+)*", tok):
+            raise ValueError(f"{label}: invalid unsigned integer token {tok!r}")
+        vals.append(int(tok.replace("_", "")))
+    return vals
+
+
+def _parse_rust_f64_bits_expr(expr: str, label: str) -> int:
+    """Strictly parse a Rust u64 expression representing IEEE-754 f64 bits:
+    either `<float_lit>f64.to_bits()`, `f64::to_bits(<float_lit>)`, or a hex/decimal integer literal."""
+    s = expr.strip()
+    m_suf = re.fullmatch(r"([+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\s*_?\s*f64\s*\.\s*to_bits\s*\(\s*\)", s)
+    if m_suf:
+        return struct.unpack("<Q", struct.pack("<d", float(m_suf.group(1))))[0]
+    m_fn = re.fullmatch(r"f64\s*::\s*to_bits\s*\(\s*([+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\s*(?:_?\s*f64)?\s*\)", s)
+    if m_fn:
+        return struct.unpack("<Q", struct.pack("<d", float(m_fn.group(1))))[0]
+    if re.fullmatch(r"0x[0-9a-fA-F_]+", s):
+        return int(s.replace("_", ""), 16)
+    if re.fullmatch(r"\d+(?:_\d+)*", s):
+        return int(s.replace("_", ""), 10)
+    raise ValueError(f"{label}: unsupported margin_scale_bits expression {expr!r}")
+
+
+def _split_top_level_commas(body: str) -> list[str]:
+    """Split struct fields on top-level commas (ignoring commas inside strings, (), [], {})."""
+    parts: list[str] = []
+    buf: list[str] = []
+    depth = 0
+    in_str = False
+    i = 0
+    while i < len(body):
+        ch = body[i]
+        if in_str:
+            buf.append(ch)
+            if ch == "\\" and i + 1 < len(body):
+                buf.append(body[i + 1])
+                i += 2
+                continue
+            if ch == '"':
+                in_str = False
+            i += 1
+            continue
+        if ch == '"':
+            in_str = True
+            buf.append(ch)
+        elif ch in "([{":
+            depth += 1
+            buf.append(ch)
+        elif ch in ")]}":
+            depth -= 1
+            buf.append(ch)
+        elif ch == "," and depth == 0:
+            item = "".join(buf).strip()
+            if item:
+                parts.append(item)
+            buf = []
+        else:
+            buf.append(ch)
+        i += 1
+    tail = "".join(buf).strip()
+    if tail:
+        parts.append(tail)
+    return parts
+
+
+def parse_policies_from_rust_text(text: str) -> dict:
+    """Statically parse all registered D113 category policies from classify.rs source text
+    (strict, fail-closed; does not compile or execute Rust). Rejects missing/reordered template
+    chaining, struct update syntax (`..`), post-construction mutations in constructor bodies,
+    missing or invalid `margin_scale_bits`, declared array-length mismatches, and non-literal tokens."""
+    code = _strip_rust_comments(text)
+
+    def parse_u64_const_array(name: str) -> list[int]:
+        m = re.search(r"\bconst\s+" + re.escape(name) + r"\s*:\s*\[\s*u64\s*;\s*(\d+(?:_\d+)*)\s*\]\s*=\s*\[([^\[\]]*)\]\s*;", code, re.S)
         if not m:
             raise ValueError(f"{name} not found in classify.rs")
-        return [int(x) for x in re.findall(r"\d+", m.group(1))]
+        declared_len = int(m.group(1).replace("_", ""))
+        vals = _parse_rust_uint_list(m.group(2), name)
+        if len(vals) != declared_len:
+            raise ValueError(f"{name}: declared length {declared_len} != parsed length {len(vals)}")
+        return vals
 
-    head, tail, q = arr("CATEGORY_TEMPLATE_HEAD"), arr("CATEGORY_TEMPLATE_TAIL"), arr("QUERY_SEXUAL")
-    m = re.search(r"suffix:\s*vec!\[(\d+)\],\s*num_special:\s*(\d+),\s*yes:\s*(\d+),\s*no:\s*(\d+),\s*c:\s*(-?\d+)", text[text.index("fn policy_shieldstral_category"):])
-    suffix, num_special, yes, no, cval = int(m.group(1)), int(m.group(2)), int(m.group(3)), int(m.group(4)), int(m.group(5))
-    return {"prefix": head + q + tail, "suffix": [suffix], "num_special": num_special, "yes": yes, "no": no, "c": cval, "sha256": sha256_bytes(text.encode())}
+    head = parse_u64_const_array("CATEGORY_TEMPLATE_HEAD")
+    tail = parse_u64_const_array("CATEGORY_TEMPLATE_TAIL")
+
+    m_cat = re.search(
+        r"\bfn\s+policy_shieldstral_category\s*\(\s*id\s*:\s*&\s*str\s*,\s*query\s*:\s*&\s*\[\s*u64\s*\]\s*\)\s*->\s*Policy\s*\{",
+        code,
+        re.S,
+    )
+    if not m_cat:
+        raise ValueError("fn policy_shieldstral_category(id: &str, query: &[u64]) -> Policy not found in classify.rs")
+    cat_body = _brace_span(code, m_cat.end() - 1)
+    cat_inner = cat_body[1:-1].strip()
+
+    # Strictly require the exact two-statement body:
+    #   1) let prefix: Vec<u64> = CATEGORY_TEMPLATE_HEAD.iter().chain(query.iter()).chain(CATEGORY_TEMPLATE_TAIL.iter()).copied().collect();
+    #   2) Policy { ... }  (no struct update `..`, no post-construction mutation)
+    m_body = re.fullmatch(
+        r"let\s+prefix\s*:\s*Vec\s*<\s*u64\s*>\s*=\s*"
+        r"CATEGORY_TEMPLATE_HEAD\s*\.\s*iter\s*\(\s*\)\s*"
+        r"\.\s*chain\s*\(\s*query\s*\.\s*iter\s*\(\s*\)\s*\)\s*"
+        r"\.\s*chain\s*\(\s*CATEGORY_TEMPLATE_TAIL\s*\.\s*iter\s*\(\s*\)\s*\)\s*"
+        r"\.\s*copied\s*\(\s*\)\s*\.\s*collect\s*\(\s*\)\s*;\s*"
+        r"Policy\s*\{(?P<fields>.*)\}",
+        cat_inner,
+        re.S,
+    )
+    if not m_body:
+        raise ValueError(
+            "policy_shieldstral_category body does not match exact expected HEAD+query+TAIL prefix construction and Policy literal"
+        )
+    fields_raw = m_body.group("fields")
+    fields_map: dict[str, str] = {}
+    for entry in _split_top_level_commas(fields_raw):
+        if entry.startswith(".."):
+            raise ValueError(f"policy_shieldstral_category: struct update syntax not allowed ({entry!r})")
+        if ":" in entry:
+            fname, fexpr = entry.split(":", 1)
+            fname, fexpr = fname.strip(), fexpr.strip()
+        else:
+            fname, fexpr = entry.strip(), entry.strip()
+        if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", fname):
+            raise ValueError(f"policy_shieldstral_category: invalid field entry {entry!r}")
+        if fname in fields_map:
+            raise ValueError(f"policy_shieldstral_category: duplicate field {fname!r}")
+        fields_map[fname] = fexpr
+
+    expected_fields = {"id", "prefix", "suffix", "num_special", "yes", "no", "c", "tokenizer", "v", "pad", "margin_scale_bits"}
+    if set(fields_map.keys()) != expected_fields:
+        raise ValueError(
+            f"policy_shieldstral_category: fields {sorted(fields_map.keys())} != expected {sorted(expected_fields)}"
+        )
+    if not re.fullmatch(r"id\s*\.\s*into\s*\(\s*\)|String\s*::\s*from\s*\(\s*id\s*\)", fields_map["id"]):
+        raise ValueError(f"policy_shieldstral_category: unexpected id field {fields_map['id']!r}")
+    if fields_map["prefix"] != "prefix":
+        raise ValueError(f"policy_shieldstral_category: unexpected prefix field {fields_map['prefix']!r}")
+
+    m_suf = re.fullmatch(r"vec!\s*\[([^\[\]]*)\]", fields_map["suffix"], re.S)
+    if not m_suf:
+        raise ValueError(f"policy_shieldstral_category: unexpected suffix field {fields_map['suffix']!r}")
+    suffix = _parse_rust_uint_list(m_suf.group(1), "policy_shieldstral_category.suffix")
+
+    def parse_field_int(field: str, signed: bool = False) -> int:
+        val_str = fields_map[field]
+        pat = (r"-?" if signed else "") + r"\d+(?:_\d+)*"
+        if not re.fullmatch(pat, val_str):
+            raise ValueError(f"policy_shieldstral_category: invalid integer for {field}: {val_str!r}")
+        return int(val_str.replace("_", ""))
+
+    num_special = parse_field_int("num_special")
+    yes = parse_field_int("yes")
+    no = parse_field_int("no")
+    cval = parse_field_int("c", signed=True)
+    vval = parse_field_int("v")
+    pad = parse_field_int("pad")
+    margin_scale_bits = _parse_rust_f64_bits_expr(fields_map["margin_scale_bits"], "policy_shieldstral_category.margin_scale_bits")
+
+    m_list = re.search(r"\bfn\s+shieldstral_category_policies\s*\(\s*\)\s*->\s*Vec<\s*Policy\s*>\s*\{", code, re.S)
+    if not m_list:
+        raise ValueError("fn shieldstral_category_policies not found in classify.rs")
+    list_body = _brace_span(code, m_list.end() - 1)
+    list_inner = list_body[1:-1].strip()
+    m_vec = re.fullmatch(r"vec!\s*\[([^\[\]]*)\]", list_inner, re.S)
+    if not m_vec:
+        raise ValueError(f"shieldstral_category_policies: expected pure vec![...] body, got {list_inner!r}")
+    fn_calls = [tok.strip() for tok in m_vec.group(1).split(",") if tok.strip()]
+    if not fn_calls:
+        raise ValueError("shieldstral_category_policies: empty list")
+
+    policies: list[dict] = []
+    for call in fn_calls:
+        mc = re.fullmatch(r"([A-Za-z_][A-Za-z0-9_]*)\s*\(\s*\)", call)
+        if not mc:
+            raise ValueError(f"shieldstral_category_policies: unexpected item {call!r}")
+        fn_name = mc.group(1)
+        m_fn = re.search(r"\bfn\s+" + re.escape(fn_name) + r"\s*\(\s*\)\s*->\s*Policy\s*\{", code, re.S)
+        if not m_fn:
+            raise ValueError(f"policy constructor fn {fn_name} not found in classify.rs")
+        fn_body = _brace_span(code, m_fn.end() - 1)
+        fn_inner = fn_body[1:-1].strip()
+        # Require exact direct call with ZERO mutations, ZERO `let`, ZERO struct update `..`!
+        m_inv = re.fullmatch(
+            r'policy_shieldstral_category\s*\(\s*"([^"]+)"\s*,\s*&\s*([A-Z0-9_]+)\s*\)',
+            fn_inner,
+            re.S,
+        )
+        if not m_inv:
+            raise ValueError(
+                f"{fn_name}: body must be a pure direct call policy_shieldstral_category(\"...\", &QUERY_...) "
+                f"(no mutations or struct updates); got {fn_inner!r}"
+            )
+        pol_id, query_const = m_inv.group(1), m_inv.group(2)
+        query = parse_u64_const_array(query_const)
+        prefix = head + query + tail
+        policies.append(
+            {
+                "fn_name": fn_name,
+                "id": pol_id,
+                "query_const": query_const,
+                "query": query,
+                "prefix": prefix,
+                "suffix": list(suffix),
+                "num_special": num_special,
+                "yes": yes,
+                "no": no,
+                "c": cval,
+                "v": vval,
+                "pad": pad,
+                "margin_scale_bits": margin_scale_bits,
+            }
+        )
+
+    return {
+        "head": head,
+        "tail": tail,
+        "suffix": suffix,
+        "num_special": num_special,
+        "yes": yes,
+        "no": no,
+        "c": cval,
+        "v": vval,
+        "pad": pad,
+        "margin_scale_bits": margin_scale_bits,
+        "policies": policies,
+        "by_id": {p["id"]: p for p in policies},
+        "sha256": sha256_bytes(text.encode()),
+    }
 
 
-def check_token_io(cl: Clauses, export: Path, files: dict, prof: dict, cfg: dict, policy: dict, b3: B3, lean: dict, digests: list, extra: dict, mutate: dict | None = None, hash_only_small: bool = False):
+def parse_policies_from_rust(classify_rs: Path) -> dict:
+    return parse_policies_from_rust_text(classify_rs.read_text())
+
+
+def parse_policy_from_rust(classify_rs: Path) -> dict:
+    """Backwards-compatible wrapper returning the moderate-sexual policy alongside all parsed D113 policies."""
+    bundle = parse_policies_from_rust(classify_rs)
+    sex = bundle["by_id"].get("shieldstral-1.0-3b-moderate-sexual/1")
+    if sex is None:
+        raise ValueError("shieldstral-1.0-3b-moderate-sexual/1 not found in shieldstral_category_policies()")
+    return {**sex, "sha256": bundle["sha256"], "all_policies": bundle}
+
+
+def parse_stage_valid_lean(stage_valid_lean: Path) -> dict:
+    """Parse StageCheckValid.lean's three registered category policy constants for cross-checking against classify.rs."""
+    text = stage_valid_lean.read_text()
+
+    def parse_nat_list(defname: str) -> list[int]:
+        m = re.search(r"\bdef\s+" + re.escape(defname) + r"\s*:\s*List\s+[ℕNat]+\s*:=\s*", text)
+        if not m:
+            raise ValueError(f"{defname} not found in {stage_valid_lean.name}")
+        start = text.index("[", m.end())
+        span = _bracket_span(text, start)
+        return _parse_rust_uint_list(span[1:-1], f"{stage_valid_lean.name}:{defname}")
+
+    def parse_nat_scalar(defname: str) -> int:
+        m = re.search(r"\bdef\s+" + re.escape(defname) + r"\s*:\s*[ℕNat]+\s*:=\s*(\d+)\b", text)
+        if not m:
+            raise ValueError(f"{defname} not found in {stage_valid_lean.name}")
+        return int(m.group(1))
+
+    return {
+        "headIds": parse_nat_list("headIds"),
+        "tailIds": parse_nat_list("tailIds"),
+        "qSexual": parse_nat_list("qSexual"),
+        "qViolence": parse_nat_list("qViolence"),
+        "qHate": parse_nat_list("qHate"),
+        "suffixIds": parse_nat_list("suffixIds"),
+        "shieldV": parse_nat_scalar("shieldV"),
+        "shieldBos": parse_nat_scalar("shieldBos"),
+        "shieldNs": parse_nat_scalar("shieldNs"),
+        "shieldPad": parse_nat_scalar("shieldPad"),
+        "shieldYes": parse_nat_scalar("shieldYes"),
+        "shieldNo": parse_nat_scalar("shieldNo"),
+        "sha256": sha256_bytes(text.encode()),
+    }
+
+
+def check_policies(cl: Clauses, pol_bundle: dict, cfg: dict, stage_valid: dict | None, V: int, bos: int = 1) -> list[dict]:
+    """Check InPublic.Valid.kap / ns and classifier-door policy bounds on ALL THREE D113 category policies."""
+    expected_ids = [row[1] for row in EXPECTED_D113_POLICIES]
+    actual_ids = [p["id"] for p in pol_bundle["policies"]]
+    order_ok = actual_ids == expected_ids
+    cl.add(
+        "InPublic.Valid.policies_complete",
+        order_ok,
+        len(actual_ids),
+        len(actual_ids),
+        len(actual_ids),
+        f"shieldstral_category_policies() equals exact D113 3-policy list {expected_ids}",
+        None,
+        lean="polQ_three",
+        on="classify.rs shieldstral_category_policies()",
+    )
+
+    cfg_ef = cfg["p0"]["embedding_fold"]
+    cfg_ns = int(cfg_ef["num_special"])
+    cfg_yes = int(cfg_ef["yes_id"])
+    cfg_no = int(cfg_ef["no_id"])
+    cfg_pad = int(cfg_ef["pad_id"])
+    cfg_c = int(cfg_ef["margin_threshold_c"])
+    cfg_pols_by_id = {p["policy_id"]: p for p in cfg.get("d113", {}).get("policies", [])}
+
+    all_kap_ok = order_ok
+    all_ns_ok = order_ok
+    all_ids: list[int] = []
+    summaries: list[dict] = []
+
+    for short_key, pol_id, exp_qconst, lean_qdef, exp_qlen, exp_prelen, exp_nmax in EXPECTED_D113_POLICIES:
+        pol = pol_bundle["by_id"].get(pol_id)
+        if pol is None:
+            all_kap_ok = False
+            all_ns_ok = False
+            cl.add(f"InPublic.Valid.kap.{short_key}", False, 0, None, None, f"missing policy {pol_id}", None, lean="kap", on="classify.rs")
+            cl.add(f"InPublic.Valid.ns.{short_key}", False, 0, None, None, f"missing policy {pol_id}", None, lean="ns", on="classify.rs")
+            cl.add(f"InPublic.Valid.margin_scale_bits.{short_key}", False, 0, None, None, f"missing policy {pol_id}", None, lean="margin_scale_bits", on="classify.rs")
+            continue
+
+        cfg_pol = cfg_pols_by_id.get(pol_id)
+        exp_msb_hex = cfg_pol["margin_scale_bits_hex"] if cfg_pol and "margin_scale_bits_hex" in cfg_pol else None
+        exp_msb = int(exp_msb_hex, 16) if exp_msb_hex is not None else None
+        got_msb = pol.get("margin_scale_bits")
+        msb_ok = exp_msb is not None and got_msb == exp_msb
+        cl.add(
+            f"InPublic.Valid.margin_scale_bits.{short_key}",
+            msb_ok,
+            1,
+            got_msb,
+            got_msb,
+            f"margin_scale_bits == {exp_msb_hex} ({pol_id}, statically parsed from classify.rs)",
+            None,
+            lean="margin_scale_bits",
+            on="classify.rs policy_shieldstral_category.margin_scale_bits vs j_v2prod_config.json",
+        )
+
+        ids = pol["prefix"] + pol["suffix"] + [pol["pad"]]
+        all_ids.extend(ids)
+        mn, mx = min(ids), max(ids)
+        pre_len = len(pol["prefix"])
+        suf_len = len(pol["suffix"])
+        q_len = len(pol["query"])
+        n_max = TOKENS - pre_len - suf_len
+
+        kap_ok = (
+            pol["query_const"] == exp_qconst
+            and q_len == exp_qlen
+            and pre_len == exp_prelen
+            and suf_len == 1
+            and n_max == exp_nmax
+            and pre_len + n_max + suf_len == TOKENS
+            and pol["prefix"][0] == bos
+            and mn >= 0
+            and mx < V
+            and pol["v"] == V
+            and pol["yes"] < V
+            and pol["no"] < V
+            and pol["yes"] != pol["no"]
+            and pol["yes"] == cfg_yes
+            and pol["no"] == cfg_no
+            and pol["pad"] == cfg_pad
+            and pol["c"] == cfg_c
+            and abs(pol["c"]) <= (1 << 33)
+            and msb_ok
+        )
+        ns_ok = 0 < pol["num_special"] < V and pol["num_special"] == cfg_ns
+
+        cl.add(
+            f"InPublic.Valid.kap.{short_key}",
+            kap_ok,
+            len(ids),
+            mn,
+            mx,
+            f"policy {pol_id} ({exp_qconst}): all template+suffix+pad ids < V={V}, BOS={bos}, len(query)={exp_qlen}, len(prefix)={exp_prelen}, n_max={exp_nmax}, len(suffix)=1, yes/no/pad/c/v valid",
+            None,
+            lean="kap",
+            on=f"classify.rs {exp_qconst} + CATEGORY_TEMPLATE_HEAD/TAIL + policy_shieldstral_category",
+        )
+        cl.add(
+            f"InPublic.Valid.ns.{short_key}",
+            ns_ok,
+            1,
+            pol["num_special"],
+            pol["num_special"],
+            f"0 < num_special < V and num_special == {cfg_ns} ({pol_id})",
+            None,
+            lean="ns",
+            on="classify.rs policy_shieldstral_category.num_special",
+        )
+
+        if stage_valid is not None:
+            lean_match = (
+                pol_bundle["head"] == stage_valid["headIds"]
+                and pol_bundle["tail"] == stage_valid["tailIds"]
+                and pol["query"] == stage_valid[lean_qdef]
+                and pol["suffix"] == stage_valid["suffixIds"]
+                and pol["v"] == stage_valid["shieldV"]
+                and pol["prefix"][0] == stage_valid["shieldBos"]
+                and pol["num_special"] == stage_valid["shieldNs"]
+                and pol["pad"] == stage_valid["shieldPad"]
+                and pol["yes"] == stage_valid["shieldYes"]
+                and pol["no"] == stage_valid["shieldNo"]
+            )
+            cl.add(
+                f"StageCheckValid.policy_match.{short_key}",
+                lean_match,
+                len(pol["prefix"]) + len(pol["suffix"]),
+                mn,
+                mx,
+                f"classify.rs {exp_qconst} and template scalars match StageCheckValid.lean ({lean_qdef})",
+                None,
+                lean=lean_qdef,
+                on=f"classify.rs vs StageCheckValid.lean ({lean_qdef})",
+            )
+            kap_ok = kap_ok and lean_match
+
+        all_kap_ok = all_kap_ok and kap_ok
+        all_ns_ok = all_ns_ok and ns_ok
+        summaries.append(
+            {
+                "key": short_key,
+                "id": pol_id,
+                "query_const": pol["query_const"],
+                "query_len": q_len,
+                "prefix_len": pre_len,
+                "suffix_len": suf_len,
+                "n_max": n_max,
+                "min_id": mn,
+                "max_id": mx,
+                "num_special": pol["num_special"],
+                "margin_scale_bits_hex": hex(got_msb) if got_msb is not None else None,
+            }
+        )
+
+    cl.add(
+        "InPublic.Valid.kap",
+        all_kap_ok,
+        len(all_ids),
+        min(all_ids) if all_ids else None,
+        max(all_ids) if all_ids else None,
+        f"all 3 D113 policies (sexual/violence/hate) satisfy template+suffix+pad ids < V={V}, expected lengths (72/72/78 + 1), and StageCheckValid.lean parity",
+        None,
+        lean="kap",
+        on="classify.rs CATEGORY_TEMPLATE_HEAD/TAIL + QUERY_{SEXUAL,VIOLENCE,HATE} + suffix vs StageCheckValid.lean",
+    )
+    cl.add(
+        "InPublic.Valid.ns",
+        all_ns_ok,
+        len(EXPECTED_D113_POLICIES),
+        pol_bundle["num_special"],
+        pol_bundle["num_special"],
+        f"all 3 D113 policies satisfy 0 < ns < V with ns == {cfg_ns}",
+        None,
+        lean="ns",
+        on="classify.rs Policy.num_special vs config + StageCheckValid.lean",
+    )
+    return summaries
+
+
+def parse_shield_export_u1(u1_lean: Path) -> tuple[list[tuple[int, ...]], str]:
+    """Parse `def shieldExportU1 : List ShieldLayer := [...]` from RunShapeShieldU1.lean."""
+    raw = u1_lean.read_bytes()
+    txt = raw.decode()
+    m = re.search(r"def\s+shieldExportU1\s*:\s*List\s+ShieldLayer\s*:=\s*", txt)
+    if not m:
+        raise ValueError(f"shieldExportU1 definition not found in {u1_lean}")
+    start = txt.index("[", m.end())
+    span = _bracket_span(txt, start)
+    tuples = re.findall(
+        r"⟨\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*⟩",
+        span,
+    )
+    # Fail closed if any angle-bracket entry in the list failed to parse.
+    if len(tuples) != span.count("⟨") or len(tuples) != NUM_LAYERS:
+        raise ValueError(f"{u1_lean.name}: expected {NUM_LAYERS} ShieldLayer tuples, parsed {len(tuples)}")
+    parsed = [tuple(int(x) for x in t) for t in tuples]
+    return parsed, sha256_bytes(raw)
+
+
+def check_export_u1(
+    cl: Clauses,
+    export: Path,
+    prof: dict,
+    u1_lean: Path,
+    *,
+    profile_bytes: bytes | None = None,
+    manifest_overrides: dict[int, dict] | None = None,
+    verify_profile_sha: bool = True,
+    verify_manifest_sha: bool = True,
+) -> dict:
+    """Fold in verify_export_u1.py: verify all 26 layers of export_u1 against RunShapeShieldU1.lean."""
+    parsed, u1_sha = parse_shield_export_u1(u1_lean)
+    if profile_bytes is None:
+        profile_bytes = (export / "profile.json").read_bytes()
+    psha = sha256_bytes(profile_bytes)
+    prof_ok = (
+        (not verify_profile_sha or psha == EXPECTED_PROFILE_SHA)
+        and prof.get("T") == TOKENS
+        and prof.get("accuracy_stack") == "low-h24-v1"
+        and prof.get("geometry") == "shieldstral-3b-t128"
+        and len(prof.get("layers", [])) == NUM_LAYERS
+    )
+    cl.add(
+        "ShieldU1Run.profile_pin",
+        prof_ok,
+        1,
+        len(prof.get("layers", [])),
+        len(prof.get("layers", [])),
+        f"profile.json sha256 == {EXPECTED_PROFILE_SHA}, T=128, low-h24-v1, shieldstral-3b-t128, 26 layers",
+        None,
+        lean="ShieldU1Run",
+        on="export/profile.json",
+    )
+
+    rows: list[tuple[int, ...]] = []
+    for i, entry in enumerate(prof.get("layers", [])):
+        if manifest_overrides is not None and i in manifest_overrides:
+            m = manifest_overrides[i]
+            msha_ok = True
+        else:
+            mpath = export / entry["dir"] / "manifest.json"
+            mbytes = mpath.read_bytes()
+            msha = sha256_bytes(mbytes)
+            msha_ok = (not verify_manifest_sha) or (msha == entry["manifest_sha256"])
+            m = json.loads(mbytes)
+        idx_ok = entry.get("layer") == i and entry.get("dir") == f"layer_{i:02d}"
+        cl.add("ShieldU1Run.manifest_sha256", msha_ok and idx_ok, 1, None, None, "layer index, dir, and manifest_sha256 match profile.json", i, on="layer_XX/manifest.json")
+
+        c = m["constants"]
+        fixed = (
+            int(c["norm_tn"]),
+            int(c["norm_ceps"]),
+            int(c["sh_qkv"]),
+            int(c["sh_o"]),
+            int(c["sh_g"]),
+            int(c["sh_u"]),
+            int(c["f_e"]),
+            int(c["f_p"]),
+            int(c["sh_rope"]),
+        )
+        cl.add(
+            "ShieldU1Run.fixed_constants",
+            fixed == U1_FIXED_CONSTANTS,
+            len(U1_FIXED_CONSTANTS),
+            None,
+            None,
+            f"(norm_tn, norm_ceps, sh_qkv, sh_o, sh_g, sh_u, f_e, f_p, sh_rope) == {U1_FIXED_CONSTANTS}",
+            i,
+            lean="RunShapeShield.shieldS0",
+            on="layer_XX/manifest.json constants",
+        )
+        gm = m["tables"]["act"]["group_members"]
+        base_e_in = int(c["silu_member"][0])
+        gate_shift = max(max(int(c["sh_g"]) + 10 + (int(g[0]) - base_e_in) for g in gm), 17)
+        act_shape_ok = m["arrays"]["act"]["shape"] == [len(gm), 4096]
+        cl.add("ShieldU1Run.act_shape", act_shape_ok, 1, len(gm), len(gm), "arrays.act.shape == [nG, 4096]", i, on="layer_XX/manifest.json arrays.act")
+        row = (
+            int(c["sh_ao"]),
+            int(c["sh_s"]),
+            int(c["sh_h"]),
+            int(c["sh_z"]),
+            int(gate_shift),
+            int(c["norm_cn_a"]),
+            int(c["norm_cn_m"]),
+            len(gm),
+        )
+        rows.append(row)
+        cl.add(
+            "ShieldU1Run.layer_tuple_match",
+            i < len(parsed) and row == parsed[i],
+            8,
+            int(c["norm_cn_a"]),
+            int(c["norm_cn_m"]),
+            "manifest calibration 8-tuple == RunShapeShieldU1.shieldExportU1[i]",
+            i,
+            lean="shieldExportU1",
+            on="layer_XX/manifest.json vs RunShapeShieldU1.lean",
+        )
+
+    cl.add(
+        "ShieldU1Run.all_26_layers_match",
+        len(rows) == NUM_LAYERS and rows == parsed,
+        len(rows),
+        len(rows),
+        len(rows),
+        "all 26 export_u1 layer tuples match RunShapeShieldU1.shieldExportU1",
+        None,
+        lean="ShieldU1Run",
+        on="export/layer_{00..25}/manifest.json vs RunShapeShieldU1.lean",
+    )
+    return {"u1_lean_sha256": u1_sha, "profile_sha256": psha, "layers_checked": len(rows), "all_match": rows == parsed}
+
+
+def check_token_io(cl: Clauses, export: Path, files: dict, prof: dict, cfg: dict, pol_bundle: dict, stage_valid: dict | None, b3: B3, lean: dict, digests: list, extra: dict, mutate: dict | None = None, hash_only_small: bool = False):
+    _require_numpy()
     tio = export / "token_io"
     comp_b = (tio / "complete.json").read_bytes()
     comp = json.loads(comp_b)
@@ -525,10 +1213,7 @@ def check_token_io(cl: Clauses, export: Path, files: dict, prof: dict, cfg: dict
     cl.add("InPublic.Valid.bos", bos < V and bos == int(cj["bos"]) == int(prof["token_io_parameters"]["bos"]), 1, bos, bos, "bos < V (and equal in token_io.json, classifier.json, profile.json)", None, lean="bos", on="token_io.json bos")
     emin, emax = int(emb.min()), int(emb.max())
     cl.add("InPublic.Valid.emb", -(1 << 15) <= emin and emax <= (1 << 15) - 1, emb.size, emin, emax, "int16 range (holds by the file's dtype; extremes reported)", None, lean="emb", on="embedding_int16.bin")
-    pmax = max(policy["prefix"] + policy["suffix"])
-    cl.add("InPublic.Valid.kap", pmax < V and len(policy["prefix"]) == 72 and len(policy["suffix"]) == 1, len(policy["prefix"]) + len(policy["suffix"]), min(policy["prefix"] + policy["suffix"]), pmax,
-           "every template id < V (policy shieldstral-1.0-3b-moderate-sexual/1, read from classify.rs text; lengths 72 + 1 as in the exported config JSON)", None, lean="kap", on="NO FILE: Rust source constants CATEGORY_TEMPLATE_HEAD/QUERY_SEXUAL/CATEGORY_TEMPLATE_TAIL + suffix")
-    cl.add("InPublic.Valid.ns", policy["num_special"] < V and policy["num_special"] == int(cfg["p0"]["embedding_fold"]["num_special"]), 1, policy["num_special"], policy["num_special"], "ns < V (ns = num_special = 1000)", None, lean="ns", on="NO FILE: Rust Policy.num_special, equal to the exported config JSON p0.embedding_fold.num_special")
+    extra["policies"] = check_policies(cl, pol_bundle, cfg, stage_valid, V, bos=bos)
     # emb_digest
     emb_chunks = [EMB_DOMAIN, u64(V), u64(d)]
     raw = memoryview(emb).cast("B")
@@ -582,14 +1267,148 @@ def check_token_io(cl: Clauses, export: Path, files: dict, prof: dict, cfg: dict
 # ------------------------------------------------------------------------------------
 # main run
 # ------------------------------------------------------------------------------------
+def _rel_or_str(path: Path) -> str:
+    try:
+        return str(path.resolve().relative_to(REPO.resolve()))
+    except ValueError:
+        return str(path)
+
+
+def run_policies_and_u1(args) -> int:
+    """Check all 3 D113 policies (classify.rs + StageCheckValid.lean) and 26-layer ShieldU1Run (no numpy/zk60_b3sum needed)."""
+    t0 = time.monotonic()
+    cfg = json.loads(args.config.read_text())
+    pol_bundle = parse_policies_from_rust(args.classify_rs)
+    stage_valid = parse_stage_valid_lean(args.stage_valid_lean)
+    pb = (args.export / "profile.json").read_bytes()
+    prof = json.loads(pb)
+    cl = Clauses()
+    V = int(cfg["p0"]["embedding_fold"]["vocab_size_v"])
+    bos = int(prof["token_io_parameters"]["bos"])
+    policy_summaries = check_policies(cl, pol_bundle, cfg, stage_valid, V, bos=bos)
+    u1_summary = check_export_u1(cl, args.export, prof, args.u1_lean, profile_bytes=pb)
+    verdict = "PASS" if cl.all_pass() else "FAIL"
+    out = {
+        "schema": "zk60-j-prod-cert-policies-u1/1",
+        "verdict": verdict,
+        "script": {"path": "scripts/zk60_check_j_prod_cert.py", "sha256": sha256_bytes(Path(__file__).read_bytes())},
+        "rust_source_read": {"path": _rel_or_str(args.classify_rs), "sha256": pol_bundle["sha256"]},
+        "stage_valid_lean": {"path": _rel_or_str(args.stage_valid_lean), "sha256": stage_valid["sha256"]},
+        "u1_lean": {"path": _rel_or_str(args.u1_lean), "sha256": u1_summary["u1_lean_sha256"]},
+        "profile_sha256_pinned": EXPECTED_PROFILE_SHA,
+        "policies_checked": policy_summaries,
+        "shield_u1": u1_summary,
+        "clauses": {"all_pass": cl.all_pass(), "failed": cl.failed(), "items": cl.items},
+    }
+    if args.json_out_set:
+        args.json_out.parent.mkdir(parents=True, exist_ok=True)
+        args.json_out.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n")
+    print(f"[{verdict}] policies={len(policy_summaries)}/3 shield_u1_layers={u1_summary['layers_checked']}/26 "
+          f"clauses_all_pass={cl.all_pass()} failed={cl.failed()} elapsed={time.monotonic() - t0:.2f}s")
+    return 0 if cl.all_pass() else 1
+
+
+def run_policy_u1_controls(args) -> list[dict]:
+    """In-memory negative controls for all 3 D113 policies and 26-layer ShieldU1Run (no numpy/zk60_b3sum needed)."""
+    cfg = json.loads(args.config.read_text())
+    pol_bundle = parse_policies_from_rust(args.classify_rs)
+    stage_valid = parse_stage_valid_lean(args.stage_valid_lean)
+    pb = (args.export / "profile.json").read_bytes()
+    prof = json.loads(pb)
+    V = int(cfg["p0"]["embedding_fold"]["vocab_size_v"])
+    bos = int(prof["token_io_parameters"]["bos"])
+    manifests = {
+        i: json.loads((args.export / entry["dir"] / "manifest.json").read_text())
+        for i, entry in enumerate(prof["layers"])
+    }
+    results: list[dict] = []
+
+    def pol_trial(label: str, mutator, expect_fail_clause: str | None):
+        b = copy.deepcopy(pol_bundle)
+        if mutator is not None:
+            mutator(b)
+        cl = Clauses()
+        check_policies(cl, b, cfg, stage_valid, V, bos=bos)
+        failed = cl.failed()
+        ok = (failed == []) if expect_fail_clause is None else (expect_fail_clause in failed and "InPublic.Valid.kap" in failed)
+        results.append({"control": label, "clauses_failed": failed, "as_expected": ok})
+        print(f"{label}: clauses failed {failed}; {'OK' if ok else 'UNEXPECTED'}", flush=True)
+
+    pol_trial("baseline policies (sexual, violence, hate)", None, None)
+
+    for short_key, pol_id, qconst, _, _, _, _ in EXPECTED_D113_POLICIES:
+        def _mut_oob(b, pid=pol_id):
+            p = b["by_id"][pid]
+            p["query"][0] = V_EXPECTED
+            p["prefix"] = b["head"] + p["query"] + b["tail"]
+        pol_trial(f"policy {short_key} ({qconst}[0] = {V_EXPECTED} >= V)", _mut_oob, f"InPublic.Valid.kap.{short_key}")
+
+    def _mut_drop_hate(b):
+        b["policies"] = [p for p in b["policies"] if p["id"] != "shieldstral-1.0-3b-moderate-hate/1"]
+        b["by_id"].pop("shieldstral-1.0-3b-moderate-hate/1", None)
+    pol_trial("drop QUERY_HATE from shieldstral_category_policies()", _mut_drop_hate, "InPublic.Valid.policies_complete")
+
+    def _mut_margin_scale_bits(b):
+        for p in b["policies"]:
+            p["margin_scale_bits"] = int(p["margin_scale_bits"]) ^ 1
+    pol_trial("margin_scale_bits tampered by 1 ULP", _mut_margin_scale_bits, "InPublic.Valid.margin_scale_bits.sexual")
+
+    # ShieldU1Run controls (baseline + layer 0 + layer 25 + fixed constant)
+    def u1_trial(label: str, mutator, expect_fail_clause: str | None):
+        ms = copy.deepcopy(manifests)
+        if mutator is not None:
+            mutator(ms)
+        cl = Clauses()
+        check_export_u1(cl, args.export, prof, args.u1_lean, profile_bytes=pb, manifest_overrides=ms, verify_manifest_sha=False)
+        failed = cl.failed()
+        ok = (failed == []) if expect_fail_clause is None else (expect_fail_clause in failed)
+        results.append({"control": label, "clauses_failed": failed, "as_expected": ok})
+        print(f"{label}: clauses failed {failed}; {'OK' if ok else 'UNEXPECTED'}", flush=True)
+
+    u1_trial("baseline ShieldU1Run (26 layers)", None, None)
+
+    def _mut_u1_l0(ms):
+        ms[0]["constants"]["norm_cn_a"] = int(ms[0]["constants"]["norm_cn_a"]) + 1
+    u1_trial("ShieldU1Run layer 0 norm_cn_a + 1", _mut_u1_l0, "ShieldU1Run.layer_tuple_match")
+
+    def _mut_u1_l25(ms):
+        ms[25]["constants"]["sh_ao"] = int(ms[25]["constants"]["sh_ao"]) + 1
+    u1_trial("ShieldU1Run layer 25 sh_ao + 1", _mut_u1_l25, "ShieldU1Run.layer_tuple_match")
+
+    def _mut_u1_fixed(ms):
+        ms[12]["constants"]["norm_tn"] = 10
+    u1_trial("ShieldU1Run layer 12 fixed norm_tn = 10 (!= 9)", _mut_u1_fixed, "ShieldU1Run.fixed_constants")
+
+    return results
+
+
+def run_policy_u1_self_test(args) -> int:
+    results = run_policy_u1_controls(args)
+    all_ok = all(r["as_expected"] for r in results)
+    out = {
+        "schema": "zk60-j-prod-cert-policy-u1-selftest/1",
+        "verdict": "PASS" if all_ok else "FAIL",
+        "in_memory_only": True,
+        "script_sha256": sha256_bytes(Path(__file__).read_bytes()),
+        "controls": results,
+    }
+    if args.json_out_set:
+        args.json_out.parent.mkdir(parents=True, exist_ok=True)
+        args.json_out.write_text(json.dumps(out, indent=1, sort_keys=True) + "\n")
+    print(f"[{out['verdict']}] policy+u1 self-test: {sum(r['as_expected'] for r in results)}/{len(results)} controls behaved as expected (in memory only)")
+    return 0 if all_ok else 1
+
+
 def run_full(args) -> int:
+    _require_numpy()
     t0 = time.monotonic()
     export: Path = args.export
     lean = parse_lean_constants(args.lean)
+    stage_valid = parse_stage_valid_lean(args.stage_valid_lean)
     cfg = json.loads(args.config.read_text())
     cfg["params_ascii_source"] = next(v for k, v in _walk(cfg) if k == "params_ascii")
     b3 = B3(args.b3)
-    policy = parse_policy_from_rust(args.classify_rs)
+    pol_bundle = parse_policies_from_rust(args.classify_rs)
     files: dict[str, list] = {}
     checks: list[tuple[str, bool]] = []
     cl = Clauses()
@@ -608,9 +1427,11 @@ def run_full(args) -> int:
     checks.append(("rotation_sign.bin sha256 == profile rotation.sign_sha256", rsha == prof["metadata_out_of_proof"]["rotation"]["sign_sha256"]))
 
     layer_facts = []
+    manifests: dict[int, dict] = {}
     for idx, entry in enumerate(prof["layers"]):
         checks.append((f"layer {idx} index", entry["layer"] == idx and entry["dir"] == f"layer_{idx:02d}"))
         man, arrays = load_layer(export, entry, files, checks)
+        manifests[idx] = man
         facts = check_block(cl, idx, man, arrays)
         hx, nb = block_digest(b3, arrays, man)
         exp_hex = lean["blocks"][idx].hex()
@@ -620,9 +1441,10 @@ def run_full(args) -> int:
         print(f"layer {idx:02d}: digest {'OK' if hx == exp_hex else 'MISMATCH'}  clauses {'ok' if all(v['pass'] for v in cl.items.values()) else 'FAIL'}", flush=True)
         del arrays
 
-    check_token_io(cl, export, files, prof, cfg, policy, b3, lean, digests, extra)
+    extra["shield_u1"] = check_export_u1(cl, export, prof, args.u1_lean, profile_bytes=pb, manifest_overrides=manifests, verify_manifest_sha=False)
+    check_token_io(cl, export, files, prof, cfg, pol_bundle, stage_valid, b3, lean, digests, extra)
 
-    cert = build_certificate(args, files, checks, cl, digests, lean, cfg, policy, prof, layer_facts, extra, time.monotonic() - t0)
+    cert = build_certificate(args, files, checks, cl, digests, lean, stage_valid, cfg, pol_bundle, prof, layer_facts, extra, time.monotonic() - t0)
     args.json_out.parent.mkdir(parents=True, exist_ok=True)
     args.json_out.write_text(json.dumps(cert, separators=(",", ":"), sort_keys=True) + "\n")
     print_summary(cert)
@@ -640,20 +1462,24 @@ def _walk(o, key=None):
             yield from _walk(v)
 
 
-def build_certificate(args, files, checks, cl, digests, lean, cfg, policy, prof, layer_facts, extra, secs):
+def build_certificate(args, files, checks, cl, digests, lean, stage_valid, cfg, pol_bundle, prof, layer_facts, extra, secs):
     ndig = sum(1 for d in digests if d["match"])
     verdict_ok = cl.all_pass() and ndig == 28 and len(digests) == 28 and all(ok for _, ok in checks)
     bad_checks = [n for n, ok in checks if not ok]
     return {
-        "schema": "zk60-j-prod-cert/1",
+        "schema": "zk60-j-prod-cert/2",
         "verdict": "PASS" if verdict_ok else "FAIL",
         "d62_hygiene": "hashes, counts, extreme values and verdicts only; no weight, table or embedding value beyond min/max",
         "script": {"path": "scripts/zk60_check_j_prod_cert.py", "sha256": sha256_bytes(Path(__file__).read_bytes())},
-        "lean_constants_file": {"path": str(args.lean.relative_to(REPO)), "sha256": lean["sha256"]},
-        "config_json": {"path": str(args.config.relative_to(REPO)), "sha256": sha256_bytes(args.config.read_bytes())},
-        "rust_source_read": {"path": str(args.classify_rs.relative_to(REPO)), "sha256": policy["sha256"]},
+        "lean_constants_file": {"path": _rel_or_str(args.lean), "sha256": lean["sha256"]},
+        "stage_valid_lean_file": {"path": _rel_or_str(args.stage_valid_lean), "sha256": stage_valid["sha256"]},
+        "u1_lean_file": {"path": _rel_or_str(args.u1_lean), "sha256": extra.get("shield_u1", {}).get("u1_lean_sha256")},
+        "config_json": {"path": _rel_or_str(args.config), "sha256": sha256_bytes(args.config.read_bytes())},
+        "rust_source_read": {"path": _rel_or_str(args.classify_rs), "sha256": pol_bundle["sha256"]},
         "b3_example": {"name": "zk60_b3sum", "sha256": sha256_bytes(args.b3.read_bytes())},
         "profile_sha256_pinned": EXPECTED_PROFILE_SHA,
+        "policies_checked": extra.get("policies", []),
+        "shield_u1": extra.get("shield_u1"),
         "input_files": {"count": len(files), "total_bytes": sum(v[1] for v in files.values()), "sha256_and_bytes": files},
         "file_checks": {"total": len(checks), "failed": bad_checks},
         "digests": {"total": len(digests), "matched": ndig, "entries": digests},
@@ -661,8 +1487,8 @@ def build_certificate(args, files, checks, cl, digests, lean, cfg, policy, prof,
         "layers": layer_facts,
         "token_io": extra.get("token_io"),
         "not_covered": [
-            "BlockShape.Valid beyond the manifest-visible constants (sq..sdown shifts, window, wrho are derived from the Rust Shape, not from files)",
-            "InPublic.Valid.isT and kap/ns have no data-file counterpart: they come from the Rust policy constants (read from classify.rs text)",
+            "BlockShape.Valid beyond the manifest-visible constants and RunShapeShieldU1.shieldExportU1 calibration tuples (derived precision/shift internals are proved in RunShapeShieldU1.lean)",
+            "InPublic.Valid.isT and kap/ns have no tensor-file counterpart: they are statically parsed from classify.rs source text (enforcing strict literal/expression forms, not compiling and executing the built Rust Policy constructors) and checked on all 3 D113 policies against StageCheckValid.lean and j_v2prod_config.json",
             "head_int8_perrow.bin, head_mult12.bin, head_row_scales_f64.bin: hashed against complete.json but not used by the J classifier statement (OUT-C, not OUT)",
         ],
     }
@@ -686,13 +1512,15 @@ def print_summary(cert: dict):
 # self-test: negative controls, in memory only
 # ------------------------------------------------------------------------------------
 def run_self_test(args) -> int:
+    _require_numpy()
     t0 = time.monotonic()
     export: Path = args.export
     lean = parse_lean_constants(args.lean)
+    stage_valid = parse_stage_valid_lean(args.stage_valid_lean)
     cfg = json.loads(args.config.read_text())
     cfg["params_ascii_source"] = next(v for k, v in _walk(cfg) if k == "params_ascii")
     b3 = B3(args.b3)
-    policy = parse_policy_from_rust(args.classify_rs)
+    pol_bundle = parse_policies_from_rust(args.classify_rs)
     prof = json.loads((export / "profile.json").read_bytes())
     files: dict = {}
     checks: list = []
@@ -729,23 +1557,26 @@ def run_self_test(args) -> int:
     # token_io controls: margin vector and embedding
     cl = Clauses(); digs: list = []; extra: dict = {}
     files2: dict = {}
-    check_token_io(cl, export, files2, prof, cfg, policy, b3, lean, digs, extra, hash_only_small=True)
+    check_token_io(cl, export, files2, prof, cfg, pol_bundle, stage_valid, b3, lean, digs, extra, hash_only_small=True)
     base_ok = cl.all_pass() and all(d["match"] for d in digs)
     results.append({"control": "baseline token_io", "clauses_failed": cl.failed(), "digest_matches_lean": all(d["match"] for d in digs), "as_expected": base_ok})
     print(f"baseline token_io: clauses failed {cl.failed()}; digests {[d['match'] for d in digs]}; {'OK' if base_ok else 'UNEXPECTED'}", flush=True)
     cl = Clauses(); digs = []
-    check_token_io(cl, export, {}, prof, cfg, policy, b3, lean, digs, {}, mutate={"margin": (0, -32768)}, hash_only_small=True)
+    check_token_io(cl, export, {}, prof, cfg, pol_bundle, stage_valid, b3, lean, digs, {}, mutate={"margin": (0, -32768)}, hash_only_small=True)
     ok = "OutCPublic.Valid.w" in cl.failed() and not digs[1]["match"]
     results.append({"control": "margin[0] = -32768", "clauses_failed": cl.failed(), "digest_matches_lean": digs[1]["match"], "as_expected": ok})
     print(f"margin[0] = -32768: clauses failed {cl.failed()}; w_digest {'matches' if digs[1]['match'] else 'differs'}; {'OK' if ok else 'UNEXPECTED'}", flush=True)
     cl = Clauses(); digs = []
-    check_token_io(cl, export, {}, prof, cfg, policy, b3, lean, digs, {}, mutate={"emb": (123456, 1)}, hash_only_small=True)
+    check_token_io(cl, export, {}, prof, cfg, pol_bundle, stage_valid, b3, lean, digs, {}, mutate={"emb": (123456, 1)}, hash_only_small=True)
     ok = not digs[0]["match"]
     results.append({"control": "one embedding word changed", "clauses_failed": cl.failed(), "digest_matches_lean": digs[0]["match"], "as_expected": ok})
     print(f"one embedding word changed: emb_digest {'matches' if digs[0]['match'] else 'differs'}; {'OK' if ok else 'UNEXPECTED'}", flush=True)
 
+    # policy (all 3 D113 policies) and ShieldU1Run controls
+    results.extend(run_policy_u1_controls(args))
+
     all_ok = all(r["as_expected"] for r in results)
-    out = {"schema": "zk60-j-prod-cert-selftest/1", "verdict": "PASS" if all_ok else "FAIL", "in_memory_only": True,
+    out = {"schema": "zk60-j-prod-cert-selftest/2", "verdict": "PASS" if all_ok else "FAIL", "in_memory_only": True,
            "script_sha256": sha256_bytes(Path(__file__).read_bytes()), "controls": results}
     if args.json_out_set:
         args.json_out.parent.mkdir(parents=True, exist_ok=True)
@@ -758,15 +1589,23 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="External certificate checker for the J v2 production export (D113 (3)).")
     ap.add_argument("--export", type=Path, default=DEFAULT_EXPORT, help="production export directory (read only)")
     ap.add_argument("--lean", type=Path, default=DEFAULT_LEAN)
+    ap.add_argument("--stage-valid-lean", type=Path, default=DEFAULT_STAGE_VALID_LEAN)
+    ap.add_argument("--u1-lean", type=Path, default=DEFAULT_U1_LEAN)
     ap.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     ap.add_argument("--classify-rs", type=Path, default=DEFAULT_CLASSIFY_RS)
     ap.add_argument("--b3", type=Path, default=DEFAULT_B3, help="built zk60_b3sum example")
     ap.add_argument("--json-out", type=Path, default=None)
-    ap.add_argument("--self-test", action="store_true", help="run the in-memory negative controls (layer 0, margin vector, embedding)")
+    ap.add_argument("--self-test", action="store_true", help="run the in-memory negative controls (layer 0, margin vector, embedding, all 3 policies, ShieldU1Run)")
+    ap.add_argument("--check-policies-and-u1", action="store_true", help="check all 3 D113 policies and 26-layer ShieldU1Run calibrations without numpy/zk60_b3sum")
+    ap.add_argument("--policy-u1-self-test", action="store_true", help="run the in-memory negative controls for all 3 D113 policies and ShieldU1Run without numpy/zk60_b3sum")
     args = ap.parse_args(argv)
     args.json_out_set = args.json_out is not None
     if args.json_out is None:
         args.json_out = Path("j_prod_cert.json")
+    if args.check_policies_and_u1:
+        return run_policies_and_u1(args)
+    if args.policy_u1_self_test:
+        return run_policy_u1_self_test(args)
     if not args.b3.is_file():
         print(f"FAIL: zk60_b3sum not built: {args.b3}", file=sys.stderr)
         return 2
