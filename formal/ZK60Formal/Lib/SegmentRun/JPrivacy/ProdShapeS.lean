@@ -17,6 +17,19 @@ for every run; the ones about `admRunS` are five class facts. Here they are hypo
 * **`PubSatS Lq R cfg`**: the seal's public premises at `cfg`, one field each (`FinSl10.pubSatAdm`'s list);
 * `hdrConfigS hw hdr R`: the deployed configuration at any header map `hw` (`jDeployedConfigS R` has the exported header
   only), `pinsS` / `pins_hdrS` (the configuration pins);
+* **`jDeployedStmtDigestInput` / `jDeployedStatementDigest`**: the executable BLAKE3 model of `joint_boundary.rs::statement_digest`
+  over `JDeployedConstsJ`'s deployed geometry (`2,361` bytes, proved in the kernel). `decide +kernel` on `ExecBlake3`
+  over this 2,361-byte input does not finish within 200 s, so byte-for-byte agreement of `jDeployedStatementDigest` with
+  `jP0StmtDigestAtZeroBindingBytes`, `jP0StmtDigestAtSampleBindingBytes`, and
+  `results/zk60_claude_d113_prof_20261217/j_v2prod_config.json` is checked outside the kernel via `lean --run` by the
+  committed script `scripts/zk60_check_j_prod_stmt_digest.py` (no kernel theorem proves that `jDeployedStatementDigest`
+  itself is non-identity or separating);
+* **`withStatementDigest sd cfg` / `jDeployedConfigSWith sd R` / `jDeployedConfigS_deployed R` / `hdrConfigSWith sd hw hdr R` / `hdrConfigS_deployed hw hdr R`**:
+  parameterizing the deployed configuration over any statement-digest map `sd : Dig → Dig` and instantiating it at
+  `jDeployedStatementDigest`, together with `pins_withStatementDigest` and `pubSat_withStatementDigest` (note:
+  `ZkDecSeal.jDeployedSUV_productionReadyL15` already held for any `statementDigest` because `JConfigPinsS` and
+  `PubSatS` do not constrain `statementDigest`; every `*_deployed` theorem is an instance of the corresponding universal
+  `*_withDigest` theorem `∀ sd : Dig → Dig`, which typechecks identically for any `sd`, including a constant map);
 * **`pubSat_of_class`**: at `jDeployedConfigS R`, for EVERY run meeting the class facts and every `2^20 ≤ Lq < 2^64`;
   **`pubSat_hdr`**: the same at `hdrConfigS hw hdr R` for every header map into the production header family, which is a
   condition on word LENGTHS only (`HdrFamS.InHdrFam`), as the pin is;
@@ -68,6 +81,9 @@ open ZK60.Lib.SegmentRun.JPrivacy.DeployedV2 (JDeployedConfigS)
 open ZK60.Lib.SegmentRun.JPrivacy.DeployedV2Inst
 open ZK60.Lib.SegmentRun.JPrivacy.DeployedV2Keys
 open ZK60.Lib.SegmentRun.JPrivacy.JDeployedConstsJ
+open ZK60.Lib.SegmentRun.JPrivacy.LeafRuleExec (lrV2)
+open ZK60.Lib.SegmentRun.JPrivacy.LeafRuleRun (planStepR)
+open ZK60.Lib.SegmentRun.JPrivacy.LeafRuleRunC (shieldPlanRC)
 
 /-! ## 1. The production shape -/
 
@@ -216,6 +232,181 @@ theorem pins_hdrS {Hdr : Type} (hw : Hdr → ClsHdrW) (hdr : Hdr) (R : ClassifyR
   hOutRow := (pinsS R hV).hOutRow
   hEmbFold := (pinsS R hV).hEmbFold
 
+/-! ## 2a. Deployed joint-boundary statement digest and statement-digest parameterization -/
+
+/-- Little-endian 4-byte encoding of a natural number (`u32::to_le_bytes`). -/
+def stmtU32Le (n : ℕ) : List UInt8 :=
+  [UInt8.ofNat (n % 256), UInt8.ofNat ((n / 256) % 256),
+   UInt8.ofNat ((n / 65536) % 256), UInt8.ofNat ((n / 16777216) % 256)]
+
+/-- Little-endian 8-byte encoding of a natural number (`u64::to_le_bytes`). -/
+def stmtU64Le (n : ℕ) : List UInt8 :=
+  stmtU32Le (n % 4294967296) ++ stmtU32Le (n / 4294967296)
+
+/-- Fixed suffix of `joint_boundary.rs::statement_digest` after `domain ‖ binding`: scale `0` (4 LE bytes), the 9
+geometry words (`u64` LE), the 3 × 4 destination geometry words (`u32` LE), and the 54 site tuples
+`[ord, ord / 2, ord % 2, 2 * ord, 2 * ord + 1]` (`u64` LE). -/
+def jDeployedStmtDigestTail : List UInt8 :=
+  jP0StmtDigestScaleLeBytes
+    ++ (jP0StmtDigestGeometry.map stmtU64Le).flatten
+    ++ (jP0StmtDigestDestinationsFlat.map stmtU32Le).flatten
+    ++ ((List.range jP0StmtDigestSitesCount).map fun ord =>
+          ([ord, ord / 2, ord % 2, 2 * ord, 2 * ord + 1].map stmtU64Le).flatten).flatten
+
+/-- Exact byte framing hashed by `joint_boundary.rs::statement_digest(JointConfig::SHIELD_3B, binding, 0)`:
+`45 + 32 + 4 + 72 + 48 + 2160 = 2361` bytes. -/
+def jDeployedStmtDigestInput (binding : Dig) : List UInt8 :=
+  jP0StmtDigestDomainBytes ++ binding.toList ++ jDeployedStmtDigestTail
+
+theorem jDeployedStmtDigestInput_length (binding : Dig) :
+    (jDeployedStmtDigestInput binding).length = 2361 := by
+  have hdom : jP0StmtDigestDomainBytes.length = 45 := by decide
+  have htail : jDeployedStmtDigestTail.length = 2284 := by decide
+  unfold jDeployedStmtDigestInput
+  simp [List.length_append, hdom, htail, binding.toList_length]
+
+/-- One concrete pair of framed inputs (`zeroDig` vs `digOfBytes jP0SampleBindingBytes`) differs at byte 45
+(`0x00` vs `0x2b`). This separates that single pair of framed inputs (not arbitrary bindings, and not the BLAKE3
+digest output `jDeployedStatementDigest`). -/
+theorem jDeployedStmtDigestInput_zero_ne_sample :
+    jDeployedStmtDigestInput zeroDig ≠ jDeployedStmtDigestInput (digOfBytes jP0SampleBindingBytes) := by
+  intro h
+  have h45 := congrArg (fun l : List UInt8 => l[45]?) h
+  have hdom : jP0StmtDigestDomainBytes.length = 45 := by decide
+  have hz : (jDeployedStmtDigestInput zeroDig)[45]? = some 0 := by
+    unfold jDeployedStmtDigestInput
+    rw [List.append_assoc, List.getElem?_append_right (by omega), hdom, Nat.sub_self,
+      List.getElem?_append_left (by simp [List.Vector.toList_length])]
+    decide
+  have hs : (jDeployedStmtDigestInput (digOfBytes jP0SampleBindingBytes))[45]? = some 0x2b := by
+    unfold jDeployedStmtDigestInput
+    rw [List.append_assoc, List.getElem?_append_right (by omega), hdom, Nat.sub_self,
+      List.getElem?_append_left (by simp [List.Vector.toList_length])]
+    decide
+  rw [hz, hs] at h45
+  exact absurd h45 (by decide)
+
+/-- Constant-byte inequality on the exported Rust constant `jP0StmtDigestAtZeroBindingBytes`: it differs from
+`zeroDig`. This is a fact about the exported constant bytes in `JDeployedConstsJ`, NOT a kernel proof about
+`jDeployedStatementDigest`. -/
+theorem exportedZeroBindingStmtDigest_ne_zero :
+    digOfBytes jP0StmtDigestAtZeroBindingBytes ≠ zeroDig := by decide
+
+/-- Constant-byte inequality on the exported Rust constant `jP0StmtDigestAtSampleBindingBytes`: it differs from
+`digOfBytes jP0SampleBindingBytes`. This is a fact about the exported constant bytes in `JDeployedConstsJ`, NOT a
+kernel proof about `jDeployedStatementDigest`. -/
+theorem exportedSampleBindingStmtDigest_ne_sample :
+    digOfBytes jP0StmtDigestAtSampleBindingBytes ≠ digOfBytes jP0SampleBindingBytes := by decide
+
+/-- Constant-byte inequality on the exported Rust constants: `jP0StmtDigestAtZeroBindingBytes` differs from
+`jP0StmtDigestAtSampleBindingBytes`. This is a fact about the exported constant bytes in `JDeployedConstsJ`, NOT a
+kernel proof about `jDeployedStatementDigest`. -/
+theorem exportedZeroBindingStmtDigest_ne_sampleDigest :
+    digOfBytes jP0StmtDigestAtZeroBindingBytes ≠ digOfBytes jP0StmtDigestAtSampleBindingBytes := by decide
+
+/-- Conditional lemma: any function `sd : Dig → Dig` whose value at `zeroDig` equals the exported constant
+`digOfBytes jP0StmtDigestAtZeroBindingBytes` is not `id`. The hypothesis `h` is NOT discharged in Lean's kernel for
+`jDeployedStatementDigest`; it is checked outside the kernel via `lean --run` by
+`scripts/zk60_check_j_prod_stmt_digest.py`. -/
+theorem stmtDigest_ne_id_of_zero_eq {sd : Dig → Dig}
+    (h : sd zeroDig = digOfBytes jP0StmtDigestAtZeroBindingBytes) : sd ≠ id := by
+  intro hid
+  rw [hid] at h
+  exact exportedZeroBindingStmtDigest_ne_zero h.symm
+
+/-- **The deployed joint-boundary statement digest** (`joint_boundary.rs::statement_digest` at `JointConfig::SHIELD_3B`,
+`scale = 0`), computed by `ZK60.Exec.blake3H` on `jDeployedStmtDigestInput`. Because `decide +kernel` on
+`ZK60.Exec.blake3H` over the 2,361-byte input does not finish within 200 s, byte-for-byte agreement with
+`jP0StmtDigestAtZeroBindingBytes`, `jP0StmtDigestAtSampleBindingBytes`, and
+`results/zk60_claude_d113_prof_20261217/j_v2prod_config.json` is verified outside Lean's kernel via `lean --run` by the
+committed script `scripts/zk60_check_j_prod_stmt_digest.py`. No kernel theorem here proves that
+`jDeployedStatementDigest` itself is non-identity or separating. -/
+def jDeployedStatementDigest (binding : Dig) : Dig :=
+  blake3H ⟨none, jDeployedStmtDigestInput binding⟩
+
+/-- Replace `P₀.statementDigest` in any deployed configuration `cfg` with an arbitrary `sd : Dig → Dig`, rebuilding the
+trivial `ready := True` local readiness cover on the updated instance. -/
+def withStatementDigest {Hdr PB : Type} {R : ClassifyRunPublicP shieldS0}
+    (sd : Dig → Dig) (cfg : JDeployedConfigS Hdr PB Unit R) :
+    JDeployedConfigS Hdr PB Unit R where
+  P₀ := { cfg.P₀ with statementDigest := sd }
+  R₀ := cfg.R₀
+  hStmt₀ := cfg.hStmt₀
+  baseEntry := cfg.baseEntry
+  domain := cfg.domain
+  key := cfg.key
+  hw := cfg.hw
+  hdr := cfg.hdr
+  refusedStmt := cfg.refusedStmt
+  localReadyAt H s c :=
+    { ready := fun _ _ => True
+      events :=
+        [⟨fun ω => ∃ st, planStepR lrV2
+            (shieldPlanRC lrV2
+              { cfg.P₀ with statementDigest := sd, H := H, verdict := s.verdict, tokenRoot := s.inRoot }) c ω st
+            = .error (),
+          ⟨"planStepR refused", fun _ => 1⟩⟩]
+      cover := fun _ st _ herr => ⟨_, List.mem_singleton_self _, st, herr⟩ }
+  hkeys := ⟨cfg.hkeys.stageTag, cfg.hkeys.towerTags, cfg.hkeys.blockKey, cfg.hkeys.jointKey, cfg.hkeys.key⟩
+
+/-- The deployed configuration at any statement-digest map `sd : Dig → Dig`. -/
+def jDeployedConfigSWith (sd : Dig → Dig) (R : ClassifyRunPublicP shieldS0) :
+    JDeployedConfigS Unit Dig Unit R :=
+  withStatementDigest sd (jDeployedConfigS R)
+
+/-- The deployed configuration instantiated at the deployed BLAKE3 statement digest `jDeployedStatementDigest`. -/
+def jDeployedConfigS_deployed (R : ClassifyRunPublicP shieldS0) :
+    JDeployedConfigS Unit Dig Unit R :=
+  jDeployedConfigSWith jDeployedStatementDigest R
+
+/-- The deployed configuration at any header map `hw` and any statement-digest map `sd : Dig → Dig`. -/
+def hdrConfigSWith {Hdr : Type} (sd : Dig → Dig) (hw : Hdr → ClsHdrW) (hdr : Hdr) (R : ClassifyRunPublicP shieldS0) :
+    JDeployedConfigS Hdr Dig Unit R :=
+  withStatementDigest sd (hdrConfigS hw hdr R)
+
+/-- The deployed configuration at any header map `hw`, instantiated at `jDeployedStatementDigest`. -/
+def hdrConfigS_deployed {Hdr : Type} (hw : Hdr → ClsHdrW) (hdr : Hdr) (R : ClassifyRunPublicP shieldS0) :
+    JDeployedConfigS Hdr Dig Unit R :=
+  hdrConfigSWith jDeployedStatementDigest hw hdr R
+
+/-- `JConfigPinsS` does not depend on `statementDigest`: replacing it with any `sd` preserves every pin. -/
+theorem pins_withStatementDigest {Hdr PB : Type} {R : ClassifyRunPublicP shieldS0}
+    (sd : Dig → Dig) {cfg : JDeployedConfigS Hdr PB Unit R}
+    (h : SampleSJ.JConfigPinsS R cfg) : SampleSJ.JConfigPinsS R (withStatementDigest sd cfg) where
+  entryFlags := h.entryFlags
+  keySome := h.keySome
+  inLayout := h.inLayout
+  outLayout := h.outLayout
+  load := h.load
+  layout := h.layout
+  hV := h.hV
+  hInRow := h.hInRow
+  hIoOut := h.hIoOut
+  hOutRow := h.hOutRow
+  hEmbFold := h.hEmbFold
+
+/-- `PubSatS` does not depend on `statementDigest`: replacing it with any `sd` preserves every public premise. -/
+theorem pubSat_withStatementDigest {Hdr PB : Type} {Lq : ℕ} {R : ClassifyRunPublicP shieldS0}
+    (sd : Dig → Dig) {cfg : JDeployedConfigS Hdr PB Unit R}
+    (h : PubSatS Lq R cfg) : PubSatS Lq R (withStatementDigest sd cfg) where
+  hL20 := h.hL20
+  hL64 := h.hL64
+  h64 := h.h64
+  hR := h.hR
+  hRValid := h.hRValid
+  hWeights := h.hWeights
+  hIn := h.hIn
+  hOut := h.hOut
+  hPins := pins_withStatementDigest sd h.hPins
+  hp := h.hp
+  hdom := h.hdom
+  hPV := h.hPV
+  hVV := h.hVV
+  hEF := h.hEF
+  hPv := h.hPv
+  hio := h.hio
+  hK := h.hK
+
 section Sat
 
 variable (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq) (hL64 : Lq < 2 ^ 64) (R : ClassifyRunPublicP shieldS0) (hR : ShieldU1Run R)
@@ -301,6 +492,51 @@ theorem pubSat_allHdr (w : {w : ClsHdrW // InHdrFam w}) :
     PubSatS Lq R (hdrConfigS (fun h : {w : ClsHdrW // InHdrFam w} => h.1) w R) :=
   pubSat_hdr Lq hL20 hL64 R hR hWeights hIn hOut hV _ (fun h => h.2) w
 
+include hL20 hL64 hR hWeights hIn hOut hV in
+/-- `pubSat_of_class` at any statement-digest map `sd : Dig → Dig`. -/
+theorem pubSat_of_class_withDigest (sd : Dig → Dig) : PubSatS Lq R (jDeployedConfigSWith sd R) :=
+  pubSat_withStatementDigest sd (pubSat_of_class Lq hL20 hL64 R hR hWeights hIn hOut hV)
+
+include hL20 hL64 hR hWeights hIn hOut hV in
+/-- `pubSat_of_class` at the deployed BLAKE3 statement digest `jDeployedStatementDigest`. -/
+theorem pubSat_of_class_deployed : PubSatS Lq R (jDeployedConfigS_deployed R) :=
+  pubSat_of_class_withDigest Lq hL20 hL64 R hR hWeights hIn hOut hV jDeployedStatementDigest
+
+include hL20 hL64 hR hWeights hIn hOut hV in
+/-- `pubSat_hdr` at any statement-digest map `sd : Dig → Dig`. -/
+theorem pubSat_hdr_withDigest (sd : Dig → Dig) {Hdr : Type} (hw : Hdr → ClsHdrW) (hf : ∀ h, InHdrFam (hw h))
+    (hdr : Hdr) : PubSatS Lq R (hdrConfigSWith sd hw hdr R) :=
+  pubSat_withStatementDigest sd (pubSat_hdr Lq hL20 hL64 R hR hWeights hIn hOut hV hw hf hdr)
+
+include hL20 hL64 hR hWeights hIn hOut hV in
+/-- `pubSat_hdr` at the deployed BLAKE3 statement digest `jDeployedStatementDigest`. -/
+theorem pubSat_hdr_deployed {Hdr : Type} (hw : Hdr → ClsHdrW) (hf : ∀ h, InHdrFam (hw h)) (hdr : Hdr) :
+    PubSatS Lq R (hdrConfigS_deployed hw hdr R) :=
+  pubSat_hdr_withDigest Lq hL20 hL64 R hR hWeights hIn hOut hV jDeployedStatementDigest hw hf hdr
+
+include hL20 hL64 hWeights in
+/-- `pubSat_of_shape` at any statement-digest map `sd : Dig → Dig`. -/
+theorem pubSat_of_shape_withDigest (sd : Dig → Dig) {p : HdrPol} {n : ℕ} (hS : ProdShape p n R)
+    (hemb : ∀ v i, i16 (R.inp.emb v i)) (hw : ∀ i, |R.out.wΔ i| ≤ 32767) :
+    PubSatS Lq R (jDeployedConfigSWith sd R) :=
+  pubSat_withStatementDigest sd (pubSat_of_shape Lq hL20 hL64 R hWeights hS hemb hw)
+
+include hL20 hL64 hWeights in
+/-- `pubSat_of_shape` at the deployed BLAKE3 statement digest `jDeployedStatementDigest`. -/
+theorem pubSat_of_shape_deployed {p : HdrPol} {n : ℕ} (hS : ProdShape p n R) (hemb : ∀ v i, i16 (R.inp.emb v i))
+    (hw : ∀ i, |R.out.wΔ i| ≤ 32767) : PubSatS Lq R (jDeployedConfigS_deployed R) :=
+  pubSat_of_shape_withDigest Lq hL20 hL64 R hWeights jDeployedStatementDigest hS hemb hw
+
+include hL20 hL64 hR hWeights hIn hOut hV in
+/-- `pubSat_twoHdr` at any statement-digest map `sd : Dig → Dig`. -/
+theorem pubSat_twoHdr_withDigest (sd : Dig → Dig) (b : Bool) : PubSatS Lq R (hdrConfigSWith sd fxTwoHdr b R) :=
+  pubSat_withStatementDigest sd (pubSat_twoHdr Lq hL20 hL64 R hR hWeights hIn hOut hV b)
+
+include hL20 hL64 hR hWeights hIn hOut hV in
+/-- `pubSat_twoHdr` at the deployed BLAKE3 statement digest `jDeployedStatementDigest`. -/
+theorem pubSat_twoHdr_deployed (b : Bool) : PubSatS Lq R (hdrConfigS_deployed fxTwoHdr b R) :=
+  pubSat_twoHdr_withDigest Lq hL20 hL64 R hR hWeights hIn hOut hV jDeployedStatementDigest b
+
 end Sat
 
 /-! ## 3. A concrete run of the production shape, with synthetic weights -/
@@ -346,6 +582,16 @@ theorem prodRunS_pubSat (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq) (hL64 : Lq < 2 ^ 64) :
   pubSat_of_class Lq hL20 hL64 prodRunS prodRunS_shieldU1 prodRunS_weightsValid prodRunS_inValid prodRunS_outValid
     prodRunS_shape.V
 
+/-- Every public premise of the seal at `prodRunS` and any statement-digest map `sd : Dig → Dig`. -/
+theorem prodRunS_pubSat_withDigest (sd : Dig → Dig) (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq) (hL64 : Lq < 2 ^ 64) :
+    PubSatS Lq prodRunS (jDeployedConfigSWith sd prodRunS) :=
+  pubSat_withStatementDigest sd (prodRunS_pubSat Lq hL20 hL64)
+
+/-- Every public premise of the seal at `prodRunS` and the deployed BLAKE3 statement digest `jDeployedStatementDigest`. -/
+theorem prodRunS_pubSat_deployed (Lq : ℕ) (hL20 : 2 ^ 20 ≤ Lq) (hL64 : Lq < 2 ^ 64) :
+    PubSatS Lq prodRunS (jDeployedConfigS_deployed prodRunS) :=
+  prodRunS_pubSat_withDigest jDeployedStatementDigest Lq hL20 hL64
+
 /-- The failure control: `prodRunS` with the final norm's gain `g0 = 128`, one above its class. -/
 def badG0RunS : ClassifyRunPublicP shieldS0 := { prodRunS with out := { prodRunS.out with g0 := 128 } }
 
@@ -362,21 +608,38 @@ theorem badG0RunS_noShape (p : HdrPol) (n : ℕ) : ¬ ProdShape p n badG0RunS :=
 /-! ## Non-vacuity -/
 
 /-- Premise: the run is `prodRunS`. Honest: it has the production shape at `(moderate-sexual, 55)`, it meets every public
-premise of the seal at the deployed configuration and at both headers of the two-header configuration (the exported one
-and the synthetic, length-only one, with this same run), and the two headers differ; failure control: with `g0 = 128` the
-OUT-C class, the shape and the premises refuse it. -/
+premise of the seal for every statement-digest map `sd : Dig → Dig` (including the instance `jDeployedStatementDigest`
+and the legacy `jDeployedConfigS`) and at both headers of the two-header configuration (the exported one and the
+synthetic, length-only one, with this same run), the two headers differ, the framed input `jDeployedStmtDigestInput`
+has length `2,361` and differs on the concrete pair `(zeroDig, digOfBytes jP0SampleBindingBytes)`, and the exported
+constant `jP0StmtDigestAtZeroBindingBytes` is non-zero; failure control: with `g0 = 128` the OUT-C class, the shape and
+the premises refuse it (under both `jDeployedConfigS` and `jDeployedConfigS_deployed`). -/
 def nonVacuitySpec : ZK60.Lib.NonVacuitySpec.{0} where
   Fixture := ClassifyRunPublicP shieldS0
   premises R := R = prodRunS
   honestAccepts R := ProdShape .sexual 55 R ∧ (R.row : ℕ) = 127 ∧ PubSatS (2 ^ 20) R (jDeployedConfigS R)
+    ∧ (∀ sd : Dig → Dig, PubSatS (2 ^ 20) R (jDeployedConfigSWith sd R)
+        ∧ ∀ b : Bool, PubSatS (2 ^ 20) R (hdrConfigSWith sd fxTwoHdr b R))
+    ∧ PubSatS (2 ^ 20) R (jDeployedConfigS_deployed R)
     ∧ (∀ b : Bool, PubSatS (2 ^ 20) R (hdrConfigS fxTwoHdr b R)) ∧ fxTwoHdr true ≠ fxTwoHdr false
+    ∧ (jDeployedStmtDigestInput zeroDig).length = 2361
+    ∧ jDeployedStmtDigestInput zeroDig ≠ jDeployedStmtDigestInput (digOfBytes jP0SampleBindingBytes)
+    ∧ digOfBytes jP0StmtDigestAtZeroBindingBytes ≠ zeroDig
     ∧ ¬ badG0RunS.out.Valid ∧ ¬ ProdShape .sexual 55 badG0RunS
     ∧ ¬ PubSatS (2 ^ 20) badG0RunS (jDeployedConfigS badG0RunS)
+    ∧ ¬ PubSatS (2 ^ 20) badG0RunS (jDeployedConfigS_deployed badG0RunS)
 
 theorem nonVacuity : ZK60.Lib.NonVacuityWitness nonVacuitySpec :=
   ⟨prodRunS, rfl, prodRunS_shape, rfl, prodRunS_pubSat _ le_rfl (by norm_num),
+    fun sd => ⟨prodRunS_pubSat_withDigest sd _ le_rfl (by norm_num),
+      pubSat_twoHdr_withDigest _ le_rfl (by norm_num) prodRunS prodRunS_shieldU1 prodRunS_weightsValid prodRunS_inValid
+        prodRunS_outValid prodRunS_shape.V sd⟩,
+    prodRunS_pubSat_deployed _ le_rfl (by norm_num),
     pubSat_twoHdr _ le_rfl (by norm_num) prodRunS prodRunS_shieldU1 prodRunS_weightsValid prodRunS_inValid
       prodRunS_outValid prodRunS_shape.V,
-    twoHdr_ne, badG0RunS_outInvalid, badG0RunS_noShape _ _, fun h => badG0RunS_outInvalid h.hOut⟩
+    twoHdr_ne, jDeployedStmtDigestInput_length zeroDig, jDeployedStmtDigestInput_zero_ne_sample,
+    exportedZeroBindingStmtDigest_ne_zero,
+    badG0RunS_outInvalid, badG0RunS_noShape _ _, fun h => badG0RunS_outInvalid h.hOut,
+    fun h => badG0RunS_outInvalid h.hOut⟩
 
 end ZK60.Lib.SegmentRun.JPrivacy.ProdShapeS
