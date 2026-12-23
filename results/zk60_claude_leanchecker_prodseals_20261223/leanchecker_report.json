@@ -1,0 +1,21 @@
+{
+  "item": "Independent kernel replay of the J v2 production theorem's closure (D63 statements-doc \u00a75 rows 1 and 6; NEON-25 audit item GAP-06a)",
+  "date_utc": "2026-12-23T07:46:45Z",
+  "verdict": "PASS",
+  "checker": "leanchecker --fresh (Lean 4.34.1 built-in kernel .olean replayer)",
+  "lean_version": "Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)",
+  "target_module": "ZK60Formal.Lib.SegmentRun.JPrivacy.ProdSealS",
+  "covers": "ProdSealS imports ZkDecSeal, so the replay includes jDeployedSUV_productionReadyL15 and its whole transitive import closure",
+  "formal_tree": "formal/ at 6fa3b4b88 (identical to c17f33040: `git diff --stat 6fa3b4b88 c17f33040 -- formal` is empty; worktree clean)",
+  "command": "lake env leanchecker --fresh ZK60Formal.Lib.SegmentRun.JPrivacy.ProdSealS",
+  "guard_run_id": "52d50be4a8d1",
+  "exit_code": 0,
+  "child_wall_seconds": 1265,
+  "peak_rss_gib": 20.04,
+  "output": "none (leanchecker prints nothing on success, as in the 2026-11-29 run of results/zk60_d63_item9_export_u1_20261129/)",
+  "limits": [
+    "leanchecker replays every declaration through Lean's own C++ kernel from a fresh environment; it is not a third-party kernel. No independent implementation (nanoda, lean4lean) has been run.",
+    "It checks that the compiled .olean files are kernel-valid; what the statements mean is unchanged (D114's six limits still apply).",
+    "Not a timing run."
+  ]
+}
