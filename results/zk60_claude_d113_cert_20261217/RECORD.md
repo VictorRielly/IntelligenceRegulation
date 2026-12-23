@@ -163,19 +163,31 @@ Paths under `ops/zkp-mvp/gpu-metal/hashline/src/`, lines at this commit. The Lea
 | `g0 cn ceps tn` | `classify.rs:1112-1114` (g0 1..=127, cn 1..=2^20, ceps 1..=2^40, tn 1..=16) |
 | `win`, `nowrap` | `classify.rs:1125-1130` (limbs from `d*127*32767 + C_MAX + 1`, "wrap the field") |
 
-## Negative controls (`--self-test`, in memory only; layer 0, margin vector, embedding)
+## Negative controls (`--self-test`, in memory only; 17 controls, full output in `selftest.json`)
 
-| control | clause check | digest vs Lean |
-|---|---|---|
-| unmutated layer 0 (baseline) | passes | matches |
-| `wq[0,0] = -128` | **fails** (`BlockPublic.Valid.wq`) | **differs** |
-| `m_q[0] = 2^14 + 1` | **fails** (`BlockPublic.Valid.mq`, `Rust.narrow.m_q`) | **differs** |
-| `wd_t[5,7]` changed by 1 (in range) | passes | **differs** |
-| unmutated margin and embedding | passes | both match |
-| `margin[0] = -32768` | **fails** (`OutCPublic.Valid.w`) | `w_digest` **differs** |
-| one embedding word changed | unaffected | `emb_digest` **differs** |
+Full machine-readable output is recorded in [`selftest.json`](selftest.json) (`schema: zk60-j-prod-cert-selftest/2`, `17/17` `as_expected: true`).
 
-The mutations live in numpy copies; no file is written or opened for writing.
+| # | control | clause check | digest vs Lean |
+|---|---|---|---|
+| 1 | `baseline (layer 0 unmutated)` | passes | matches |
+| 2 | `one int8 weight (wq[0,0]) = -128` | **fails** (`BlockPublic.Valid.wq`) | **differs** |
+| 3 | `one multiplier (m_q[0]) = 2^14 + 1` | **fails** (`BlockPublic.Valid.mq`, `Rust.narrow.m_q`) | **differs** |
+| 4 | `one in-range data byte (wd_t[5,7]) changed by 1` | passes | **differs** |
+| 5 | `baseline token_io` | passes | both match |
+| 6 | `margin[0] = -32768` | **fails** (`OutCPublic.Valid.w`) | `w_digest` **differs** |
+| 7 | `one embedding word changed` | unaffected | `emb_digest` **differs** |
+| 8 | `baseline policies (sexual, violence, hate)` | passes | n/a (Rust policy check) |
+| 9 | `policy sexual (QUERY_SEXUAL[0] = 131072 >= V)` | **fails** (`InPublic.Valid.kap.sexual`, `StageCheckValid.policy_match.sexual`, `InPublic.Valid.kap`) | n/a |
+| 10 | `policy violence (QUERY_VIOLENCE[0] = 131072 >= V)` | **fails** (`InPublic.Valid.kap.violence`, `StageCheckValid.policy_match.violence`, `InPublic.Valid.kap`) | n/a |
+| 11 | `policy hate (QUERY_HATE[0] = 131072 >= V)` | **fails** (`InPublic.Valid.kap.hate`, `StageCheckValid.policy_match.hate`, `InPublic.Valid.kap`) | n/a |
+| 12 | `drop QUERY_HATE from shieldstral_category_policies()` | **fails** (`InPublic.Valid.policies_complete`, `InPublic.Valid.kap.hate`, `InPublic.Valid.ns.hate`, `InPublic.Valid.margin_scale_bits.hate`, `InPublic.Valid.kap`, `InPublic.Valid.ns`) | n/a |
+| 13 | `margin_scale_bits tampered by 1 ULP` | **fails** (`InPublic.Valid.margin_scale_bits.{sexual,violence,hate}`, `InPublic.Valid.kap.{sexual,violence,hate}`, `InPublic.Valid.kap`) | n/a |
+| 14 | `baseline ShieldU1Run (26 layers)` | passes | n/a (export calibration check) |
+| 15 | `ShieldU1Run layer 0 norm_cn_a + 1` | **fails** (`ShieldU1Run.layer_tuple_match`, `ShieldU1Run.all_26_layers_match`) | n/a |
+| 16 | `ShieldU1Run layer 25 sh_ao + 1` | **fails** (`ShieldU1Run.layer_tuple_match`, `ShieldU1Run.all_26_layers_match`) | n/a |
+| 17 | `ShieldU1Run layer 12 fixed norm_tn = 10 (!= 9)` | **fails** (`ShieldU1Run.fixed_constants`) | n/a |
+
+The mutations live in memory (numpy copies, in-memory Rust source text, and in-memory calibration lists); no file is written or opened for writing.
 
 ## Notes for the coordinator
 
