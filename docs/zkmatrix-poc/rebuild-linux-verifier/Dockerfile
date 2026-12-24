@@ -8,8 +8,8 @@ RUN apt-get update && \
     rm -rf /var/lib/apt/lists/*
 
 # Download oven
-ADD --checksum=sha256:b707b53c0c36d2698fc5be80f142638fa522b1a426ebd1e385bf1a0cdff3cd90 --chmod=755 \
-    https://gitlab.com/AOkDac/cakeOS/-/releases/v0.8.4/downloads/oven-v0.8.4-x86_64-linux-musl \
+ADD --checksum=sha256:4bdbbe9627db394ee3156e0cfdae7987acce12b627b20dade5a1019ed343aa21 --chmod=755 \
+    https://gitlab.com/AOkDac/cakeOS/-/releases/v0.8.6/downloads/oven-v0.8.6-x86_64-linux-musl \
     /usr/local/bin/oven
 
 # Copy guide files

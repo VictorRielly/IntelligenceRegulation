@@ -10,7 +10,11 @@ fi
 
 # Work directory check
 WORK="/work/rebuild"
-if [ ! -d /work ] || [ ! -w /work ] || [ -n "$(ls -A /work)" ]; then
+if [ ! -d /work ] || [ ! -r /work ] || [ ! -w /work ] || [ ! -x /work ]; then
+    echo "Error: /work must be a folder that the user checker may read and write." >&2
+    exit 2
+fi
+if [ -n "$(ls -A /work)" ]; then
     echo "Error: /work must be an empty folder. Start with a new one." >&2
     exit 2
 fi
