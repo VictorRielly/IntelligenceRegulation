@@ -15,14 +15,52 @@ print_step() {
 trap 'echo "Error at step: $CURRENT_STEP" >&2; exit 1' ERR
 
 # --- Argument Handling ---
-print_step "Checking the folder name"
 
-if [[ $# -ne 1 ]]; then
+# Handle clean environment restart logic
+# --clean-environment is only for the restart below; typed by hand it skips the cleaning
+if [[ $# -eq 2 && "$1" == "--clean-environment" ]]; then
+    NEW_FOLDER="$2"
+elif [[ $# -ne 1 || "$1" == "--clean-environment" ]]; then
     echo "Usage: $0 NEW_FOLDER" >&2
     exit 2
+else
+    NEW_FOLDER="$1"
+    
+    # Resolve script path for exec
+    unset CDPATH
+    SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+    SCRIPT_PATH="$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")"
+    
+    # Build environment array for clean start
+    CLEAN_ENV=()
+    CLEAN_ENV+=("PATH=$PATH")
+    CLEAN_ENV+=("HOME=${HOME:-/}")
+    if [[ -n "${TMPDIR:-}" ]]; then
+        CLEAN_ENV+=("TMPDIR=$TMPDIR")
+    fi
+    CLEAN_ENV+=("LANG=C")
+    
+    # git reads its certificate file only from its own variable
+    if [[ -z "${GIT_SSL_CAINFO:-}" ]]; then
+        if [[ -n "${CURL_CA_BUNDLE:-}" ]]; then
+            GIT_SSL_CAINFO="$CURL_CA_BUNDLE"
+        elif [[ -n "${SSL_CERT_FILE:-}" ]]; then
+            GIT_SSL_CAINFO="$SSL_CERT_FILE"
+        fi
+    fi
+
+    # Add proxy and SSL vars if set
+    for var in https_proxy HTTPS_PROXY http_proxy HTTP_PROXY all_proxy ALL_PROXY no_proxy NO_PROXY SSL_CERT_FILE SSL_CERT_DIR CURL_CA_BUNDLE GIT_SSL_CAINFO; do
+        if [[ -n "${!var:-}" ]]; then
+            CLEAN_ENV+=("$var=${!var}")
+        fi
+    done
+    
+    # Restart with clean environment
+    exec env -i "${CLEAN_ENV[@]}" "$BASH" --noprofile --norc "$SCRIPT_PATH" --clean-environment "$NEW_FOLDER"
 fi
 
-NEW_FOLDER="$1"
+print_step "Checking the folder name"
 
 # Check for spaces in path (refuse)
 if [[ "$NEW_FOLDER" == *" "* ]]; then
@@ -52,6 +90,12 @@ fi
 REAL_PARENT="$(cd -- "$PARENT_DIR" && pwd -P)"
 NEW_FOLDER="${REAL_PARENT}/$(basename "$NEW_FOLDER")"
 
+# Check the full path too: the current folder or a link may have added other characters
+if ! [[ "$NEW_FOLDER" =~ ^[a-zA-Z0-9/._-]+$ ]]; then
+    echo "Error: Full path $NEW_FOLDER contains invalid characters. Only letters, digits, /, ., _ and - are allowed." >&2
+    exit 2
+fi
+
 if [[ -e "$NEW_FOLDER" ]]; then
     echo "Error: $NEW_FOLDER already exists. Refusing to proceed." >&2
     exit 1
@@ -79,6 +123,30 @@ done
 
 if [[ ${#MISSING_CMDS[@]} -gt 0 ]]; then
     echo "Error: Missing commands: ${MISSING_CMDS[*]}" >&2
+    exit 1
+fi
+
+# Make sure that these programs start in the clean environment
+for prog in git curl tar bwrap xz zstd sha256sum awk; do
+    if [[ "$prog" == "awk" ]]; then
+        if ! "$prog" 'BEGIN{}' &>/dev/null; then
+            echo "Error: $prog does not start in a clean environment." >&2
+            echo "If it is a wrapper that needs its own variables, put the real program first in PATH." >&2
+            exit 1
+        fi
+    else
+        if ! "$prog" --version &>/dev/null; then
+            echo "Error: $prog does not start in a clean environment." >&2
+            echo "If it is a wrapper that needs its own variables, put the real program first in PATH." >&2
+            exit 1
+        fi
+    fi
+done
+
+# Check bwrap version
+BWRAP_HELP=$(bwrap --help 2>&1 || true)
+if [[ "$BWRAP_HELP" != *"--clearenv"* ]]; then
+    echo "Error: A newer bubblewrap (0.5 or newer) is needed." >&2
     exit 1
 fi
 
@@ -133,7 +201,7 @@ mkdir -- "$NEW_FOLDER"
 REAL_NEW_FOLDER="$(cd -- "$NEW_FOLDER" && pwd -P)"
 NEW_FOLDER="$REAL_NEW_FOLDER"
 
-mkdir -p -- "$NEW_FOLDER/out/home" "$NEW_FOLDER/cargo" "$NEW_FOLDER/rust" "$NEW_FOLDER/downloads"
+mkdir -p -- "$NEW_FOLDER/out/home" "$NEW_FOLDER/.home" "$NEW_FOLDER/cargo" "$NEW_FOLDER/rust" "$NEW_FOLDER/downloads"
 
 export HOME="$NEW_FOLDER/out/home"
 export TMPDIR="$NEW_FOLDER/out/tmp-build"
@@ -201,7 +269,10 @@ curl -q \
     --retry 5 \
     --retry-delay 3 \
     --proto "=https" \
-    --tlsv1.2
+    --tlsv1.2 \
+    --connect-timeout 30 \
+    --speed-limit 1000 \
+    --speed-time 60
 
 rm -f "$CURL_CONFIG"
 
@@ -220,6 +291,9 @@ RUST_DEST="$DOWNLOADS_DIR/$RUST_FILE"
 
 # Use -q as first arg to ignore user config
 curl -q -fsSL --retry 3 --retry-delay 5 --proto '=https' --tlsv1.2 \
+   --connect-timeout 30 \
+   --speed-limit 1000 \
+   --speed-time 60 \
    -o "$RUST_DEST" "$RUST_URL"
 
 print_step "Verifying Rust hash"
@@ -243,14 +317,19 @@ cd -- "$GIT_TEMP"
 export GIT_CONFIG_SYSTEM=/dev/null
 export GIT_CONFIG_GLOBAL=/dev/null
 export GIT_TERMINAL_PROMPT=0
+export GIT_ATTR_NOSYSTEM=1
+export GIT_HTTP_LOW_SPEED_LIMIT=1000
+export GIT_HTTP_LOW_SPEED_TIME=60
 
 git init -q -b main
+git config core.attributesFile /dev/null
+git config core.hooksPath /dev/null
 git remote add origin https://github.com/VictorRielly/IntelligenceRegulation.git
-git fetch --depth 1 --filter=blob:none origin b0a60c2b4f02534110c73d4d2f95c60e983e3058
+git fetch --depth 1 --filter=blob:none origin 2cf21334f0ab1243c196661edd4d1d35d3377616
 
 FETCHED_COMMIT=$(git rev-parse FETCH_HEAD)
 
-if [[ "$FETCHED_COMMIT" != "b0a60c2b4f02534110c73d4d2f95c60e983e3058" ]]; then
+if [[ "$FETCHED_COMMIT" != "2cf21334f0ab1243c196661edd4d1d35d3377616" ]]; then
     echo "Error: Fetched commit ID mismatch." >&2
     exit 1
 fi
@@ -322,7 +401,7 @@ tar -xJf "$RUST_DEST" -C "$RUST_UNPACK"
 
 env -i \
     PATH="$PATH" \
-    HOME="$HOME" \
+    HOME="$NEW_FOLDER/.home" \
     TMPDIR="$TMPDIR" \
     LANG=C \
     "$RUST_UNPACK"/rust-1.96.0-x86_64-unknown-linux-gnu/install.sh \
@@ -372,12 +451,10 @@ mkdir -p -- "$CARGO_HOME"
 export CARGO_HOME
 export PATH="$RUST_INSTALL_DIR/bin:$PATH"
 
-cd -- "$OUT_DIR"
-
 # Prepare env array for cargo fetch
 FETCH_ENV_ARGS=()
 FETCH_ENV_ARGS+=("PATH=$PATH")
-FETCH_ENV_ARGS+=("HOME=$HOME")
+FETCH_ENV_ARGS+=("HOME=$NEW_FOLDER/.home")
 FETCH_ENV_ARGS+=("TMPDIR=$TMPDIR")
 FETCH_ENV_ARGS+=("CARGO_HOME=$CARGO_HOME")
 FETCH_ENV_ARGS+=("LANG=C")
@@ -389,10 +466,24 @@ for var in https_proxy HTTPS_PROXY http_proxy HTTP_PROXY all_proxy ALL_PROXY no_
     fi
 done
 
-env -i "${FETCH_ENV_ARGS[@]}" cargo fetch --locked --target x86_64-unknown-linux-gnu
+if [[ -n "${GIT_SSL_CAINFO:-}" ]]; then
+    FETCH_ENV_ARGS+=("CARGO_HTTP_CAINFO=$GIT_SSL_CAINFO")
+fi
+
+# Run cargo fetch from / so that no settings of parent folders are read
+(
+    cd /
+    env -i "${FETCH_ENV_ARGS[@]}" cargo fetch --locked --target x86_64-unknown-linux-gnu --manifest-path "$WORKSPACE_CARGO"
+)
 
 # --- Step 10/11: Build inside bwrap ---
 print_step "Building verifier in sandbox"
+
+# Check for old program artifacts
+if [[ -e "$OUT_DIR/bin" || -L "$OUT_DIR/bin" || -e "$OUT_DIR/.binaries" || -L "$OUT_DIR/.binaries" || -e "$OUT_DIR/target" || -L "$OUT_DIR/target" ]]; then
+    echo "Error: out/bin, out/.binaries, or out/target already exists. Refusing to proceed." >&2
+    exit 1
+fi
 
 HOME_DIR="$OUT_DIR/home"
 mkdir -p -- "$HOME_DIR"
@@ -403,7 +494,7 @@ cat > "$INNER_SCRIPT" <<'INNER_EOF'
 set -e
 
 NEW_FOLDER="$1"
-export SOURCE_DATE_EPOCH=1798039110
+export SOURCE_DATE_EPOCH=1798133294
 export ZERO_AR_DATE=1
 export CARGO_INCREMENTAL=0
 export CARGO_TARGET_DIR="$NEW_FOLDER/out/target"
@@ -440,7 +531,14 @@ STAGED="$NEW_FOLDER/out/.binaries"
 mkdir -p -- "$STAGED"
 cp -- "$CARGO_TARGET_DIR/release/examples/zk60_classify" "$STAGED/verifier"
 chmod 755 "$STAGED/verifier"
-mv -- "$STAGED" "$NEW_FOLDER/out/bin"
+
+# Check if out/bin exists before moving
+if [[ -e "$NEW_FOLDER/out/bin" || -L "$NEW_FOLDER/out/bin" ]]; then
+    echo "Error: out/bin already exists in inner script." >&2
+    exit 1
+fi
+
+mv -T -- "$STAGED" "$NEW_FOLDER/out/bin"
 
 echo "Build finished successfully."
 INNER_EOF
@@ -478,10 +576,10 @@ if [[ ! -f "$BUILT_BIN" ]]; then
 fi
 
 BUILT_SHA=$(sha256sum "$BUILT_BIN" | awk '{print $1}')
-EXPECTED_SHA="e2ea73cda22ff4d90b1755f14ac33a1a5c464013d47ee02256d786bd86f0d539"
+EXPECTED_SHA="146630343e24ffc98bb8b3ccc344d74e42f9727c5fc8389905a961771e92c599"
 
 if [[ "$BUILT_SHA" == "$EXPECTED_SHA" ]]; then
-    echo "SAME hash $BUILT_SHA commit b0a60c2b4f02534110c73d4d2f95c60e983e3058 file $BUILT_BIN"
+    echo "SAME hash $BUILT_SHA commit 2cf21334f0ab1243c196661edd4d1d35d3377616 file $BUILT_BIN"
     exit 0
 else
     echo "DIFFERENT built $BUILT_SHA expected $EXPECTED_SHA"
