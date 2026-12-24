@@ -7,6 +7,7 @@ Our Linux verifier (x86-64, the example program `zk60_classify`) is built from t
 ## You need
 - A computer with 64-bit Intel or AMD Linux, about 4 GB of free memory, 3 GB of free disk space and an internet connection.
 - These programs: `bwrap` (package bubblewrap, 0.5 or newer), `curl`, `git` (2.35 or newer), `tar`, `xz`, `zstd`, `awk`, `sha256sum`. No administrator rights and no graphics card.
+- If you have Docker, you need none of these programs: see [DOCKER.md](DOCKER.md).
 
 ## Do this
 1. If you have a copy of the verifier, run `sha256sum` on it. It must show the number above. This guide belongs to commit `2cf21334f`; a copy built from an earlier commit shows another number.
@@ -31,4 +32,4 @@ This version: on one computer with Arch Linux, and there also in a container wit
 The version before this one could write outside its folder when it was started with unusual settings or from a folder with unusual characters in its name. In an ordinary shell it did not. If you use an old copy, take this one instead.
 
 ## If it stops
-The last lines name the step. A download that stands still is given up after about a minute. Packages and Rust are tried again a few times, so this can take about ten minutes; the source is not tried again. The folder stays, so you can look. Start again with a new folder name. If the box cannot start ("Creating new namespace failed" or "setting up uid map"), your Linux forbids closed boxes for ordinary users; some Ubuntu versions do this by default. Use another Linux computer, or ask its administrator.
+The last lines name the step. A download that stands still is given up after about a minute. Packages and Rust are tried again a few times, so this can take about ten minutes; the source is not tried again. The folder stays, so you can look. Start again with a new folder name. If the box cannot start ("Creating new namespace failed" or "setting up uid map"), your Linux forbids closed boxes for ordinary users; some Ubuntu versions do this by default. Use Docker ([DOCKER.md](DOCKER.md)), another Linux computer, or ask its administrator.
