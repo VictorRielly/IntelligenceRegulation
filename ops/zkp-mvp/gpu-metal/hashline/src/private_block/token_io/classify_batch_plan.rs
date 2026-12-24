@@ -65,7 +65,13 @@ fn new_path(p: &Path) -> Result<PathBuf, String> {
 }
 
 pub(super) fn sibling(p: &Path, suffix: &str) -> PathBuf {
-    let mut s = p.as_os_str().to_owned();
+    use std::ffi::OsString;
+    use std::os::unix::ffi::{OsStrExt, OsStringExt};
+    let mut bytes = p.as_os_str().as_bytes().to_vec();
+    while bytes.len() > 1 && bytes.last() == Some(&b'/') {
+        bytes.pop();
+    }
+    let mut s = OsString::from_vec(bytes);
     s.push(suffix);
     PathBuf::from(s)
 }
@@ -132,6 +138,16 @@ mod tests {
         }
     }
     impl Drop for Fixture { fn drop(&mut self) { std::fs::remove_dir_all(&self.root).unwrap(); } }
+    #[test]
+    fn a_slash_at_the_end_of_a_name_does_not_change_its_sibling() {
+        use std::os::unix::ffi::OsStrExt;
+        for (name, want) in [("/a/b", "/a/b.x"), ("/a/b/", "/a/b.x"), ("b///", "b.x"), ("/", "/.x"), ("a/b.c/", "a/b.c.x")] {
+            assert_eq!(sibling(Path::new(name), ".x").as_os_str(), want, "{name}");
+        }
+        let raw = Path::new(std::ffi::OsStr::from_bytes(b"/a/\xff\xfe/"));
+        assert_eq!(sibling(raw, ".x").as_os_str().as_bytes(), b"/a/\xff\xfe.x");
+    }
+
     #[test] fn complete_plan_creates_nothing() {
         let mut f = Fixture::new(); f.check().unwrap();
         assert!(f.rows.iter().all(|r| !r.out.exists() && !r.owner.exists()));

@@ -211,7 +211,7 @@ fn a24_check_serve_verifies_publishes_owner_checks_and_labels_one_category() {
     }
     let again = served(&j, "again");
     assert_eq!(status(again), "checked");
-    assert!(again.get("events").unwrap().arr().unwrap().iter().any(|e| e.str().unwrap().contains("an earlier verifier (re-checked byte for byte)")));
+    assert!(again.get("events").unwrap().arr().unwrap().iter().any(|e| e.str().unwrap().contains("a statement that was already there")));
     eprintln!("A24 | check-serve: both chunks verified once each, published, owner-checked, labelled; a second check re-checks the published statements");
 }
 

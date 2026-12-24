@@ -197,7 +197,13 @@ fn label_of<'a>(f: &'a [(String, String)]) -> Result<&'a str, String> {
 }
 
 fn sibling(out: &Path, suffix: &str) -> PathBuf {
-    let mut s = out.as_os_str().to_owned();
+    use std::ffi::OsString;
+    use std::os::unix::ffi::{OsStrExt, OsStringExt};
+    let mut bytes = out.as_os_str().as_bytes().to_vec();
+    while bytes.len() > 1 && bytes.last() == Some(&b'/') {
+        bytes.pop();
+    }
+    let mut s = OsString::from_vec(bytes);
     s.push(suffix);
     PathBuf::from(s)
 }
@@ -1305,6 +1311,8 @@ pub(super) fn door(f: &[(String, String)], art: &Path) -> Result<DoorPassed, Str
     let policy = policy_by_id(need(f, "--policy")?)?;
     let tables = super::classify_tied::load_tied_classifier_tables(&p, &export, Path::new(need(f, "--tables")?), &policy)?;
     cli_phase("verify", "tied classifier tables (re-derived from the pinned checkpoint)", &mut tp);
+    // clear stale writing dirs after export, bits and identity checks
+    clear_stale_writing_dirs(&art)?;
     let (st, segs, published) = door_statement(&p, &tables, &policy, label, &art, &mut tp)?;
     Ok(DoorPassed { st, p, tables, segs, label: label.to_string(), min_bits, published })
 }
@@ -1364,8 +1372,6 @@ pub fn classify_verify_command(args: &[String]) -> i32 {
 
 fn verify_inner(f: &[(String, String)]) -> Result<(), String> {
     let art = PathBuf::from(need(f, "--artifact")?);
-    // a killed verifier's writing directory
-    clear_stale_writing_dirs(&art)?;
     let c = check_run(f, &art)?;
     if !c.published {
         // publish the verifier's own statement (written aside, renamed in),
@@ -1386,7 +1392,7 @@ fn verify_inner(f: &[(String, String)]) -> Result<(), String> {
         js(&hex(&c.st.in_root())),
         c.verify_s,
         c.st.whole_run().floor_bits,
-        js(if c.published { "an earlier verifier (re-checked byte for byte)" } else { "this verifier" })
+        js(if c.published { "a statement that was already there (re-checked byte for byte)" } else { "this verifier" })
     );
     Ok(())
 }
@@ -1460,10 +1466,17 @@ fn expect_total_of(f: &[(String, String)]) -> Result<usize, String> {
 fn label_inner(f: &[(String, String)]) -> Result<(), String> {
     // the post's own count first: no run is read without it
     let expect_total = expect_total_of(f)?;
-    let runs: Vec<PathBuf> = need(f, "--runs")?.split(',').filter(|x| !x.is_empty()).map(PathBuf::from).collect();
-    if runs.is_empty() {
+    let runs_str = need(f, "--runs")?;
+    if runs_str.is_empty() {
         return Err("--runs: no chunk run".into());
     }
+    let runs: Vec<PathBuf> = runs_str.split(',').map(|x| {
+        if x.is_empty() {
+            Err("--runs: empty item in comma-separated list".to_string())
+        } else {
+            Ok(PathBuf::from(x))
+        }
+    }).collect::<Result<Vec<_>, _>>()?;
     let mut seen: Vec<(ChunkRef, u8, String, Digest)> = Vec::with_capacity(runs.len());
     for r in &runs {
         let c = check_run(f, r).map_err(|e| format!("chunk run {}: {e}", r.display()))?;

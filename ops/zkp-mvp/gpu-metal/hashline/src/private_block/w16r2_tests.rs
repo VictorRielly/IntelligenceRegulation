@@ -2963,6 +2963,9 @@ fn w16r2_accounting_inputs_are_printed_from_the_code() {
             if sh.tokens == 128 {
                 assert_eq!((lookup_words, exp, act, range_entries), (32_276_480, 524_288, 2_097_152, 110_772), "{}: the lookup counts are not the W16 review's", sh.name);
             }
+            // the statement's LogUp term is `N + 4 T_d - 1`, the range tables included
+            let t_d = 512 + 4 * 4096 + range_entries;
+            assert_eq!(super::token_io::run::r13_block_logup_numerator(&sh), Some((lookup_words + exp + act + 4 * t_d - 1) as u128), "{}: the LogUp numerator", sh.name);
             eprintln!(
                 "W16R2-ACCOUNTING {{\"name\":\"{}\",\"profile\":\"{}\",\"tokens\":{},\"regime\":\"{:?}\",\"log_cols\":{},\"n\":{n},\"inv_rate\":{},\"N\":{nn},\"Q\":{},\"q_pad\":{},\"K\":{k},\"e_unique\":{},\"endpoint_log_n\":{},\"endpoint_inv_rate\":{},\"a_rows\":{},\"h_rows\":{},\"endpoint_rows\":{},\"m_rows\":{},\"mask_log_dom\":{},\"mask_log_msg\":{},\"mask_q\":{},\"lookup_words\":{lookup_words},\"exp_queries\":{exp},\"act_queries\":{act},\"range_families\":{:?},\"range_entries\":{range_entries},\"slots\":{},\"sumcheck_main_ext_degree\":{sc},\"zerocheck_allowance\":{zc},\"column_log2\":{col:.4},\"endpoint_column_log2\":{ecol:.4},\"receipt_bytes_counted\":{}}}",
                 sh.name,

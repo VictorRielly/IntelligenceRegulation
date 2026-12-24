@@ -147,7 +147,13 @@ fn unverified_dir(out: &Path) -> PathBuf {
 }
 
 fn sibling(out: &Path, suffix: &str) -> PathBuf {
-    let mut s = out.as_os_str().to_owned();
+    use std::ffi::OsString;
+    use std::os::unix::ffi::{OsStrExt, OsStringExt};
+    let mut bytes = out.as_os_str().as_bytes().to_vec();
+    while bytes.len() > 1 && bytes.last() == Some(&b'/') {
+        bytes.pop();
+    }
+    let mut s = OsString::from_vec(bytes);
     s.push(suffix);
     PathBuf::from(s)
 }
@@ -295,9 +301,12 @@ impl SeqIn {
 pub(super) fn read_prompt_file(path: &str) -> Result<Vec<u64>, String> {
     let text = if path == "-" {
         use std::io::Read;
-        let mut t = String::new();
-        std::io::stdin().take(MAX_STATEMENT_BYTES).read_to_string(&mut t).map_err(|e| format!("--prompt-file -: {e}"))?;
-        t
+        let mut buf = Vec::new();
+        let bytes_read = std::io::stdin().take(MAX_STATEMENT_BYTES as u64 + 1).read_to_end(&mut buf).map_err(|e| format!("--prompt-file -: {e}"))?;
+        if bytes_read > MAX_STATEMENT_BYTES as usize {
+            return Err(format!("--prompt-file -: exceeds limit of {MAX_STATEMENT_BYTES} bytes"));
+        }
+        String::from_utf8(buf).map_err(|_| format!("--prompt-file -: not text"))?
     } else {
         use std::os::unix::fs::PermissionsExt;
         let p = Path::new(path);

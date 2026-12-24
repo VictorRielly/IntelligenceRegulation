@@ -181,7 +181,7 @@ pub(crate) fn block_logup_size(sh: &Shape) -> (u128, u128) {
 ///   extent (`lookups_per_position` already returns R13's counts at an R13
 ///   shape), plus the `Dd` domain's at a DD shape, plus `|S|` exp queries,
 ///   `|F|` ACT3 queries and, at a DD shape, `|S|` DD tuple queries;
-/// * `T_d` = 256 (`U8`) + 256 (exp) + 4096·G (ACT3) (+ `|Dd|` under DD),
+/// * `T_d` = 256 (`U8`) + 256 (exp) + 4096·G (ACT3) (+ `|Dd|` under DD) + Σ 2^w (range),
 ///   charged at the class maximum G = [`R13_MAX_SILU_GROUPS`] (a profile
 ///   constant: the figure does not depend on an export's group count).
 pub(crate) const R13_MAX_SILU_GROUPS: u128 = 4;
@@ -197,7 +197,8 @@ pub(crate) fn r13_block_logup_numerator(sh: &Shape) -> Option<u128> {
         n += sh.lookups_per_position(Dom::Dd) as u128 * sh.size(Dom::Dd) as u128;
     }
     n += sh.size(Dom::S) as u128 + sh.size(Dom::F) as u128 + if dd { sh.size(Dom::S) as u128 } else { 0 };
-    let t_d = 2 * U8_LEN as u128 + 4096 * R13_MAX_SILU_GROUPS + if dd { sh.size(Dom::Dd) as u128 } else { 0 };
+    let range_entries: u128 = sh.range_families().iter().map(|rf| 1u128 << rf.width).sum();
+    let t_d = 2 * U8_LEN as u128 + 4096 * R13_MAX_SILU_GROUPS + if dd { sh.size(Dom::Dd) as u128 } else { 0 } + range_entries;
     Some(n + 4 * t_d - 1)
 }
 

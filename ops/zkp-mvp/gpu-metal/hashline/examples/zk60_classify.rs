@@ -67,9 +67,10 @@
 //! SCOPE: the development rung and (round 16) the R13 Shieldstral T128 / T256
 //! classifier run profiles (T256 is not proved on the 8 GB laptop);
 //! public-row variant; NO privacy acceptance, NO classifier-quality claim. JSON lines
-//! on stdout; exit 0 = done, 1 = refused, 2 = bad arguments. The frozen
-//! next-token CLI (`zk60_token_io`) is a separate binary and is unchanged.
-
+//! on stdout; exit 0 = done, 1 = refused (bad input, missing options, or
+//! unusable values, flagged), 2 = bad arguments (unknown, duplicate, or missing
+//! value). The frozen next-token CLI (`zk60_token_io`) is a separate binary and
+//! is unchanged.
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let code = match args.first().map(String::as_str) {

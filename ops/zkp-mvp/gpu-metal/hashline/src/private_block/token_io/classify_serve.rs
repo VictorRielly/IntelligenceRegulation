@@ -814,7 +814,7 @@ fn check_one(srv: &CheckServer, req: &CheckRequest) -> Result<f64, String> {
             js(&hex(&st.in_root())),
             verify_s,
             st.whole_run().floor_bits,
-            js(if published { "an earlier verifier (re-checked byte for byte)" } else { "this verifier" })
+            js(if published { "a statement that was already there (re-checked byte for byte)" } else { "this verifier" })
         ));
         // input-owner: the decommitment against the verified input root, the owner's content
         let dec = Decommitment::from_bytes(&read_regular_file_bounded(decommitment, MAX_DECOMMITMENT_BYTES, false)?)?;

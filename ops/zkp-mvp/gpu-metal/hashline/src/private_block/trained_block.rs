@@ -1677,13 +1677,22 @@ fn context_of(variant: &str, layer: u32, label: &str) -> Result<Digest, String> 
 
 pub(crate) fn flags(args: &[String], allowed: &[&str], switches: &[&str]) -> Result<Vec<(String, String)>, String> {
     let mut out = Vec::new();
+    let mut seen: Vec<String> = Vec::new();
     let mut i = 0;
     while i < args.len() {
         let a = &args[i];
         if switches.contains(&a.as_str()) {
+            if seen.iter().any(|s| s == a) {
+                return Err(format!("`{a}` is given twice"));
+            }
+            seen.push(a.clone());
             out.push((a.clone(), String::new()));
             i += 1;
         } else if allowed.contains(&a.as_str()) {
+            if seen.iter().any(|s| s == a) {
+                return Err(format!("`{a}` is given twice"));
+            }
+            seen.push(a.clone());
             let v = args.get(i + 1).ok_or_else(|| format!("{a} needs a value"))?;
             out.push((a.clone(), v.clone()));
             i += 2;
@@ -4926,6 +4935,9 @@ pub(crate) fn check_statement_dir(dir: &Path, names: &[&str]) -> Result<(), Stri
 /// refusal that names the directory and what to do (remove it by hand).
 #[cfg(target_os = "linux")]
 pub(crate) fn pid_is_alive_or_unknown(pid: u32) -> bool {
+    if pid == 0 {
+        return true;
+    }
     Path::new("/proc").join(pid.to_string()).exists()
 }
 
