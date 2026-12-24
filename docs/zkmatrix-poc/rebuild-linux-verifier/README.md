@@ -25,7 +25,7 @@ It fetches 79 tool packages from the Arch Linux archive, Rust 1.96.0 from its ma
 - It covers the Linux verifier only, not the prover and not the Mac version.
 
 ## Where we tested it
-With the programs of Arch Linux and with those of Ubuntu 24.04, both on one computer with an Arch Linux kernel: the same bytes each time. We have not run it on a second computer. On Google Colab it cannot finish, because Colab forbids closed boxes.
+With the programs of Arch Linux and with those of Ubuntu 24.04, both on one computer with an Arch Linux kernel: the same bytes each time. We have not run the whole script on a second computer. On a Google Colab machine it stops at the closed box, which Colab forbids. We then ran the same build step there with another tool in the box's place (proot 5.5.0, which does not shut off the network), and it gave the same bytes.
 
 ## If it stops
 The last lines name the step. The folder stays, so you can look. Start again with a new folder name. If the box cannot start ("Creating new namespace failed" or "setting up uid map"), your Linux forbids closed boxes for ordinary users; some Ubuntu versions do this by default. Use another Linux computer, or ask its administrator.
