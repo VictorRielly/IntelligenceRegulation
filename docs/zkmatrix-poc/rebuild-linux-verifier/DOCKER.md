@@ -22,7 +22,7 @@ The build should run in a closed box without network. Docker's usual settings do
 - To get the closed box, allow it: `docker run --rm --init --security-opt seccomp=unconfined --security-opt systempaths=unconfined --security-opt apparmor=unconfined verifier-rebuild`. This loosens Docker's walls for this container; do it only on a computer you use for tests.
 
 ## What you trust in addition
-Docker itself, the Ubuntu image (fixed by its number) with Ubuntu's current packages for downloading, unpacking, starting the box and comparing the number, `oven` 0.8.8 (fixed by its number; source: https://gitlab.com/AOkDac/cakeOS), and `proot` 5.5.0, which `oven` fetches and checks. The compiler and its libraries do not come from the image.
+Docker itself, the Ubuntu image (fixed by its number) with Ubuntu's current packages for downloading, unpacking, starting the box and comparing the number, `oven` 0.8.9 (fixed by its number; source: https://gitlab.com/AOkDac/cakeOS), and `proot` 5.5.0, which `oven` fetches and checks. The compiler and its libraries do not come from the image.
 
 ## Tested
-On 2026-12-25 with Docker 29.10.2 on one computer with Arch Linux: with the usual settings the weaker box was taken, with the loosened settings the closed one, a few minutes each. The expected bytes both times. `oven` is now 0.8.8, which carries security repairs; 0.8.4, used at first, was withdrawn by its makers. Not tested: another computer, Ubuntu as the host, Macs with Apple chips, Windows.
+On 2026-12-25 with Docker 29.10.2 on one computer with Arch Linux: with the usual settings the weaker box was taken, with the loosened settings the closed one, a few minutes each. The expected bytes both times. `oven` is now 0.8.9; 0.8.4, used at first, was withdrawn by its makers. Not tested: another computer, Ubuntu as the host, Macs with Apple chips, Windows.
