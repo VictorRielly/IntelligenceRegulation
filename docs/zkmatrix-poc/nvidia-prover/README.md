@@ -31,9 +31,10 @@ A few steps always stay on the processor, because they are too small or their nu
 - On a Tesla T4 (16 GB, a Google Colab machine with 2 processor threads and 12 GB of memory): the tests of all stages compare the card with the processor and find equal results; faults put in on purpose are handled.
 - 16 deliberately broken versions of the code: the tests on the card failed for every one of them.
 - One whole proof for Shieldstral-1.0-3B (128 tokens) with `HL_GPU_REQUIRED=1`. No step was declined. The published checker accepted the receipt on two machines and refused copies with one changed bit.
-- The program used for these runs also held some changes to the processor part that are not in this repository yet.
+- The tests and the whole proof were then repeated on a T4 with exactly the version in this repository, with the same results. Only the broken versions were tried with a program that also held some changes to the processor part that are not in this repository yet.
+- On an RTX 4090 (24 GB, 12 processor threads): three whole proofs with the version in this repository. No step was declined; the published checker accepted all three receipts and refused a copy of each with one changed bit.
 
 ## What is not claimed
-- **No speed.** The whole proof took 8 minutes on that machine. The card was busy 6 % of the time; the two processor threads were the limit.
-- Large cards have not been measured with a whole proof.
+- **No speed.** The whole proof took 8 to 9 minutes on the T4 machine. The card was busy 5 to 6 % of the time there and 10 to 12 % on the RTX 4090: most of the work still waits for the processor.
+- The runs on the RTX 4090 were not made on an otherwise idle machine and differ a lot from each other, so we give no times for it.
 - The build with `gpu-cuda` is another program than the released checker. To rebuild the released checker, see [rebuild-linux-verifier](../rebuild-linux-verifier/README.md).
