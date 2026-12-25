@@ -30,8 +30,9 @@ entry there, where its limits are stated.
     Merkle trees and Fiat–Shamir, LogUp lookups and a masked sumcheck.
   - Exact integer semantics for the model: integer matrix products, lookup tables for the nonlinear functions, and
     exact rounding rules.
-  - Backends: CPU, and Apple Metal (GPU). Every figure below is from one M3 Ultra Mac; a CUDA backend for the
-    current prover is not in this tree.
+  - Backends: CPU, Apple Metal (GPU), and since 2026-12-25 NVIDIA (CUDA) for part of the work, tested for
+    correctness but not tuned ([guide](docs/zkmatrix-poc/nvidia-prover/README.md)). Every figure below is from one
+    M3 Ultra Mac.
 - **The proof profiles**:
   - Registered run profiles at Llama-3-8B, TinyLlama-1.1B and Shieldstral-1.0-3B (classifier) shapes. The app
     runs the classifier profile named W16R2.

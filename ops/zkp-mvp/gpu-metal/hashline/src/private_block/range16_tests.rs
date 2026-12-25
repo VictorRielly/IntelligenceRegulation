@@ -812,7 +812,7 @@ pub(super) fn f3_d_a_direct_quotient_of_2_13_at(profile: &str) {
 /// [A12] dense nonzero committed data of the slot builders' sizes (`A`, `H`,
 /// the two endpoints), from a fixed-seed stream: every word a canonical
 /// nonzero `Fp`, so no table can hide a wrong word behind a zero
-#[cfg(feature = "gpu-metal")]
+#[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
 fn a12_data(sh: &Shape, lay: &Layout) -> [Vec<crate::field::Fp>; 4] {
     use crate::field::{Fp, P};
     let n = lay.n();
@@ -1230,4 +1230,504 @@ fn a14_the_8b_private_slots_tables_equal_under_both_sums() {
     let (tables, words, lazy_tables) = a14_tables_equal_under_both_sums(shape::W16R2_8B_T128_H24, true);
     assert!(lazy_tables > 0, "no 8B private table takes the lazy sum");
     eprintln!("A14-LAZY-8B: {tables} tables ({words} words) of the private slots equal with the lazy sums off and on ({lazy_tables} accumulating one-slice planes)");
+}
+
+/// [NEON-51 Stage 5] End-to-end CUDA Stage 5 verification (sumcheck tables +
+/// generated slot sumcheck rounds) on real J v2 3B Shieldstral
+/// (`W16B6B_SHIELD_T128_H24_V3`) AND `W16R2_RUNG_H24`:
+///   (a) Table-builder parity (`build_tables_device_with` vs `build_tables_at`)
+///       AND full 23-slot real prover `argument_with` GPU vs CPU byte-for-byte
+///       parity (every slot proof, every functional, exact final transcript).
+///   (b) Non-zero CUDA counters (`slots`, `rounds`, `tables`, `pub_gens`).
+///   (c) Fault injection on BOTH table build (`set_tab_fault_for_test`) AND
+///       sumcheck rounds (`set_sc_fault_for_test`): CPU fallback with identical
+///       bytes when `HL_GPU_REQUIRED=0`, fail-closed panic when `HL_GPU_REQUIRED=1`.
+#[cfg(all(test, feature = "gpu-cuda"))]
+pub(crate) fn stage5_cuda_parity_and_faults_for_test() {
+    use super::argument::{
+        argument_with, argument_with_compact_masks, build_tables_at_with, build_tables_device_with,
+        define, resident_compact_rows, set_force_cpu_slots_for_test, CompactSlotMasks, Ctx, Points,
+        ProverData, Side, TABLES_PAR_MIN,
+    };
+    use super::slot_ir::{build_slot_ir, IrPoints};
+    use super::timing::Phases;
+    use crate::field::Fp2;
+    use crate::gpu::{
+        cuda_sumcheck_pub_gen_kinds, cuda_sumcheck_stats, reset_cuda_sumcheck_stats,
+        set_host_tail_for_test, set_sc_fault_for_test, set_sc_round_n_fault_for_test,
+        set_tab_alloc_fault_for_test, set_tab_download_fault_for_test, set_tab_fault_for_test,
+        CudaTables, LocalDeclinesGuard, RequiredGuard,
+    };
+    use crate::private_block::accuracy_tables::silu_table_for;
+    use crate::transcript::Transcript;
+    use zkp_core::rng::ZkRng;
+    use zkp_core::sumcheck::CfsMask;
+
+    let build_profile_case = |profile: &str| -> (Shape, AccuracyPublic, AttentionPublic, FeedForwardPublic) {
+        let mut sh = built(profile);
+        let geometry = Geometry {
+            width: sh.width,
+            query_width: sh.q_width(),
+            kv_width: sh.kv_heads * sh.head_dim,
+            hidden: sh.hidden,
+        };
+        let sequence = |n, max| (0..n).map(|i| 1 + (i % max) as u16).collect();
+        let m = Multipliers {
+            q: sequence(geometry.query_width, 32),
+            k: sequence(geometry.kv_width, 32),
+            v: sequence(geometry.kv_width, 64),
+            o: sequence(geometry.width, 256),
+            g: sequence(geometry.hidden, 64),
+            u: sequence(geometry.hidden, 16),
+            d: sequence(geometry.width, 64),
+        };
+        let reg = sh.accuracy_registry();
+        let groups = vec![
+            Group { e_in: -3, e_out: -11 },
+            Group { e_in: -2, e_out: -11 },
+            Group { e_in: -1, e_out: -9 },
+        ];
+        let tables = groups
+            .iter()
+            .map(|g| silu_table_for(reg, g.e_in, g.e_out, 12).unwrap())
+            .collect();
+        let data = AccuracyPublic::new_with_registry(
+            reg,
+            sh.accuracy_stack(),
+            geometry,
+            sh.accuracy_base(),
+            (-1, -9),
+            m,
+            groups,
+            (0..geometry.hidden).map(|i| i % 3).collect(),
+            tables,
+        )
+        .unwrap();
+        sh = sh.with_accuracy_gate_shift(data.folds().gate.shift).unwrap();
+        let (public, ff, _) = crate::private_block::grow_tests::tame_case(&sh);
+        (sh, data, public, ff)
+    };
+
+    let k = |v: i64| Fp2::from_i64(v);
+    reset_cuda_sumcheck_stats();
+
+    // 1. Real 3B Shieldstral J v2 (`W16B6B_SHIELD_T128_H24_V3`) + W16R2 rung:
+    //    check BOTH table-build parity AND full 23-slot `argument_with` GPU vs CPU parity!
+    let mut used_pub_gen_kinds_3b = [false; 9];
+    for &(profile, label) in &[
+        (shape::W16R2_RUNG_H24, "w16r2-rung"),
+        (shape::W16B6B_SHIELD_T128_H24_V3, "3b-shield-j-v2"),
+    ] {
+        let (sh, data, public, ff) = build_profile_case(profile);
+        let lay = Layout::for_shape(&sh).unwrap();
+        let mut d = a12_data(&sh, &lay);
+        // [CUDA-AUDIT F11] Inject 0 and P-1 edge field values into A and H committed rows.
+        for buf in d.iter_mut().take(2) {
+            if buf.len() >= 16 {
+                buf[0] = Fp::ZERO;
+                buf[1] = Fp(crate::field::P - 1);
+                buf[7] = Fp(crate::field::P - 1);
+                buf[15] = Fp::ZERO;
+            }
+        }
+        let mut mrng = ZkRng::new(0x51_05_0001 ^ (sh.width as u64), b"neon51-stage5-masks");
+        let masks: Vec<CfsMask> = sh
+            .slots()
+            .iter()
+            .map(|&(main, ext, deg)| CfsMask::random(&mut mrng, main + ext, deg))
+            .collect();
+        let mk_pd = || ProverData { data: [&d[0], &d[1], &d[2], &d[3]], masks: &masks };
+        let pd = mk_pd();
+        let ctx = Ctx {
+            accuracy: Some(&data),
+            lay: &lay,
+            public: &public,
+            ff: &ff,
+            alpha: k(7).add(Fp2::U),
+            beta: k(11),
+            g_u8: k(13),
+            g_exp: k(17),
+            g_act: k(19),
+            g_dd: k(23),
+        };
+
+        // (a1) Verify CUDA `build_tables_device_with` word-for-word against host `build_tables_at`
+        //      on every slot (with `resident_compact_rows` active and production `host_fast` /
+        //      `host_fast_w2` enabled, exercising `k_sc_tab_eq`, `k_sc_tab_plane`, and every
+        //      `k_sc_tab_pub_gen` kind used by the shape, including Rope and ConstOne).
+        {
+            struct HostFastGuard(Option<bool>, Option<bool>);
+            impl Drop for HostFastGuard {
+                fn drop(&mut self) {
+                    crate::zk::set_host_fast_for_test(self.0);
+                    crate::zk::set_host_fast_w2_for_test(self.1);
+                }
+            }
+            let _hf_lock = crate::zk::host_fast_test_lock();
+            let _hf_guard = HostFastGuard(
+                crate::zk::set_host_fast_for_test(Some(true)),
+                crate::zk::set_host_fast_w2_for_test(Some(true)),
+            );
+            let _res = resident_compact_rows(&d[0], &d[1]).expect("resident compact rows");
+            let (mut pts, mut ipts) = (Points::default(), IrPoints::default());
+            pts.prove_side = true;
+            pts.pub_gen_prove = true;
+            let mut tr = Transcript::new(profile.as_bytes());
+            let mut tables_checked = 0usize;
+            for slot in 0..sh.n_slots() {
+                let mut twin = Transcript::clone_state(&tr);
+                let ir = build_slot_ir(slot, &ctx, &mut ipts, &mut twin);
+                let mut def = define(slot, &ctx, &mut pts, &mut tr).unwrap();
+                if profile == shape::W16B6B_SHIELD_T128_H24_V3 {
+                    use super::argument::PubGen;
+                    for (_, pg) in &def.pub_gens {
+                        let idx = match pg {
+                            PubGen::BoxSupp { .. } => CudaTables::PUB_GEN_BOX,
+                            PubGen::GroupCol { .. } => CudaTables::PUB_GEN_GROUP_COL,
+                            PubGen::CausalMask { .. } => CudaTables::PUB_GEN_CAUSAL,
+                            PubGen::GammaRepeat { .. } => CudaTables::PUB_GEN_REPEAT,
+                            PubGen::HeadSupp { mode: 0, .. } => CudaTables::PUB_GEN_HEAD_Q,
+                            PubGen::HeadSupp { mode: 1, .. } => CudaTables::PUB_GEN_HEAD_HT,
+                            PubGen::HeadSupp { .. } => CudaTables::PUB_GEN_HEAD_S,
+                            PubGen::Rope(_) => CudaTables::PUB_GEN_ROPE,
+                            PubGen::ConstOne { .. } => CudaTables::PUB_GEN_CONST_ONE,
+                        };
+                        used_pub_gen_kinds_3b[idx as usize] = true;
+                    }
+                }
+                let n = sh.slots()[slot].0;
+                let kt = def.tabs.len();
+                let base: Vec<bool> = match &ir {
+                    Ok(ir) if ir.tables.len() == kt => super::metal_slot::cuda_round_kernels(ir).3,
+                    _ => vec![false; kt],
+                };
+                let mut ct = CudaTables::new(kt, 1usize << n).expect("CudaTables::new");
+                let taken = build_tables_device_with(&def.tabs, &def.pub_gens, n, &pd, &mut ct, &base, false, true)
+                    .unwrap_or_else(|e| panic!("{label} slot {slot} CudaTables build failed: {e}"));
+                assert!(taken, "{label} slot {slot} CudaTables declined");
+                let got = ct.to_vecs();
+                let host = build_tables_at_with(&mut def.tabs, &def.pub_gens, n, &pd, TABLES_PAR_MIN, slot, None);
+                for (ti, (g, h)) in got.iter().zip(host.iter()).enumerate() {
+                    assert_eq!(g, h, "{label} slot {slot} table {ti} CUDA vs CPU mismatch");
+                    tables_checked += 1;
+                }
+            }
+            println!("[NEON-51 Stage 5 tables] {label:<16} {tables_checked} tables across {} slots EQUAL", sh.n_slots());
+        }
+
+        // (a2) Full 23-slot real prover `argument_with`: CPU vs CUDA byte-for-byte parity!
+        let run_arg = |force_cpu: bool| -> (Vec<super::argument::SlotProof>, [u8; 32], f64) {
+            let prev = set_force_cpu_slots_for_test(force_cpu);
+            let t0 = std::time::Instant::now();
+            let _res = if !force_cpu {
+                resident_compact_rows(&d[0], &d[1]).expect("resident compact rows")
+            } else {
+                None
+            };
+            let mut side = Side::Prove { pd: mk_pd(), out: Vec::new() };
+            let mut tr = Transcript::new(b"neon51-stage5-arg");
+            let mut ph = Phases::start();
+            let _acc = argument_with(&mut side, &ctx, &mut tr, &mut ph, None)
+                .unwrap_or_else(|e| panic!("{label} argument_with(cpu={force_cpu}) failed: {e}"));
+            let dt = t0.elapsed().as_secs_f64();
+            set_force_cpu_slots_for_test(prev);
+            let Side::Prove { out, .. } = side else { unreachable!() };
+            (out, tr.state(), dt)
+        };
+
+        let (cpu_out, cpu_tr, cpu_s) = run_arg(true);
+        let tabs_before_arg = cuda_sumcheck_stats().2;
+        let (gpu_out, gpu_tr, gpu_s) = {
+            let _req = RequiredGuard::set(Some(true));
+            let _loc = LocalDeclinesGuard::enter();
+            let r = run_arg(false);
+            assert_eq!(crate::gpu::declines(), 0, "{label}: unexpected GPU decline");
+            r
+        };
+        let tabs_after_arg = cuda_sumcheck_stats().2;
+        // [CUDA-AUDIT F11] Verify device table builds ACTUALLY ran inside `argument_with` (`views = false`),
+        // not silently fallen back to host!
+        assert!(
+            tabs_after_arg > tabs_before_arg,
+            "{label}: expected GPU tables inside argument_with (before={tabs_before_arg}, after={tabs_after_arg})"
+        );
+        assert_eq!(gpu_out.len(), cpu_out.len(), "{label}: slot proof count mismatch");
+        for (si, (g, c)) in gpu_out.iter().zip(cpu_out.iter()).enumerate() {
+            assert_eq!(g.scalar, c.scalar, "{label} slot {si} scalar mismatch");
+            assert_eq!(g.sc.rounds, c.sc.rounds, "{label} slot {si} rounds mismatch");
+            assert_eq!(g.terms, c.terms, "{label} slot {si} terms mismatch");
+        }
+        assert_eq!(gpu_tr, cpu_tr, "{label}: final transcript mismatch");
+        println!(
+            "[NEON-51 Stage 5 arg]    {label:<16} {}/{} slots EQUAL cpu={cpu_s:.3}s gpu={gpu_s:.3}s dev_tabs={} tr={:02x?}",
+            gpu_out.len(),
+            sh.n_slots(),
+            tabs_after_arg - tabs_before_arg,
+            &gpu_tr[..4]
+        );
+        // [CUDA-AUDIT F11] Also test `HL_CUDA_HOST_TAIL=0` (every round + final fold on GPU) on `w16r2-rung`!
+        if profile == shape::W16R2_RUNG_H24 {
+            let prev_tail = set_host_tail_for_test(Some(false));
+            let (nt_out, nt_tr, nt_s) = {
+                let _req = RequiredGuard::set(Some(true));
+                let _loc = LocalDeclinesGuard::enter();
+                let r = run_arg(false);
+                assert_eq!(crate::gpu::declines(), 0, "{label} no-host-tail: unexpected GPU decline");
+                r
+            };
+            set_host_tail_for_test(prev_tail);
+            assert_eq!(nt_tr, cpu_tr, "{label} no-host-tail transcript mismatch");
+            for (si, (g, c)) in nt_out.iter().zip(cpu_out.iter()).enumerate() {
+                assert_eq!(g.sc.rounds, c.sc.rounds, "{label} no-host-tail slot {si} rounds mismatch");
+                assert_eq!(g.terms, c.terms, "{label} no-host-tail slot {si} terms mismatch");
+            }
+            println!("[NEON-51 Stage 5 tail0]  {label:<16} host_tail=0 GPU-only rounds EQUAL ({nt_s:.3}s)");
+        }
+
+        // [CUDA-AUDIT F11] Also test production `/2` `argument_with_compact_masks` (exact /2 A/H slice lengths
+        // + one-use CompactSlotMasks) on `3b-shield-j-v2`, PLUS CUDA-AUDIT F2 live non-resident plane check!
+        if profile == shape::W16B6B_SHIELD_T128_H24_V3 {
+            let aw_len = lay.a_mask_base * lay.n();
+            let hw_len = lay.h_mask_base * lay.n();
+            let aw = &d[0][..aw_len];
+            let hw = &d[1][..hw_len];
+            let a_site_pairs = (lay.a_prox - lay.a_mask_base) / 2;
+            let h_site_pairs = (lay.h_prox - lay.h_mask_base) / 2;
+            let a_mask_vals: Vec<Fp2> = (0..a_site_pairs)
+                .map(|i| Fp2::new(Fp::new(101 + i as u64 * 17), Fp::new(203 + i as u64 * 29)))
+                .collect();
+            let h_mask_vals: Vec<Fp2> = (0..h_site_pairs)
+                .map(|i| Fp2::new(Fp::new(307 + i as u64 * 19), Fp::new(409 + i as u64 * 31)))
+                .collect();
+            let run_compact = |force_cpu: bool, with_residency: bool| -> (Vec<super::argument::SlotProof>, [u8; 32], f64) {
+                let prev = set_force_cpu_slots_for_test(force_cpu);
+                let t0 = std::time::Instant::now();
+                let _res = if !force_cpu && with_residency {
+                    resident_compact_rows(aw, hw).expect("resident compact rows (/2)")
+                } else {
+                    None
+                };
+                let am = CompactSlotMasks::new(lay.a_mask_base, a_mask_vals.clone());
+                let hm = CompactSlotMasks::new(lay.h_mask_base, h_mask_vals.clone());
+                let mut side = Side::Prove {
+                    pd: ProverData { data: [aw, hw, &d[2], &d[3]], masks: &masks },
+                    out: Vec::new(),
+                };
+                let mut tr = Transcript::new(b"neon52-stage5-compact-v2");
+                let mut ph = Phases::start();
+                let res = argument_with_compact_masks(&mut side, &ctx, &mut tr, &mut ph, None, [&am, &hm]);
+                set_force_cpu_slots_for_test(prev);
+                res.unwrap_or_else(|e| panic!("{label} argument_with_compact_masks(cpu={force_cpu}) failed: {e}"));
+                let dt = t0.elapsed().as_secs_f64();
+                let Side::Prove { out, .. } = side else { unreachable!() };
+                (out, tr.state(), dt)
+            };
+            let (c_cpu_out, c_cpu_tr, c_cpu_s) = run_compact(true, false);
+            let ct_before = cuda_sumcheck_stats().2;
+            let (c_gpu_out, c_gpu_tr, c_gpu_s) = {
+                let _req = RequiredGuard::set(Some(true));
+                let _loc = LocalDeclinesGuard::enter();
+                let r = run_compact(false, true);
+                assert_eq!(crate::gpu::declines(), 0, "{label} compact /2: unexpected GPU decline");
+                r
+            };
+            let ct_after = cuda_sumcheck_stats().2;
+            assert!(ct_after > ct_before, "{label} compact /2 must execute GPU table builds");
+            assert_eq!(c_gpu_tr, c_cpu_tr, "{label} compact /2 transcript mismatch");
+            for (si, (g, c)) in c_gpu_out.iter().zip(c_cpu_out.iter()).enumerate() {
+                assert_eq!(g.scalar, c.scalar, "{label} compact /2 slot {si} scalar mismatch");
+                assert_eq!(g.sc.rounds, c.sc.rounds, "{label} compact /2 slot {si} rounds mismatch");
+                assert_eq!(g.terms, c.terms, "{label} compact /2 slot {si} terms mismatch");
+            }
+            println!(
+                "[NEON-52 Stage 5 /2]     {label:<16} argument_with_compact_masks {}/{} slots EQUAL cpu={c_cpu_s:.3}s gpu={c_gpu_s:.3}s dev_tabs={}",
+                c_gpu_out.len(),
+                sh.n_slots(),
+                ct_after - ct_before
+            );
+
+            // [CUDA-AUDIT F2] Non-resident large plane (> 1<<22 words) without `resident_compact_rows`:
+            //   - HL_GPU_REQUIRED=0 -> calls declined() (declines >= 1!) and produces byte-identical CPU fallback;
+            //   - HL_GPU_REQUIRED=1 -> fails closed with HL_GPU_REQUIRED!
+            {
+                let _req = RequiredGuard::set(Some(false));
+                let _loc = LocalDeclinesGuard::enter();
+                let (nr_out, nr_tr, _) = run_compact(false, false);
+                assert_eq!(nr_tr, c_cpu_tr, "F2 non-resident fallback transcript mismatch");
+                for (si, (g, c)) in nr_out.iter().zip(c_cpu_out.iter()).enumerate() {
+                    assert_eq!(g.sc.rounds, c.sc.rounds, "F2 non-resident fallback slot {si} mismatch");
+                }
+                assert!(crate::gpu::declines() >= 1, "F2 VIOLATION: non-resident Ok(false) must increment declines()");
+            }
+            {
+                let _req = RequiredGuard::set(Some(true));
+                let _loc = LocalDeclinesGuard::enter();
+                let pan = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    let _ = run_compact(false, false);
+                }));
+                let msg = pan
+                    .err()
+                    .and_then(|p| {
+                        p.downcast_ref::<String>()
+                            .cloned()
+                            .or_else(|| p.downcast_ref::<&str>().map(|s| s.to_string()))
+                    })
+                    .unwrap_or_default();
+                assert!(
+                    msg.contains("HL_GPU_REQUIRED"),
+                    "F2 VIOLATION: non-resident large plane must fail closed with HL_GPU_REQUIRED, got: {msg:?}"
+                );
+            }
+            println!("[NEON-52 F2 non-res]    {label:<16} non-resident >4M plane declines & fails closed PASS");
+        }
+    }
+
+    let (slots, rounds, tables, pub_gens, fallbacks) = cuda_sumcheck_stats();
+    let pg_kinds = cuda_sumcheck_pub_gen_kinds();
+    println!("[NEON-51 Stage 5 stats] slots={slots} rounds={rounds} tables={tables} pub_gens={pub_gens} kinds={pg_kinds:?} fallbacks={fallbacks}");
+    assert!(
+        slots > 0 && rounds > 0 && tables > 0 && pub_gens > 0,
+        "Stage 5 CUDA counters (incl. pub_gens) must all be non-zero"
+    );
+    let n_used_kinds = used_pub_gen_kinds_3b.iter().filter(|&&b| b).count();
+    assert!(n_used_kinds >= 4, "expected 3B shape to use >= 4 PubGen kinds (got {n_used_kinds})");
+    for kind_idx in 0..9 {
+        if used_pub_gen_kinds_3b[kind_idx] {
+            assert!(
+                pg_kinds[kind_idx] > 0,
+                "Stage 5 PubGen kind {kind_idx} is used by 3B shape but executed 0 times on CUDA (kinds={pg_kinds:?})"
+            );
+        }
+    }
+
+    // (c) Fault injection on BOTH table build (`set_tab_fault_for_test`) AND sumcheck round
+    //     (`set_sc_fault_for_test`) using real `argument_with` on `W16R2_RUNG_H24`:
+    //     required=false -> CPU fallback with byte-identical proof/transcript & declines >= 1;
+    //     required=true  -> panics (fails closed)!
+    let (sh, data, public, ff) = build_profile_case(shape::W16R2_RUNG_H24);
+    let lay = Layout::for_shape(&sh).unwrap();
+    let d = a12_data(&sh, &lay);
+    let mut mrng = ZkRng::new(0x51_05_FA17, b"neon51-stage5-fault-masks");
+    let masks: Vec<CfsMask> = sh
+        .slots()
+        .iter()
+        .map(|&(main, ext, deg)| CfsMask::random(&mut mrng, main + ext, deg))
+        .collect();
+    let mk_pd = || ProverData { data: [&d[0], &d[1], &d[2], &d[3]], masks: &masks };
+    let ctx = Ctx {
+        accuracy: Some(&data),
+        lay: &lay,
+        public: &public,
+        ff: &ff,
+        alpha: k(7).add(Fp2::U),
+        beta: k(11),
+        g_u8: k(13),
+        g_exp: k(17),
+        g_act: k(19),
+        g_dd: k(23),
+    };
+    let prev = set_force_cpu_slots_for_test(true);
+    let mut cpu_side = Side::Prove { pd: mk_pd(), out: Vec::new() };
+    let mut cpu_tr = Transcript::new(b"neon51-stage5-fault");
+    let mut ph_c = Phases::start();
+    argument_with(&mut cpu_side, &ctx, &mut cpu_tr, &mut ph_c, None).unwrap();
+    set_force_cpu_slots_for_test(prev);
+    let Side::Prove { out: ref_out, .. } = cpu_side else { unreachable!() };
+    let ref_tr = cpu_tr.state();
+
+    // (c) Fault injection across ALL Stage 5 fault classes on `W16R2_RUNG_H24`:
+    //     1. table-alloc-fault (CUDA-AUDIT F2: SlotTables::new -> Err)
+    //     2. table-build-fault (build_planned -> Err)
+    //     3. sumcheck-round-fault (cuda_rounds_owned -> Err)
+    //     4. sumcheck-round-plus-download-fault (CUDA-AUDIT F3: cuda_rounds_owned -> Err AND try_to_vecs -> Err -> NO panic!)
+    //     5. mid-kernel-round1-fault (CUDA-AUDIT F11: round 0 + k_sc_mat succeed on GPU, round 1 faults!)
+    #[derive(Clone, Copy)]
+    enum S5FaultKind {
+        TabAlloc,
+        TabBuild,
+        ScEntry,
+        ScPlusDownload,
+        ScMidRound1,
+    }
+    let install_fault = |kind: S5FaultKind, on: bool| {
+        match kind {
+            S5FaultKind::TabAlloc => {
+                set_tab_alloc_fault_for_test(on.then_some("injected Stage 5 tab alloc fault"));
+            }
+            S5FaultKind::TabBuild => {
+                set_tab_fault_for_test(on.then_some("injected Stage 5 table fault"));
+            }
+            S5FaultKind::ScEntry => {
+                set_sc_fault_for_test(on.then_some("injected Stage 5 round fault"));
+            }
+            S5FaultKind::ScPlusDownload => {
+                set_sc_fault_for_test(on.then_some("injected Stage 5 round fault"));
+                set_tab_download_fault_for_test(on.then_some("injected Stage 5 download fault"));
+            }
+            S5FaultKind::ScMidRound1 => {
+                set_sc_round_n_fault_for_test(on.then_some((1, "injected Stage 5 mid-round-1 fault")));
+            }
+        }
+    };
+
+    for &(kind, label, min_declines) in &[
+        (S5FaultKind::TabAlloc, "table-alloc-fault (F2)", 1usize),
+        (S5FaultKind::TabBuild, "table-build-fault", 1),
+        (S5FaultKind::ScEntry, "sumcheck-round-fault", 1),
+        (S5FaultKind::ScPlusDownload, "sumcheck+download-fault (F3)", 2),
+        (S5FaultKind::ScMidRound1, "sumcheck-mid-round1-fault (F11)", 1),
+    ] {
+        let _res_fault = resident_compact_rows(&d[0], &d[1]).expect("resident compact rows for fault test");
+        // required=false -> CPU fallback with identical bytes and zero panics
+        {
+            let _req = RequiredGuard::set(Some(false));
+            let _loc = LocalDeclinesGuard::enter();
+            install_fault(kind, true);
+            let mut side = Side::Prove { pd: mk_pd(), out: Vec::new() };
+            let mut tr = Transcript::new(b"neon51-stage5-fault");
+            let mut ph = Phases::start();
+            let res = argument_with(&mut side, &ctx, &mut tr, &mut ph, None);
+            install_fault(kind, false);
+            res.unwrap_or_else(|e| panic!("Stage 5 {label} fallback failed: {e}"));
+            let Side::Prove { out, .. } = side else { unreachable!() };
+            assert_eq!(tr.state(), ref_tr, "Stage 5 {label} fallback transcript mismatch");
+            for (si, (g, c)) in out.iter().zip(ref_out.iter()).enumerate() {
+                assert_eq!(g.scalar, c.scalar, "Stage 5 {label} slot {si} scalar mismatch");
+                assert_eq!(g.sc.rounds, c.sc.rounds, "Stage 5 {label} slot {si} rounds mismatch");
+                assert_eq!(g.terms, c.terms, "Stage 5 {label} slot {si} terms mismatch");
+            }
+            assert!(
+                crate::gpu::declines() >= min_declines,
+                "Stage 5 {label} must record >= {min_declines} declines (got {})",
+                crate::gpu::declines()
+            );
+        }
+        // required=true -> fails closed with explicit HL_GPU_REQUIRED / fault message
+        {
+            let _req = RequiredGuard::set(Some(true));
+            let _loc = LocalDeclinesGuard::enter();
+            install_fault(kind, true);
+            let res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                let mut side = Side::Prove { pd: mk_pd(), out: Vec::new() };
+                let mut tr = Transcript::new(b"neon51-stage5-fault");
+                let mut ph = Phases::start();
+                argument_with(&mut side, &ctx, &mut tr, &mut ph, None)
+            }));
+            install_fault(kind, false);
+            let failed_closed = match res {
+                Err(payload) => {
+                    let msg = payload
+                        .downcast_ref::<String>()
+                        .map(String::as_str)
+                        .or_else(|| payload.downcast_ref::<&str>().copied())
+                        .unwrap_or("");
+                    msg.contains("HL_GPU_REQUIRED") || msg.contains("injected Stage 5")
+                }
+                Ok(Err(msg)) => msg.contains("HL_GPU_REQUIRED") || msg.contains("injected Stage 5"),
+                Ok(Ok(_)) => false,
+            };
+            assert!(failed_closed, "Stage 5 {label} must fail closed with GPU required/fault error when HL_GPU_REQUIRED=1");
+        }
+    }
+    println!("[NEON-52 Stage 5 faults] tab-alloc(F2) + tab-build + sc-entry + sc+download(F3) + sc-mid-round1(F11) PASS");
 }

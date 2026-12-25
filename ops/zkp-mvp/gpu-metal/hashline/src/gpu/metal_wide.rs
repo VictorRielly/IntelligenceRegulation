@@ -182,6 +182,148 @@ pub fn reset_metal_wide_stats() {
     WIDE_METAL_FALLBACKS.store(0, Ordering::Relaxed);
 }
 
+/// Process-wide dispatch counters for `CudaWideRowEncoder`.
+static WIDE_CUDA_CALLS: AtomicU64 = AtomicU64::new(0);
+static WIDE_CUDA_ROWS: AtomicU64 = AtomicU64::new(0);
+static WIDE_CUDA_WORDS: AtomicU64 = AtomicU64::new(0);
+static WIDE_CUDA_NS: AtomicU64 = AtomicU64::new(0);
+static WIDE_CUDA_CHUNKS: AtomicU64 = AtomicU64::new(0);
+static WIDE_CUDA_FALLBACKS: AtomicU64 = AtomicU64::new(0);
+
+/// Returns `(calls, chunks, rows, words, secs)` executed by [`CudaWideRowEncoder`].
+pub fn cuda_wide_stats() -> (u64, u64, u64, u64, f64) {
+    (
+        WIDE_CUDA_CALLS.load(Ordering::Relaxed),
+        WIDE_CUDA_CHUNKS.load(Ordering::Relaxed),
+        WIDE_CUDA_ROWS.load(Ordering::Relaxed),
+        WIDE_CUDA_WORDS.load(Ordering::Relaxed),
+        WIDE_CUDA_NS.load(Ordering::Relaxed) as f64 * 1e-9,
+    )
+}
+
+/// Number of chunk-atomic CPU fallbacks taken after a declined/failed CUDA wide-row call.
+pub fn cuda_wide_fallbacks() -> u64 {
+    WIDE_CUDA_FALLBACKS.load(Ordering::Relaxed)
+}
+
+/// Reset process-wide wide-row CUDA counters (useful for per-test checks).
+pub fn reset_cuda_wide_stats() {
+    WIDE_CUDA_CALLS.store(0, Ordering::Relaxed);
+    WIDE_CUDA_CHUNKS.store(0, Ordering::Relaxed);
+    WIDE_CUDA_ROWS.store(0, Ordering::Relaxed);
+    WIDE_CUDA_WORDS.store(0, Ordering::Relaxed);
+    WIDE_CUDA_NS.store(0, Ordering::Relaxed);
+    WIDE_CUDA_FALLBACKS.store(0, Ordering::Relaxed);
+}
+
+/// Standalone CUDA GPU wide-row forward NTT encoder (shares `cuda.rs` device & pool).
+#[derive(Clone, Copy, Debug)]
+pub struct CudaWideRowEncoder {
+    /// Maximum bytes per temporary scratch buffer (`src` and `dst` each).
+    pub max_chunk_bytes: usize,
+}
+
+impl Default for CudaWideRowEncoder {
+    fn default() -> Self {
+        Self {
+            max_chunk_bytes: DEFAULT_MAX_CHUNK_BYTES,
+        }
+    }
+}
+
+impl CudaWideRowEncoder {
+    pub fn with_max_chunk_bytes(max_chunk_bytes: usize) -> Self {
+        Self { max_chunk_bytes }
+    }
+
+    pub fn forward_rows_optional(
+        &self,
+        coeff_rows: &mut [Fp],
+        row_log: u32,
+        ntt: &NttTables,
+    ) -> Result<(), WideEncodeError> {
+        self.forward_rows_optional_with_fault(coeff_rows, row_log, ntt, None)
+    }
+
+    #[allow(unused_variables)]
+    pub(crate) fn forward_rows_optional_with_fault(
+        &self,
+        coeff_rows: &mut [Fp],
+        row_log: u32,
+        ntt: &NttTables,
+        fault: Option<ChunkFault>,
+    ) -> Result<(), WideEncodeError> {
+        let (total_rows, _row_len) = validate_shape(coeff_rows, row_log, ntt, MAX_WIDE_ROW_LOG)?;
+        if total_rows == 0 || row_log == 0 {
+            return Ok(());
+        }
+        match self.forward_rows_device_chunks(coeff_rows, row_log, ntt, fault) {
+            Ok(()) => Ok(()),
+            Err((completed_words, err)) => {
+                if crate::gpu::required() {
+                    return Err(err);
+                }
+                WIDE_CUDA_FALLBACKS.fetch_add(1, Ordering::Relaxed);
+                crate::gpu::declined("b6b_wide_ntt_cuda", &err.0);
+                CpuWideRowEncoder::parallel().forward_rows(&mut coeff_rows[completed_words..], row_log, ntt)
+            }
+        }
+    }
+
+    #[cfg(feature = "gpu-cuda")]
+    pub(crate) fn forward_rows_device_chunks(
+        &self,
+        coeff_rows: &mut [Fp],
+        row_log: u32,
+        ntt: &NttTables,
+        fault: Option<ChunkFault>,
+    ) -> Result<(), (usize, WideEncodeError)> {
+        let t0 = std::time::Instant::now();
+        let words = coeff_rows.len() as u64;
+        match crate::gpu::cuda::cuda_wide_forward_rows_chunks(coeff_rows, row_log, ntt, self.max_chunk_bytes, fault) {
+            Ok((chunks, rows)) => {
+                WIDE_CUDA_CALLS.fetch_add(1, Ordering::Relaxed);
+                WIDE_CUDA_CHUNKS.fetch_add(chunks, Ordering::Relaxed);
+                WIDE_CUDA_ROWS.fetch_add(rows, Ordering::Relaxed);
+                WIDE_CUDA_WORDS.fetch_add(words, Ordering::Relaxed);
+                WIDE_CUDA_NS.fetch_add(t0.elapsed().as_nanos() as u64, Ordering::Relaxed);
+                Ok(())
+            }
+            Err((completed, msg)) => Err((completed, WideEncodeError::new(msg))),
+        }
+    }
+
+    #[cfg(not(feature = "gpu-cuda"))]
+    pub(crate) fn forward_rows_device_chunks(
+        &self,
+        _coeff_rows: &mut [Fp],
+        _row_log: u32,
+        _ntt: &NttTables,
+        _fault: Option<ChunkFault>,
+    ) -> Result<(), (usize, WideEncodeError)> {
+        Err((
+            0,
+            WideEncodeError::new("CudaWideRowEncoder unavailable: binary built without gpu-cuda feature"),
+        ))
+    }
+}
+
+impl WideRowEncoder for CudaWideRowEncoder {
+    fn forward_rows(
+        &self,
+        coeff_rows: &mut [Fp],
+        row_log: u32,
+        ntt: &NttTables,
+    ) -> Result<(), WideEncodeError> {
+        let (total_rows, _row_len) = validate_shape(coeff_rows, row_log, ntt, MAX_WIDE_ROW_LOG)?;
+        if total_rows == 0 || row_log == 0 {
+            return Ok(());
+        }
+        self.forward_rows_device_chunks(coeff_rows, row_log, ntt, None)
+            .map_err(|(_, e)| e)
+    }
+}
+
 /// Standalone Metal GPU wide-row forward NTT encoder.
 ///
 /// Uses bounded row chunks so temporary shared device memory stays capped even
@@ -221,51 +363,253 @@ pub enum WideBackendMode {
     /// Optional Metal with chunk-atomic CPU suffix fallback unless
     /// `HL_GPU_REQUIRED=1` (never re-transforms already-completed chunks).
     Metal,
+    /// Optional CUDA with chunk-atomic CPU suffix fallback unless
+    /// `HL_GPU_REQUIRED=1` (never re-transforms already-completed chunks).
+    Cuda,
 }
 
 impl WideBackendMode {
     pub fn from_env() -> Result<Self, WideEncodeError> {
-        let metal_enabled = cfg!(all(feature = "gpu-metal", not(feature = "gpu-cuda")))
-            && crate::gpu::enabled();
-        Self::resolve(std::env::var("HL_B6B_WIDE_NTT").ok().as_deref(), metal_enabled)
+        let cuda_compiled = cfg!(feature = "gpu-cuda");
+        let metal_compiled = cfg!(all(feature = "gpu-metal", not(feature = "gpu-cuda")));
+        let gpu_enabled = (cuda_compiled || metal_compiled) && crate::gpu::enabled();
+        let gpu_required = crate::gpu::required();
+        Self::resolve_with_req(
+            std::env::var("HL_B6B_WIDE_NTT").ok().as_deref(),
+            metal_compiled,
+            cuda_compiled,
+            gpu_enabled,
+            gpu_required,
+        )
     }
 
     pub fn resolve(override_val: Option<&str>, gpu_enabled: bool) -> Result<Self, WideEncodeError> {
+        Self::resolve_for_target(override_val, gpu_enabled, false)
+    }
+
+    pub fn resolve_for_target(
+        override_val: Option<&str>,
+        metal_enabled: bool,
+        cuda_enabled: bool,
+    ) -> Result<Self, WideEncodeError> {
+        let default_gpu = if cuda_enabled {
+            Self::Cuda
+        } else if metal_enabled {
+            Self::Metal
+        } else {
+            Self::CpuSequential
+        };
         match override_val {
-            None | Some("") => Ok(if gpu_enabled { Self::Metal } else { Self::CpuSequential }),
+            None | Some("") => Ok(default_gpu),
             Some("0") | Some("cpu") | Some("cpu-seq") => Ok(Self::CpuSequential),
             Some("cpu-par") | Some("rayon") => Ok(Self::CpuParallel),
-            Some("1") | Some("metal") | Some("gpu") => {
-                // Capped by the prover's existing GPU gate (`HL_GPU=1` + `gpu-metal`).
-                Ok(if gpu_enabled { Self::Metal } else { Self::CpuSequential })
+            Some("1") | Some("gpu") => Ok(default_gpu),
+            Some("metal") => Ok(if metal_enabled { Self::Metal } else { Self::CpuSequential }),
+            Some("cuda") => Ok(if cuda_enabled { Self::Cuda } else { Self::CpuSequential }),
+            Some(other) => Err(WideEncodeError::new(format!(
+                "HL_B6B_WIDE_NTT: unrecognized mode '{other}' (expected cpu, cpu-par, metal, cuda, or gpu)"
+            ))),
+        }
+    }
+
+    pub fn resolve_with_req(
+        override_val: Option<&str>,
+        metal_compiled: bool,
+        cuda_compiled: bool,
+        gpu_enabled: bool,
+        gpu_required: bool,
+    ) -> Result<Self, WideEncodeError> {
+        let any_gpu_compiled = cuda_compiled || metal_compiled;
+        let target_gpu = if cuda_compiled { Self::Cuda } else { Self::Metal };
+        match override_val {
+            None | Some("") => {
+                if any_gpu_compiled && gpu_enabled {
+                    Ok(target_gpu)
+                } else if gpu_required {
+                    Err(WideEncodeError::new(
+                        "HL_GPU_REQUIRED=1 with unset HL_B6B_WIDE_NTT, but GPU path is not live",
+                    ))
+                } else {
+                    Ok(Self::CpuSequential)
+                }
+            }
+            Some("0") | Some("cpu") | Some("cpu-seq") => Ok(Self::CpuSequential),
+            Some("cpu-par") | Some("rayon") => Ok(Self::CpuParallel),
+            Some("1") | Some("gpu") => {
+                if !any_gpu_compiled {
+                    return Err(WideEncodeError::new(
+                        "HL_B6B_WIDE_NTT=gpu requested, but binary was built without gpu-cuda or gpu-metal",
+                    ));
+                }
+                if !gpu_enabled {
+                    if gpu_required {
+                        return Err(WideEncodeError::new(
+                            "HL_B6B_WIDE_NTT=gpu requested with HL_GPU_REQUIRED=1, but HL_GPU is not enabled",
+                        ));
+                    }
+                    return Ok(Self::CpuSequential);
+                }
+                Ok(target_gpu)
+            }
+            Some("metal") => {
+                if !metal_compiled {
+                    return Err(WideEncodeError::new(
+                        "HL_B6B_WIDE_NTT=metal requested, but binary was built without gpu-metal (or with gpu-cuda)",
+                    ));
+                }
+                if !gpu_enabled {
+                    if gpu_required {
+                        return Err(WideEncodeError::new(
+                            "HL_B6B_WIDE_NTT=metal requested with HL_GPU_REQUIRED=1, but HL_GPU is not enabled",
+                        ));
+                    }
+                    return Ok(Self::CpuSequential);
+                }
+                Ok(Self::Metal)
+            }
+            Some("cuda") => {
+                if !cuda_compiled {
+                    return Err(WideEncodeError::new(
+                        "HL_B6B_WIDE_NTT=cuda requested, but binary was built without gpu-cuda",
+                    ));
+                }
+                if !gpu_enabled {
+                    if gpu_required {
+                        return Err(WideEncodeError::new(
+                            "HL_B6B_WIDE_NTT=cuda requested with HL_GPU_REQUIRED=1, but HL_GPU is not enabled",
+                        ));
+                    }
+                    return Ok(Self::CpuSequential);
+                }
+                Ok(Self::Cuda)
             }
             Some(other) => Err(WideEncodeError::new(format!(
-                "HL_B6B_WIDE_NTT: unrecognized mode '{other}' (expected cpu, cpu-par, or metal)"
+                "HL_B6B_WIDE_NTT: unrecognized mode '{other}' (expected cpu, cpu-par, metal, cuda, or gpu)"
             ))),
         }
     }
 
     /// Runtime selector for `batch_next`'s two wide forward NTTs:
-    /// uses Metal under the same `HL_GPU=1` + `gpu-metal` + `!gpu-cuda` gate,
+    /// uses CUDA (`gpu-cuda`) or Metal (`gpu-metal`) under `HL_GPU=1`,
     /// and stays on the D84 parallel CPU launcher (`CpuParallel`) whenever
-    /// Metal is disabled unless `HL_B6B_WIDE_NTT` explicitly asks for
+    /// GPU is disabled unless `HL_B6B_WIDE_NTT` explicitly asks for
     /// sequential CPU (`0`, `cpu`, `cpu-seq`).
     pub fn from_env_bat() -> Result<Self, WideEncodeError> {
-        let metal_enabled = cfg!(all(feature = "gpu-metal", not(feature = "gpu-cuda")))
-            && crate::gpu::enabled();
-        Self::resolve_bat(std::env::var("HL_B6B_WIDE_NTT").ok().as_deref(), metal_enabled)
+        let cuda_compiled = cfg!(feature = "gpu-cuda");
+        let metal_compiled = cfg!(all(feature = "gpu-metal", not(feature = "gpu-cuda")));
+        let gpu_enabled = (cuda_compiled || metal_compiled) && crate::gpu::enabled();
+        let gpu_required = crate::gpu::required();
+        Self::resolve_bat_with_req(
+            std::env::var("HL_B6B_WIDE_NTT").ok().as_deref(),
+            metal_compiled,
+            cuda_compiled,
+            gpu_enabled,
+            gpu_required,
+        )
     }
 
     pub fn resolve_bat(override_val: Option<&str>, gpu_enabled: bool) -> Result<Self, WideEncodeError> {
+        Self::resolve_bat_for_target(override_val, gpu_enabled, false)
+    }
+
+    pub fn resolve_bat_for_target(
+        override_val: Option<&str>,
+        metal_enabled: bool,
+        cuda_enabled: bool,
+    ) -> Result<Self, WideEncodeError> {
+        let default_gpu = if cuda_enabled {
+            Self::Cuda
+        } else if metal_enabled {
+            Self::Metal
+        } else {
+            Self::CpuParallel
+        };
         match override_val {
-            None | Some("") => Ok(if gpu_enabled { Self::Metal } else { Self::CpuParallel }),
+            None | Some("") => Ok(default_gpu),
             Some("0") | Some("cpu") | Some("cpu-seq") => Ok(Self::CpuSequential),
             Some("cpu-par") | Some("rayon") => Ok(Self::CpuParallel),
-            Some("1") | Some("metal") | Some("gpu") => {
-                Ok(if gpu_enabled { Self::Metal } else { Self::CpuParallel })
+            Some("1") | Some("gpu") => Ok(default_gpu),
+            Some("metal") => Ok(if metal_enabled { Self::Metal } else { Self::CpuParallel }),
+            Some("cuda") => Ok(if cuda_enabled { Self::Cuda } else { Self::CpuParallel }),
+            Some(other) => Err(WideEncodeError::new(format!(
+                "HL_B6B_WIDE_NTT: unrecognized mode '{other}' (expected cpu, cpu-par, metal, cuda, or gpu)"
+            ))),
+        }
+    }
+
+    pub fn resolve_bat_with_req(
+        override_val: Option<&str>,
+        metal_compiled: bool,
+        cuda_compiled: bool,
+        gpu_enabled: bool,
+        gpu_required: bool,
+    ) -> Result<Self, WideEncodeError> {
+        let any_gpu_compiled = cuda_compiled || metal_compiled;
+        let target_gpu = if cuda_compiled { Self::Cuda } else { Self::Metal };
+        match override_val {
+            None | Some("") => {
+                if any_gpu_compiled && gpu_enabled {
+                    Ok(target_gpu)
+                } else if gpu_required {
+                    Err(WideEncodeError::new(
+                        "HL_GPU_REQUIRED=1 with unset HL_B6B_WIDE_NTT, but GPU path is not live",
+                    ))
+                } else {
+                    Ok(Self::CpuParallel)
+                }
+            }
+            Some("0") | Some("cpu") | Some("cpu-seq") => Ok(Self::CpuSequential),
+            Some("cpu-par") | Some("rayon") => Ok(Self::CpuParallel),
+            Some("1") | Some("gpu") => {
+                if !any_gpu_compiled {
+                    return Err(WideEncodeError::new(
+                        "HL_B6B_WIDE_NTT=gpu requested, but binary was built without gpu-cuda or gpu-metal",
+                    ));
+                }
+                if !gpu_enabled {
+                    if gpu_required {
+                        return Err(WideEncodeError::new(
+                            "HL_B6B_WIDE_NTT=gpu requested with HL_GPU_REQUIRED=1, but HL_GPU is not enabled",
+                        ));
+                    }
+                    return Ok(Self::CpuParallel);
+                }
+                Ok(target_gpu)
+            }
+            Some("metal") => {
+                if !metal_compiled {
+                    return Err(WideEncodeError::new(
+                        "HL_B6B_WIDE_NTT=metal requested, but binary was built without gpu-metal (or with gpu-cuda)",
+                    ));
+                }
+                if !gpu_enabled {
+                    if gpu_required {
+                        return Err(WideEncodeError::new(
+                            "HL_B6B_WIDE_NTT=metal requested with HL_GPU_REQUIRED=1, but HL_GPU is not enabled",
+                        ));
+                    }
+                    return Ok(Self::CpuParallel);
+                }
+                Ok(Self::Metal)
+            }
+            Some("cuda") => {
+                if !cuda_compiled {
+                    return Err(WideEncodeError::new(
+                        "HL_B6B_WIDE_NTT=cuda requested, but binary was built without gpu-cuda",
+                    ));
+                }
+                if !gpu_enabled {
+                    if gpu_required {
+                        return Err(WideEncodeError::new(
+                            "HL_B6B_WIDE_NTT=cuda requested with HL_GPU_REQUIRED=1, but HL_GPU is not enabled",
+                        ));
+                    }
+                    return Ok(Self::CpuParallel);
+                }
+                Ok(Self::Cuda)
             }
             Some(other) => Err(WideEncodeError::new(format!(
-                "HL_B6B_WIDE_NTT: unrecognized mode '{other}' (expected cpu, cpu-par, or metal)"
+                "HL_B6B_WIDE_NTT: unrecognized mode '{other}' (expected cpu, cpu-par, metal, cuda, or gpu)"
             ))),
         }
     }
@@ -280,6 +624,7 @@ impl WideBackendMode {
             Self::CpuSequential => CpuWideRowEncoder::sequential().forward_rows(coeff_rows, row_log, ntt),
             Self::CpuParallel => CpuWideRowEncoder::parallel().forward_rows(coeff_rows, row_log, ntt),
             Self::Metal => MetalWideRowEncoder::default().forward_rows_optional(coeff_rows, row_log, ntt),
+            Self::Cuda => CudaWideRowEncoder::default().forward_rows_optional(coeff_rows, row_log, ntt),
         }
     }
 }
@@ -1257,6 +1602,35 @@ mod tests {
         assert_eq!(WideBackendMode::resolve(Some("metal"), true).unwrap(), WideBackendMode::Metal);
         assert_eq!(WideBackendMode::resolve(Some("0"), true).unwrap(), WideBackendMode::CpuSequential);
         assert!(WideBackendMode::resolve(Some("metal-strict"), true).is_err());
+
+        // CUDA target selector checks
+        assert_eq!(WideBackendMode::resolve_for_target(None, false, true).unwrap(), WideBackendMode::Cuda);
+        assert_eq!(WideBackendMode::resolve_for_target(Some("cuda"), false, true).unwrap(), WideBackendMode::Cuda);
+        assert_eq!(WideBackendMode::resolve_for_target(Some("gpu"), false, true).unwrap(), WideBackendMode::Cuda);
+        assert_eq!(WideBackendMode::resolve_for_target(Some("1"), false, true).unwrap(), WideBackendMode::Cuda);
+        assert_eq!(WideBackendMode::resolve_for_target(Some("cpu"), false, true).unwrap(), WideBackendMode::CpuSequential);
+        assert_eq!(WideBackendMode::resolve_for_target(Some("cpu-par"), false, true).unwrap(), WideBackendMode::CpuParallel);
+        assert_eq!(WideBackendMode::resolve_for_target(Some("cuda"), false, false).unwrap(), WideBackendMode::CpuSequential);
+        assert_eq!(WideBackendMode::resolve_for_target(Some("metal"), false, true).unwrap(), WideBackendMode::CpuSequential);
+        assert_eq!(WideBackendMode::resolve_for_target(Some("cuda"), true, false).unwrap(), WideBackendMode::CpuSequential);
+        assert_eq!(WideBackendMode::resolve_bat_for_target(None, false, true).unwrap(), WideBackendMode::Cuda);
+        assert_eq!(WideBackendMode::resolve_bat_for_target(Some("cuda"), false, false).unwrap(), WideBackendMode::CpuParallel);
+        assert_eq!(WideBackendMode::resolve_bat_for_target(Some("metal"), false, true).unwrap(), WideBackendMode::CpuParallel);
+        assert_eq!(WideBackendMode::resolve_bat_for_target(Some("cuda"), true, false).unwrap(), WideBackendMode::CpuParallel);
+        // [CUDA-AUDIT F1 & F9] HL_GPU_REQUIRED=1 and missing feature must fail closed, never silently run CPU:
+        assert!(WideBackendMode::resolve_with_req(None, false, true, false, true).is_err());
+        assert!(WideBackendMode::resolve_with_req(None, false, false, false, true).is_err());
+        assert!(WideBackendMode::resolve_with_req(Some("cuda"), false, false, false, false).is_err());
+        assert!(WideBackendMode::resolve_with_req(Some("cuda"), false, true, false, true).is_err());
+        assert!(WideBackendMode::resolve_with_req(Some("gpu"), false, true, false, true).is_err());
+        assert!(WideBackendMode::resolve_with_req(Some("metal"), false, true, true, false).is_err());
+        assert!(WideBackendMode::resolve_bat_with_req(None, false, true, false, true).is_err());
+        assert!(WideBackendMode::resolve_bat_with_req(None, false, false, false, true).is_err());
+        assert!(WideBackendMode::resolve_bat_with_req(Some("cuda"), false, false, false, false).is_err());
+        assert!(WideBackendMode::resolve_bat_with_req(Some("cuda"), false, true, false, true).is_err());
+        assert!(WideBackendMode::resolve_bat_with_req(Some("gpu"), false, true, false, true).is_err());
+        assert_eq!(WideBackendMode::resolve_with_req(Some("cuda"), false, true, false, false).unwrap(), WideBackendMode::CpuSequential);
+        assert_eq!(WideBackendMode::resolve_bat_with_req(Some("cuda"), false, true, false, false).unwrap(), WideBackendMode::CpuParallel);
     }
 
     #[test]

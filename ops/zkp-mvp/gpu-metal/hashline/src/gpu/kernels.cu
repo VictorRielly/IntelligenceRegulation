@@ -1641,3 +1641,1377 @@ extern "C" __global__ __launch_bounds__(SCG_THREADS, 1) void k_sc_round_tab_gen(
     }
     scg_emit<4>(acc, red, partial);
 }
+
+// ===========================================================================
+// [NEON-50] CUDA Stage 3 (Wide Commitment), Stage 1 (D109 SaltedColumn Leaves),
+// and Stage 2 (Exact int8 x int16 -> i64 Witness Weight Products).
+// ===========================================================================
+
+// Stage 3a: Canonicality check (< P) + D(z) + (z^w - 1) P(z) + coset scaling.
+// Scalar args packed into four u64s to keep launch arity at 8:
+//   rows_pack       = c_rows | (row_start << 32)
+//   base_w_pack     = base_rows | (width << 32)
+//   pad_ext_pack    = pads_per_row | (extra_prefix << 32)
+//   stride_dom_pack = raw_stride | (domain << 32)
+extern "C" __global__ void k_wide_prepare_coeffs_coset(
+    const u64* __restrict__ raw_buf,
+    const u64* __restrict__ coset,
+    u64* __restrict__ dst_src,
+    u32* __restrict__ noncanon_flag,
+    u64 rows_pack,
+    u64 base_w_pack,
+    u64 pad_ext_pack,
+    u64 stride_dom_pack
+) {
+    const u32 c_rows = (u32)rows_pack;
+    const u32 row_start = (u32)(rows_pack >> 32);
+    const u32 base_rows = (u32)base_w_pack;
+    const u32 width = (u32)(base_w_pack >> 32);
+    const u32 pads_per_row = (u32)pad_ext_pack;
+    const u32 extra_prefix = (u32)(pad_ext_pack >> 32);
+    const u32 raw_stride = (u32)stride_dom_pack;
+    const u32 domain = (u32)(stride_dom_pack >> 32);
+
+    const u32 col = blockIdx.x * blockDim.x + threadIdx.x;
+    const u32 local_r = blockIdx.y;
+    if (col >= domain || local_r >= c_rows) return;
+
+    const u32 global_r = row_start + local_r;
+    const u32 msg_limit = (global_r < base_rows) ? width : extra_prefix;
+    const size_t raw_base = (size_t)local_r * (size_t)raw_stride;
+    u64 coeff = 0ULL;
+    if (col < width) {
+        u64 m = (col < msg_limit) ? raw_buf[raw_base + (size_t)col] : 0ULL;
+        if (m >= P_GL) {
+            atomicOr(noncanon_flag, 1u);
+            m = 0ULL;
+        }
+        if (col < pads_per_row) {
+            u64 p = raw_buf[raw_base + (size_t)width + (size_t)col];
+            if (p >= P_GL) {
+                atomicOr(noncanon_flag, 1u);
+                p = 0ULL;
+            }
+            coeff = gl_sub(m, p);
+        } else {
+            coeff = m;
+        }
+    } else if (col < width + pads_per_row) {
+        u64 p = raw_buf[raw_base + (size_t)col];
+        if (p >= P_GL) {
+            atomicOr(noncanon_flag, 1u);
+            p = 0ULL;
+        }
+        coeff = p;
+    }
+    const u64 out_val = (coeff == 0ULL) ? 0ULL : gl_mul(coeff, coset[col]);
+    dst_src[(size_t)local_r * (size_t)domain + (size_t)col] = out_val;
+}
+
+// Stage 3b: Non-final chunk for single-chunk wide BLAKE3 column hash (c_rows > 0, c_rows % 8 == 0).
+// flags_pack: bit 0 = is_first_chunk, bit 1 = col_keyed.
+extern "C" __global__ void k_wide_b3_col_chunk(
+    const u64* __restrict__ enc,
+    u32* __restrict__ merkle_buf,
+    const u32* __restrict__ col_key,
+    u32 domain,
+    u32 c_rows,
+    u32 flags_pack
+) {
+    const u32 gid = blockIdx.x * blockDim.x + threadIdx.x;
+    if (gid >= domain) return;
+    const bool is_first_chunk = (flags_pack & 1u) != 0u;
+    const bool col_keyed = (flags_pack & 2u) != 0u;
+    const size_t col = (size_t)gid;
+    const size_t dom = (size_t)domain;
+    const size_t off = col * 8u;
+    const u32 mode_flag = col_keyed ? B3_KEYED_HASH : 0u;
+    u32 cv[8];
+    u32 tmp[8];
+    if (is_first_chunk) {
+        if (col_keyed) {
+            #pragma unroll
+            for (int i = 0; i < 8; i++) cv[i] = col_key[i];
+        } else {
+            b3_iv(cv);
+        }
+    } else {
+        #pragma unroll
+        for (int i = 0; i < 8; i++) cv[i] = merkle_buf[off + i];
+    }
+    const u32 num_blocks = c_rows >> 3;
+    for (u32 b = 0; b < num_blocks; b++) {
+        u32 m[16];
+        const size_t base_r = (size_t)(b << 3);
+        #pragma unroll
+        for (int j = 0; j < 8; j++) {
+            const u64 w = enc[(base_r + (size_t)j) * dom + col];
+            m[2 * j] = (u32)w;
+            m[2 * j + 1] = (u32)(w >> 32);
+        }
+        const u32 fl = mode_flag | ((is_first_chunk && b == 0u) ? B3_CHUNK_START : 0u);
+        b3_compress(cv, m, 0ULL, 64u, fl, tmp);
+        #pragma unroll
+        for (int i = 0; i < 8; i++) cv[i] = tmp[i];
+    }
+    #pragma unroll
+    for (int i = 0; i < 8; i++) merkle_buf[off + i] = cv[i];
+}
+
+// Stage 3c: Final chunk for TwoStep wide commit (1 <= c_rows <= 128) + leaf salting.
+// flags_pack: bit 0 = is_first_chunk, bit 1 = col_keyed, bit 2 = leaf_keyed.
+extern "C" __global__ void k_wide_b3_col_final_and_salt(
+    const u64* __restrict__ enc,
+    const u32* __restrict__ salts_buf,
+    u32* __restrict__ merkle_buf,
+    const u32* __restrict__ col_key,
+    const u32* __restrict__ leaf_key,
+    u32 domain,
+    u32 c_rows,
+    u32 flags_pack
+) {
+    const u32 gid = blockIdx.x * blockDim.x + threadIdx.x;
+    if (gid >= domain) return;
+    const bool is_first_chunk = (flags_pack & 1u) != 0u;
+    const bool col_keyed = (flags_pack & 2u) != 0u;
+    const bool leaf_keyed = (flags_pack & 4u) != 0u;
+    const size_t col = (size_t)gid;
+    const size_t dom = (size_t)domain;
+    const size_t off = col * 8u;
+    const u32 col_mode = col_keyed ? B3_KEYED_HASH : 0u;
+    u32 cv[8];
+    u32 tmp[8];
+    if (is_first_chunk) {
+        if (col_keyed) {
+            #pragma unroll
+            for (int i = 0; i < 8; i++) cv[i] = col_key[i];
+        } else {
+            b3_iv(cv);
+        }
+    } else {
+        #pragma unroll
+        for (int i = 0; i < 8; i++) cv[i] = merkle_buf[off + i];
+    }
+    const u32 num_blocks = (c_rows + 7u) >> 3;
+    for (u32 b = 0; b < num_blocks; b++) {
+        const u32 r0 = b << 3;
+        const u32 r_in_block = (c_rows - r0 < 8u) ? (c_rows - r0) : 8u;
+        u32 m[16];
+        #pragma unroll
+        for (u32 j = 0; j < 8u; j++) {
+            if (j < r_in_block) {
+                const u64 w = enc[(size_t)(r0 + j) * dom + col];
+                m[2u * j] = (u32)w;
+                m[2u * j + 1u] = (u32)(w >> 32);
+            } else {
+                m[2u * j] = 0u;
+                m[2u * j + 1u] = 0u;
+            }
+        }
+        const bool is_first = is_first_chunk && (b == 0u);
+        const bool is_last = (b + 1u == num_blocks);
+        const u32 fl = col_mode
+            | (is_first ? B3_CHUNK_START : 0u)
+            | (is_last ? (B3_CHUNK_END | B3_ROOT) : 0u);
+        b3_compress(cv, m, 0ULL, r_in_block * 8u, fl, tmp);
+        #pragma unroll
+        for (int i = 0; i < 8; i++) cv[i] = tmp[i];
+    }
+    u32 leaf_m[16];
+    #pragma unroll
+    for (int i = 0; i < 8; i++) {
+        leaf_m[i] = cv[i];
+        leaf_m[8 + i] = salts_buf[off + i];
+    }
+    u32 leaf_cv[8];
+    const u32 leaf_mode = leaf_keyed ? B3_KEYED_HASH : 0u;
+    if (leaf_keyed) {
+        #pragma unroll
+        for (int i = 0; i < 8; i++) leaf_cv[i] = leaf_key[i];
+    } else {
+        b3_iv(leaf_cv);
+    }
+    b3_compress(leaf_cv, leaf_m, 0ULL, 64u, leaf_mode | B3_CHUNK_START | B3_CHUNK_END | B3_ROOT, tmp);
+    #pragma unroll
+    for (int i = 0; i < 8; i++) merkle_buf[off + i] = tmp[i];
+}
+
+// Stage 3d: [D109] Non-final first chunk for SaltedColumn wide commit (c_rows >= 4, (c_rows - 4) % 8 == 0).
+extern "C" __global__ void k_wide_b3_salted_first_chunk(
+    const u64* __restrict__ enc,
+    const u32* __restrict__ salts_buf,
+    u32* __restrict__ merkle_buf,
+    const u32* __restrict__ leaf_key,
+    u32 domain,
+    u32 c_rows,
+    u32 leaf_keyed
+) {
+    const u32 gid = blockIdx.x * blockDim.x + threadIdx.x;
+    if (gid >= domain) return;
+    const size_t col = (size_t)gid;
+    const size_t dom = (size_t)domain;
+    const size_t off = col * 8u;
+    const u32 mode_flag = (leaf_keyed != 0u) ? B3_KEYED_HASH : 0u;
+    u32 cv[8];
+    u32 tmp[8];
+    if (leaf_keyed != 0u) {
+        #pragma unroll
+        for (int i = 0; i < 8; i++) cv[i] = leaf_key[i];
+    } else {
+        b3_iv(cv);
+    }
+    const u32 total_slots = 4u + c_rows;
+    const u32 num_blocks = total_slots >> 3;
+    for (u32 b = 0; b < num_blocks; b++) {
+        const u32 s0 = b << 3;
+        u32 m[16];
+        #pragma unroll
+        for (u32 j = 0; j < 8u; j++) {
+            const u32 s = s0 + j;
+            if (s < 4u) {
+                m[2u * j] = salts_buf[off + 2u * s];
+                m[2u * j + 1u] = salts_buf[off + 2u * s + 1u];
+            } else {
+                const u64 w = enc[(size_t)(s - 4u) * dom + col];
+                m[2u * j] = (u32)w;
+                m[2u * j + 1u] = (u32)(w >> 32);
+            }
+        }
+        const u32 fl = mode_flag | ((b == 0u) ? B3_CHUNK_START : 0u);
+        b3_compress(cv, m, 0ULL, 64u, fl, tmp);
+        #pragma unroll
+        for (int i = 0; i < 8; i++) cv[i] = tmp[i];
+    }
+    #pragma unroll
+    for (int i = 0; i < 8; i++) merkle_buf[off + i] = cv[i];
+}
+
+// Stage 3e: [D109] Final (or single) chunk for SaltedColumn wide commit.
+extern "C" __global__ void k_wide_b3_salted_final(
+    const u64* __restrict__ enc,
+    const u32* __restrict__ salts_buf,
+    u32* __restrict__ merkle_buf,
+    const u32* __restrict__ leaf_key,
+    u32 domain,
+    u32 c_rows,
+    u32 is_first_chunk,
+    u32 leaf_keyed
+) {
+    const u32 gid = blockIdx.x * blockDim.x + threadIdx.x;
+    if (gid >= domain) return;
+    const size_t col = (size_t)gid;
+    const size_t dom = (size_t)domain;
+    const size_t off = col * 8u;
+    const u32 mode_flag = (leaf_keyed != 0u) ? B3_KEYED_HASH : 0u;
+    u32 cv[8];
+    u32 tmp[8];
+    if (is_first_chunk != 0u) {
+        if (leaf_keyed != 0u) {
+            #pragma unroll
+            for (int i = 0; i < 8; i++) cv[i] = leaf_key[i];
+        } else {
+            b3_iv(cv);
+        }
+        const u32 total_slots = 4u + c_rows;
+        const u32 num_blocks = (total_slots + 7u) >> 3;
+        for (u32 b = 0; b < num_blocks; b++) {
+            const u32 s0 = b << 3;
+            const u32 s_in_block = (total_slots - s0 < 8u) ? (total_slots - s0) : 8u;
+            u32 m[16];
+            #pragma unroll
+            for (u32 j = 0; j < 8u; j++) {
+                if (j < s_in_block) {
+                    const u32 s = s0 + j;
+                    if (s < 4u) {
+                        m[2u * j] = salts_buf[off + 2u * s];
+                        m[2u * j + 1u] = salts_buf[off + 2u * s + 1u];
+                    } else {
+                        const u64 w = enc[(size_t)(s - 4u) * dom + col];
+                        m[2u * j] = (u32)w;
+                        m[2u * j + 1u] = (u32)(w >> 32);
+                    }
+                } else {
+                    m[2u * j] = 0u;
+                    m[2u * j + 1u] = 0u;
+                }
+            }
+            const bool is_last = (b + 1u == num_blocks);
+            const u32 fl = mode_flag
+                | ((b == 0u) ? B3_CHUNK_START : 0u)
+                | (is_last ? (B3_CHUNK_END | B3_ROOT) : 0u);
+            b3_compress(cv, m, 0ULL, s_in_block * 8u, fl, tmp);
+            #pragma unroll
+            for (int i = 0; i < 8; i++) cv[i] = tmp[i];
+        }
+    } else {
+        #pragma unroll
+        for (int i = 0; i < 8; i++) cv[i] = merkle_buf[off + i];
+        const u32 num_blocks = (c_rows + 7u) >> 3;
+        for (u32 b = 0; b < num_blocks; b++) {
+            const u32 r0 = b << 3;
+            const u32 r_in_block = (c_rows - r0 < 8u) ? (c_rows - r0) : 8u;
+            u32 m[16];
+            #pragma unroll
+            for (u32 j = 0; j < 8u; j++) {
+                if (j < r_in_block) {
+                    const u64 w = enc[(size_t)(r0 + j) * dom + col];
+                    m[2u * j] = (u32)w;
+                    m[2u * j + 1u] = (u32)(w >> 32);
+                } else {
+                    m[2u * j] = 0u;
+                    m[2u * j + 1u] = 0u;
+                }
+            }
+            const bool is_last = (b + 1u == num_blocks);
+            const u32 fl = mode_flag | (is_last ? (B3_CHUNK_END | B3_ROOT) : 0u);
+            b3_compress(cv, m, 0ULL, r_in_block * 8u, fl, tmp);
+            #pragma unroll
+            for (int i = 0; i < 8; i++) cv[i] = tmp[i];
+        }
+    }
+    #pragma unroll
+    for (int i = 0; i < 8; i++) merkle_buf[off + i] = cv[i];
+}
+
+// Stage 3f: One keyed or unkeyed Merkle level inside `merkle_buf`.
+extern "C" __global__ void k_wide_merkle_level(
+    u32* __restrict__ merkle_buf,
+    const u32* __restrict__ node_key,
+    u64 in_offset,
+    u64 out_offset,
+    u32 out_count,
+    u32 node_keyed
+) {
+    const u32 gid = blockIdx.x * blockDim.x + threadIdx.x;
+    if (gid >= out_count) return;
+    const size_t idx = (size_t)gid;
+    const size_t src_off = ((size_t)in_offset + 2u * idx) * 8u;
+    u32 m[16];
+    #pragma unroll
+    for (int i = 0; i < 16; i++) m[i] = merkle_buf[src_off + i];
+    u32 cv[8];
+    u32 tmp[8];
+    const u32 mode_flag = (node_keyed != 0u) ? B3_KEYED_HASH : 0u;
+    if (node_keyed != 0u) {
+        #pragma unroll
+        for (int i = 0; i < 8; i++) cv[i] = node_key[i];
+    } else {
+        b3_iv(cv);
+    }
+    b3_compress(cv, m, 0ULL, 64u, mode_flag | B3_CHUNK_START | B3_CHUNK_END | B3_ROOT, tmp);
+    const size_t dst_off = ((size_t)out_offset + idx) * 8u;
+    #pragma unroll
+    for (int i = 0; i < 8; i++) merkle_buf[dst_off + i] = tmp[i];
+}
+
+// Stage 1a: [D109] Resident single-pass keyed salted column leaves (arbitrary rows >= 0):
+//   leaves[j] = BLAKE3_keyed(key, salts[j][0..32] || enc[0..rows][j])
+extern "C" __global__ void k_hash_cols_salted_keyed(
+    const u64* __restrict__ enc,
+    const u32* __restrict__ salts,
+    u32* __restrict__ leaves,
+    int rows,
+    int nn,
+    const u32* __restrict__ key
+) {
+    const int j = blockIdx.x * blockDim.x + threadIdx.x;
+    if (j >= nn) return;
+    const size_t snn = (size_t)nn;
+    const size_t salt_off = (size_t)j * 8u;
+    const u64 total_slots = (u64)rows + 4ULL;
+    const u64 total_bytes = total_slots * 8ULL;
+    const u32 n_chunks = (u32)((total_slots + 127ULL) / 128ULL);
+    u32 kw[8];
+    #pragma unroll
+    for (int i = 0; i < 8; i++) kw[i] = key[i];
+    u32 stack[B3_MAX_DEPTH][8];
+    int stack_len = 0;
+    u32 cv[8];
+    u32 block[16];
+    u32 tmp[8];
+    for (u32 c = 0; c < n_chunks; c++) {
+        const bool is_last = (c + 1u == n_chunks);
+        const u32 chunk_bytes = is_last ? (u32)(total_bytes - (u64)c * 1024ULL) : 1024u;
+        const int want = __popc(c);
+        while (stack_len > want) {
+            u32 pb[16];
+            #pragma unroll
+            for (int i = 0; i < 8; i++) {
+                pb[i] = stack[stack_len - 2][i];
+                pb[8 + i] = stack[stack_len - 1][i];
+            }
+            b3_compress(kw, pb, 0ULL, 64u, B3_PARENT | B3_KEYED_HASH, tmp);
+            #pragma unroll
+            for (int i = 0; i < 8; i++) stack[stack_len - 2][i] = tmp[i];
+            stack_len -= 1;
+        }
+        #pragma unroll
+        for (int i = 0; i < 8; i++) cv[i] = kw[i];
+        const u32 n_blocks = (chunk_bytes + 63u) / 64u;
+        for (u32 b = 0; b < n_blocks; b++) {
+            const bool last_block = (b + 1u == n_blocks);
+            const u32 blen = last_block ? (chunk_bytes - b * 64u) : 64u;
+            u32 flags = B3_KEYED_HASH | (b == 0u ? B3_CHUNK_START : 0u) | (last_block ? B3_CHUNK_END : 0u);
+            if (is_last && stack_len == 0 && last_block) flags |= B3_ROOT;
+            #pragma unroll
+            for (int t = 0; t < 8; t++) {
+                const u64 s = (u64)c * 128ULL + (u64)b * 8ULL + (u64)t;
+                if (s < 4ULL) {
+                    block[2 * t] = salts[salt_off + (size_t)(2ULL * s)];
+                    block[2 * t + 1] = salts[salt_off + (size_t)(2ULL * s + 1ULL)];
+                } else {
+                    const u64 e = s - 4ULL;
+                    const u64 v = (e < (u64)rows) ? enc[(size_t)e * snn + (size_t)j] : 0ULL;
+                    block[2 * t] = (u32)v;
+                    block[2 * t + 1] = (u32)(v >> 32);
+                }
+            }
+            b3_compress(cv, block, (u64)c, blen, flags, tmp);
+            #pragma unroll
+            for (int i = 0; i < 8; i++) cv[i] = tmp[i];
+        }
+        if (is_last) {
+            for (int s = stack_len - 1; s >= 0; s--) {
+                u32 pb[16];
+                #pragma unroll
+                for (int i = 0; i < 8; i++) {
+                    pb[i] = stack[s][i];
+                    pb[8 + i] = cv[i];
+                }
+                b3_compress(kw, pb, 0ULL, 64u, B3_PARENT | B3_KEYED_HASH | (s == 0 ? B3_ROOT : 0u), tmp);
+                #pragma unroll
+                for (int i = 0; i < 8; i++) cv[i] = tmp[i];
+            }
+            #pragma unroll
+            for (int w = 0; w < 8; w++) leaves[salt_off + w] = cv[w];
+            return;
+        }
+        #pragma unroll
+        for (int i = 0; i < 8; i++) stack[stack_len][i] = cv[i];
+        stack_len += 1;
+    }
+}
+
+// Stage 1b: [D109] Chunked streaming keyed salted column leaves.
+// Chunk 0 has row0 == 0 and (if non-final) (rc + 4) % 128 == 0; subsequent
+// chunks have (row0 + 4) % 128 == 0 and (if non-final) rc % 128 == 0.
+extern "C" __global__ void k_hash_cols_salted_stream_keyed(
+    const u64* __restrict__ enc,
+    const u32* __restrict__ salts,
+    u32* __restrict__ state,
+    int rc,
+    int row0,
+    int rows,
+    int nn,
+    u32* __restrict__ leaves,
+    const u32* __restrict__ key
+) {
+    const int j = blockIdx.x * blockDim.x + threadIdx.x;
+    if (j >= nn) return;
+    const size_t snn = (size_t)nn;
+    const size_t salt_off = (size_t)j * 8u;
+    const u64 total_slots = (u64)rows + 4ULL;
+    const u64 total_bytes = total_slots * 8ULL;
+    const u32 n_chunks = (u32)((total_slots + 127ULL) / 128ULL);
+    u32 kw[8];
+    #pragma unroll
+    for (int i = 0; i < 8; i++) kw[i] = key[i];
+    #define STK(s, i) state[((size_t)(8 * (s) + (i))) * snn + (size_t)j]
+    int stack_len = (int)state[(size_t)(8 * B3_MAX_DEPTH) * snn + (size_t)j];
+    u32 cv[8];
+    u32 block[16];
+    u32 tmp[8];
+    const u32 c_begin = (row0 == 0) ? 0u : (u32)(((u64)row0 + 4ULL) / 128ULL);
+    const u32 c_end = (u32)(((u64)row0 + (u64)rc + 4ULL + 127ULL) / 128ULL);
+    for (u32 c = c_begin; c < c_end; c++) {
+        const bool is_last = (c + 1u == n_chunks);
+        const u32 chunk_bytes = is_last ? (u32)(total_bytes - (u64)c * 1024ULL) : 1024u;
+        const int want = __popc(c);
+        while (stack_len > want) {
+            u32 pb[16];
+            #pragma unroll
+            for (int i = 0; i < 8; i++) {
+                pb[i] = STK(stack_len - 2, i);
+                pb[8 + i] = STK(stack_len - 1, i);
+            }
+            b3_compress(kw, pb, 0ULL, 64u, B3_PARENT | B3_KEYED_HASH, tmp);
+            #pragma unroll
+            for (int i = 0; i < 8; i++) STK(stack_len - 2, i) = tmp[i];
+            stack_len -= 1;
+        }
+        #pragma unroll
+        for (int i = 0; i < 8; i++) cv[i] = kw[i];
+        const u32 n_blocks = (chunk_bytes + 63u) / 64u;
+        for (u32 b = 0; b < n_blocks; b++) {
+            const bool last_block = (b + 1u == n_blocks);
+            const u32 blen = last_block ? (chunk_bytes - b * 64u) : 64u;
+            u32 flags = B3_KEYED_HASH | (b == 0u ? B3_CHUNK_START : 0u) | (last_block ? B3_CHUNK_END : 0u);
+            if (is_last && stack_len == 0 && last_block) flags |= B3_ROOT;
+            #pragma unroll
+            for (int t = 0; t < 8; t++) {
+                const u64 s = (u64)c * 128ULL + (u64)b * 8ULL + (u64)t;
+                if (s < 4ULL) {
+                    block[2 * t] = salts[salt_off + (size_t)(2ULL * s)];
+                    block[2 * t + 1] = salts[salt_off + (size_t)(2ULL * s + 1ULL)];
+                } else {
+                    const u64 e = s - 4ULL;
+                    const u64 v = (e < (u64)rows) ? enc[(size_t)(e - (u64)row0) * snn + (size_t)j] : 0ULL;
+                    block[2 * t] = (u32)v;
+                    block[2 * t + 1] = (u32)(v >> 32);
+                }
+            }
+            b3_compress(cv, block, (u64)c, blen, flags, tmp);
+            #pragma unroll
+            for (int i = 0; i < 8; i++) cv[i] = tmp[i];
+        }
+        if (is_last) {
+            for (int s = stack_len - 1; s >= 0; s--) {
+                u32 pb[16];
+                #pragma unroll
+                for (int i = 0; i < 8; i++) {
+                    pb[i] = STK(s, i);
+                    pb[8 + i] = cv[i];
+                }
+                b3_compress(kw, pb, 0ULL, 64u, B3_PARENT | B3_KEYED_HASH | (s == 0 ? B3_ROOT : 0u), tmp);
+                #pragma unroll
+                for (int i = 0; i < 8; i++) cv[i] = tmp[i];
+            }
+            #pragma unroll
+            for (int w = 0; w < 8; w++) leaves[salt_off + w] = cv[w];
+            return;
+        }
+        #pragma unroll
+        for (int i = 0; i < 8; i++) STK(stack_len, i) = cv[i];
+        stack_len += 1;
+    }
+    state[(size_t)(8 * B3_MAX_DEPTH) * snn + (size_t)j] = (u32)stack_len;
+    #undef STK
+}
+
+// Stage 2: Exact integer witness weight product (int8 x int16 -> i64).
+// 64 x 64 x 32 tile per block (256 threads = 16 x 16, 4 x 4 outputs/thread).
+// Every 8 tiles (256 terms, max |partial| <= 256 * 32768 * 128 = 2^30 < 2^31),
+// exact signed 32-bit partial sums flush into exact 64-bit accumulators.
+extern "C" __global__ __launch_bounds__(256) void k_wprod_int(
+    const u32* __restrict__ x_packed,
+    const u8* __restrict__ w,
+    u64* __restrict__ out,
+    u32 t,
+    u32 k,
+    u32 n,
+    u32 kp_words,
+    u32 os,
+    u64 w_off,
+    u32 in_out
+) {
+    __shared__ i32 xt[32 * 64];
+    __shared__ i32 wt[32 * 64];
+
+    const u32 tid = threadIdx.x;
+    const u32 m0 = blockIdx.y * 64u;
+    const u32 n0 = blockIdx.x * 64u;
+    const u32 tr4 = (tid >> 4) * 4u;
+    const u32 tc4 = (tid & 15u) * 4u;
+
+    i32 a00 = 0, a01 = 0, a02 = 0, a03 = 0;
+    i32 a10 = 0, a11 = 0, a12 = 0, a13 = 0;
+    i32 a20 = 0, a21 = 0, a22 = 0, a23 = 0;
+    i32 a30 = 0, a31 = 0, a32 = 0, a33 = 0;
+
+    i64 t00 = 0, t01 = 0, t02 = 0, t03 = 0;
+    i64 t10 = 0, t11 = 0, t12 = 0, t13 = 0;
+    i64 t20 = 0, t21 = 0, t22 = 0, t23 = 0;
+    i64 t30 = 0, t31 = 0, t32 = 0, t33 = 0;
+
+    const u32 nkt = (k + 31u) >> 5;
+    for (u32 kt = 0; kt < nkt; kt++) {
+        const u32 k0 = kt * 32u;
+        // Cooperative activation load: 64 rows x 32 terms (1024 u32 words = 4/thread).
+        for (u32 idx = tid; idx < 1024u; idx += 256u) {
+            const u32 xr = idx >> 4;
+            const u32 xw = idx & 15u;
+            const u32 word = x_packed[(size_t)(m0 + xr) * (size_t)kp_words + (size_t)((k0 >> 1) + xw)];
+            const i32 s0 = (i32)(short)(word & 0xFFFFu);
+            const i32 s1 = (i32)(short)(word >> 16);
+            const u32 c0 = xw << 1;
+            xt[c0 * 64u + xr] = s0;
+            xt[(c0 + 1u) * 64u + xr] = s1;
+        }
+        // Cooperative weight load: 32 terms x 64 outputs (2048 i8 bytes = 8/thread).
+        if (in_out != 0u) {
+            for (u32 idx = tid; idx < 2048u; idx += 256u) {
+                const u32 wr = idx >> 6;
+                const u32 wc = idx & 63u;
+                const u32 wi = k0 + wr;
+                const u32 wj = n0 + wc;
+                const i32 val = (wi < k && wj < n)
+                    ? (i32)(signed char)w[(size_t)w_off + (size_t)wi * (size_t)n + (size_t)wj]
+                    : 0;
+                wt[wr * 64u + wc] = val;
+            }
+        } else {
+            for (u32 idx = tid; idx < 2048u; idx += 256u) {
+                const u32 wc = idx >> 5;
+                const u32 wr = idx & 31u;
+                const u32 wi = k0 + wr;
+                const u32 wj = n0 + wc;
+                const i32 val = (wi < k && wj < n)
+                    ? (i32)(signed char)w[(size_t)w_off + (size_t)wj * (size_t)k + (size_t)wi]
+                    : 0;
+                wt[wr * 64u + wc] = val;
+            }
+        }
+        __syncthreads();
+
+        #pragma unroll
+        for (u32 kk = 0; kk < 32u; kk++) {
+            const u32 xb = kk * 64u + tr4;
+            const u32 wb = kk * 64u + tc4;
+            const i32 x0 = xt[xb];
+            const i32 x1 = xt[xb + 1u];
+            const i32 x2 = xt[xb + 2u];
+            const i32 x3 = xt[xb + 3u];
+            const i32 w0 = wt[wb];
+            const i32 w1 = wt[wb + 1u];
+            const i32 w2 = wt[wb + 2u];
+            const i32 w3 = wt[wb + 3u];
+
+            a00 += x0 * w0; a01 += x0 * w1; a02 += x0 * w2; a03 += x0 * w3;
+            a10 += x1 * w0; a11 += x1 * w1; a12 += x1 * w2; a13 += x1 * w3;
+            a20 += x2 * w0; a21 += x2 * w1; a22 += x2 * w2; a23 += x2 * w3;
+            a30 += x3 * w0; a31 += x3 * w1; a32 += x3 * w2; a33 += x3 * w3;
+        }
+        __syncthreads();
+
+        const u32 kt1 = kt + 1u;
+        if ((kt1 & 7u) == 0u || kt1 == nkt) {
+            t00 += (i64)a00; t01 += (i64)a01; t02 += (i64)a02; t03 += (i64)a03;
+            t10 += (i64)a10; t11 += (i64)a11; t12 += (i64)a12; t13 += (i64)a13;
+            t20 += (i64)a20; t21 += (i64)a21; t22 += (i64)a22; t23 += (i64)a23;
+            t30 += (i64)a30; t31 += (i64)a31; t32 += (i64)a32; t33 += (i64)a33;
+            a00 = a01 = a02 = a03 = 0;
+            a10 = a11 = a12 = a13 = 0;
+            a20 = a21 = a22 = a23 = 0;
+            a30 = a31 = a32 = a33 = 0;
+        }
+    }
+
+    const u32 row0 = m0 + tr4;
+    const u32 col0 = n0 + tc4;
+    const i64 rows_v[4][4] = {
+        {t00, t01, t02, t03},
+        {t10, t11, t12, t13},
+        {t20, t21, t22, t23},
+        {t30, t31, t32, t33},
+    };
+    #pragma unroll
+    for (u32 r = 0; r < 4u; r++) {
+        const u32 row = row0 + r;
+        if (row < t) {
+            const size_t base = (size_t)row * (size_t)os;
+            #pragma unroll
+            for (u32 c = 0; c < 4u; c++) {
+                const u32 col = col0 + c;
+                if (col < n) {
+                    out[base + (size_t)col] = (u64)rows_v[r][c];
+                }
+            }
+        }
+    }
+}
+
+// ===========================================================================
+// [NEON-51] CUDA Stage 4: First B6b Row Fold (`metal_first_fold.rs` parity).
+// Six kernels mirroring `FIRST_FOLD_MSL` word-for-word:
+//   - k_ff_sparse_round_r0_fp
+//   - k_ff_sparse_round_r1_mixed
+//   - k_ff_sparse_round_fp2
+//   - k_ff_fold_r0_paired
+//   - k_ff_fold_r1_mixed
+//   - k_ff_shrink_fp2
+// Tiles are packed as 6 u64 words per tile:
+//   [0]=coeff.c0, [1]=coeff.c1,
+//   [2]=row | (col_start<<32),
+//   [3]=tile_len | (is_eval<<32),
+//   [4]=lo_log | (hi_log<<32),
+//   [5]=hi_base | (pt_offset<<32).
+// ===========================================================================
+
+__device__ __forceinline__ u64 ff_gl_neg(u64 a) { return a == 0ULL ? 0ULL : (P_GL - a); }
+__device__ __forceinline__ f2 ff_f2_neg(f2 a) { f2 r; r.c0 = ff_gl_neg(a.c0); r.c1 = ff_gl_neg(a.c1); return r; }
+__device__ __forceinline__ f2 ff_f2_one() { f2 r; r.c0 = 1ULL; r.c1 = 0ULL; return r; }
+__device__ __forceinline__ f2 ff_load_f2(const u64* buf, size_t idx) {
+    f2 r;
+    r.c0 = buf[idx * 2u];
+    r.c1 = buf[idx * 2u + 1u];
+    return r;
+}
+__device__ __forceinline__ void ff_store_f2(u64* buf, size_t idx, f2 v) {
+    buf[idx * 2u] = v.c0;
+    buf[idx * 2u + 1u] = v.c1;
+}
+
+__device__ __forceinline__ u64 ff_read_src_fp(
+    const u64* __restrict__ a_buf,
+    const u64* __restrict__ h_buf,
+    u32 a_rows,
+    u32 width,
+    u32 row,
+    u64 col
+) {
+    if (row < a_rows) {
+        return a_buf[(size_t)row * (size_t)width + (size_t)col];
+    }
+    return h_buf[(size_t)(row - a_rows) * (size_t)width + (size_t)col];
+}
+
+__device__ __forceinline__ f2 ff_eval_eq_bits(
+    const u64* __restrict__ points,
+    u32 offset,
+    u32 n_bits,
+    u32 idx
+) {
+    f2 acc = ff_f2_one();
+    for (u32 j = 0u; j < n_bits; j++) {
+        f2 x = ff_load_f2(points, (size_t)(offset + j));
+        u32 b = (idx >> (n_bits - 1u - j)) & 1u;
+        acc = f2_mul(acc, b == 0u ? f2_sub(ff_f2_one(), x) : x);
+    }
+    return acc;
+}
+
+__device__ __forceinline__ void ff_finish_tile_reduce(
+    f2* tg_l,
+    f2* tg_r,
+    u32 tid,
+    u32 tg_id,
+    f2 coeff,
+    u32 desc_row,
+    f2 row_eq_w,
+    u32 half_rows,
+    bool scale_l_omx,
+    bool scale_r_omx,
+    f2 one_minus_x0,
+    u64* __restrict__ partials
+) {
+    __syncthreads();
+    for (u32 s = 128u; s > 0u; s >>= 1u) {
+        if (tid < s) {
+            tg_l[tid] = f2_add(tg_l[tid], tg_l[tid + s]);
+            tg_r[tid] = f2_add(tg_r[tid], tg_r[tid + s]);
+        }
+        __syncthreads();
+    }
+    if (tid == 0u) {
+        f2 left = scale_l_omx ? f2_mul(tg_l[0], one_minus_x0) : tg_l[0];
+        f2 right = scale_r_omx ? f2_mul(tg_r[0], one_minus_x0) : tg_r[0];
+        f2 delta = f2_sub(right, left);
+        f2 scale = f2_mul(coeff, row_eq_w);
+        f2 m0, m1, m2;
+        if ((desc_row & half_rows) == 0u) {
+            m0 = left;
+            m1 = f2_sub(delta, left);
+            m2 = ff_f2_neg(delta);
+        } else {
+            m0 = f2_zero();
+            m1 = left;
+            m2 = delta;
+        }
+        const size_t base = (size_t)tg_id * 3u;
+        ff_store_f2(partials, base + 0u, f2_mul(scale, m0));
+        ff_store_f2(partials, base + 1u, f2_mul(scale, m1));
+        ff_store_f2(partials, base + 2u, f2_mul(scale, m2));
+    }
+}
+
+extern "C" __global__ __launch_bounds__(256) void k_ff_sparse_round_r0_fp(
+    const u64* __restrict__ a_buf,
+    const u64* __restrict__ h_buf,
+    const u64* __restrict__ tiles,
+    const u64* __restrict__ points,
+    const u64* __restrict__ row_eq,
+    u64* __restrict__ partials,
+    u64 n_tiles_a_pack,
+    u64 total_w_pack,
+    u32 half_rows
+) {
+    const u32 n_tiles = (u32)n_tiles_a_pack;
+    const u32 a_rows = (u32)(n_tiles_a_pack >> 32);
+    const u32 total_rows = (u32)total_w_pack;
+    const u32 width = (u32)(total_w_pack >> 32);
+    const u32 tg_id = blockIdx.x;
+    const u32 tid = threadIdx.x;
+    if (tg_id >= n_tiles) return;
+
+    const size_t toff = (size_t)tg_id * 6u;
+    f2 coeff; coeff.c0 = tiles[toff + 0u]; coeff.c1 = tiles[toff + 1u];
+    const u64 w2 = tiles[toff + 2u];
+    const u64 w3 = tiles[toff + 3u];
+    const u64 w4 = tiles[toff + 4u];
+    const u64 w5 = tiles[toff + 5u];
+    const u32 desc_row = (u32)w2;
+    const u32 col_start = (u32)(w2 >> 32);
+    const u32 tile_len = (u32)w3;
+    const u32 is_eval = (u32)(w3 >> 32);
+    const u32 lo_log = (u32)w4;
+    const u32 hi_log = (u32)(w4 >> 32);
+    const u32 hi_base = (u32)w5;
+    const u32 pt_offset = (u32)(w5 >> 32);
+
+    const u32 r0 = desc_row % half_rows;
+    const u32 r1 = r0 + half_rows;
+    const bool r0_live = r0 < total_rows;
+    const bool r1_live = r1 < total_rows;
+
+    __shared__ f2 tg_l[256];
+    __shared__ f2 tg_r[256];
+    __shared__ f2 tg_hi[16];
+
+    if (is_eval == 0u) {
+        u64 sum_l = 0ULL;
+        u64 sum_r = 0ULL;
+        for (u32 k = tid; k < tile_len; k += 256u) {
+            const u64 col = (u64)col_start + (u64)k;
+            if (r0_live) sum_l = gl_add(sum_l, ff_read_src_fp(a_buf, h_buf, a_rows, width, r0, col));
+            if (r1_live) sum_r = gl_add(sum_r, ff_read_src_fp(a_buf, h_buf, a_rows, width, r1, col));
+        }
+        f2 fl; fl.c0 = sum_l; fl.c1 = 0ULL;
+        f2 fr; fr.c0 = sum_r; fr.c1 = 0ULL;
+        tg_l[tid] = fl;
+        tg_r[tid] = fr;
+    } else {
+        const u32 lo_len = 1u << lo_log;
+        const u32 n_subs = tile_len >> lo_log;
+        if (tid < n_subs) {
+            tg_hi[tid] = ff_eval_eq_bits(points, pt_offset, hi_log, hi_base + tid);
+        }
+        f2 w_tid = f2_zero();
+        if (tid < lo_len) {
+            w_tid = ff_eval_eq_bits(points, pt_offset + hi_log, lo_log, tid);
+        }
+        __syncthreads();
+        f2 acc_l = f2_zero();
+        f2 acc_r = f2_zero();
+        if (tid < lo_len) {
+            for (u32 sub = 0u; sub < n_subs; sub++) {
+                const f2 hw = tg_hi[sub];
+                const u64 col = (u64)col_start + ((u64)sub << lo_log) + (u64)tid;
+                if (r0_live) {
+                    const u64 v0 = ff_read_src_fp(a_buf, h_buf, a_rows, width, r0, col);
+                    acc_l = f2_add(acc_l, f2_mul_base(hw, v0));
+                }
+                if (r1_live) {
+                    const u64 v1 = ff_read_src_fp(a_buf, h_buf, a_rows, width, r1, col);
+                    acc_r = f2_add(acc_r, f2_mul_base(hw, v1));
+                }
+            }
+            if (r0_live) acc_l = f2_mul(acc_l, w_tid);
+            if (r1_live) acc_r = f2_mul(acc_r, w_tid);
+        }
+        tg_l[tid] = acc_l;
+        tg_r[tid] = acc_r;
+    }
+
+    ff_finish_tile_reduce(
+        tg_l, tg_r, tid, tg_id, coeff, desc_row, ff_load_f2(row_eq, (size_t)desc_row),
+        half_rows, false, false, ff_f2_one(), partials
+    );
+}
+
+extern "C" __global__ __launch_bounds__(256) void k_ff_sparse_round_r1_mixed(
+    const u64* __restrict__ a_buf,
+    const u64* __restrict__ h_buf,
+    const u64* __restrict__ r0_paired,
+    const u64* __restrict__ tiles,
+    const u64* __restrict__ points,
+    const u64* __restrict__ row_eq,
+    u64* __restrict__ partials,
+    u64 n_tiles_a_pack,
+    u64 total_w_pack,
+    u64 half_paired_pack,
+    u64 omx0_c0,
+    u64 omx0_c1
+) {
+    const u32 n_tiles = (u32)n_tiles_a_pack;
+    const u32 a_rows = (u32)(n_tiles_a_pack >> 32);
+    const u32 total_rows = (u32)total_w_pack;
+    const u32 width = (u32)(total_w_pack >> 32);
+    const u32 half_rows = (u32)half_paired_pack;
+    const u32 paired0 = (u32)(half_paired_pack >> 32);
+    const u32 tg_id = blockIdx.x;
+    const u32 tid = threadIdx.x;
+    if (tg_id >= n_tiles) return;
+
+    f2 one_minus_x0; one_minus_x0.c0 = omx0_c0; one_minus_x0.c1 = omx0_c1;
+    const size_t toff = (size_t)tg_id * 6u;
+    f2 coeff; coeff.c0 = tiles[toff + 0u]; coeff.c1 = tiles[toff + 1u];
+    const u64 w2 = tiles[toff + 2u];
+    const u64 w3 = tiles[toff + 3u];
+    const u64 w4 = tiles[toff + 4u];
+    const u64 w5 = tiles[toff + 5u];
+    const u32 desc_row = (u32)w2;
+    const u32 col_start = (u32)(w2 >> 32);
+    const u32 tile_len = (u32)w3;
+    const u32 is_eval = (u32)(w3 >> 32);
+    const u32 lo_log = (u32)w4;
+    const u32 hi_log = (u32)(w4 >> 32);
+    const u32 hi_base = (u32)w5;
+    const u32 pt_offset = (u32)(w5 >> 32);
+
+    const u32 r0 = desc_row % half_rows;
+    const u32 r1 = r0 + half_rows;
+    const bool r0_p = r0 < paired0;
+    const bool r1_p = r1 < paired0;
+    const bool r0_live = r0 < total_rows;
+    const bool r1_live = r1 < total_rows;
+
+    __shared__ f2 tg_l[256];
+    __shared__ f2 tg_r[256];
+    __shared__ f2 tg_hi[16];
+
+    if (is_eval == 0u) {
+        f2 acc_l = f2_zero();
+        f2 acc_r = f2_zero();
+        for (u32 k = tid; k < tile_len; k += 256u) {
+            const u64 col = (u64)col_start + (u64)k;
+            if (r0_p) {
+                acc_l = f2_add(acc_l, ff_load_f2(r0_paired, (size_t)r0 * (size_t)width + (size_t)col));
+            } else if (r0_live) {
+                acc_l.c0 = gl_add(acc_l.c0, ff_read_src_fp(a_buf, h_buf, a_rows, width, r0, col));
+            }
+            if (r1_p) {
+                acc_r = f2_add(acc_r, ff_load_f2(r0_paired, (size_t)r1 * (size_t)width + (size_t)col));
+            } else if (r1_live) {
+                acc_r.c0 = gl_add(acc_r.c0, ff_read_src_fp(a_buf, h_buf, a_rows, width, r1, col));
+            }
+        }
+        tg_l[tid] = acc_l;
+        tg_r[tid] = acc_r;
+    } else {
+        const u32 lo_len = 1u << lo_log;
+        const u32 n_subs = tile_len >> lo_log;
+        if (tid < n_subs) {
+            tg_hi[tid] = ff_eval_eq_bits(points, pt_offset, hi_log, hi_base + tid);
+        }
+        f2 w_tid = f2_zero();
+        if (tid < lo_len) {
+            w_tid = ff_eval_eq_bits(points, pt_offset + hi_log, lo_log, tid);
+        }
+        __syncthreads();
+        f2 acc_l = f2_zero();
+        f2 acc_r = f2_zero();
+        if (tid < lo_len) {
+            for (u32 sub = 0u; sub < n_subs; sub++) {
+                const f2 hw = tg_hi[sub];
+                const u64 col = (u64)col_start + ((u64)sub << lo_log) + (u64)tid;
+                if (r0_p) {
+                    acc_l = f2_add(acc_l, f2_mul(hw, ff_load_f2(r0_paired, (size_t)r0 * (size_t)width + (size_t)col)));
+                } else if (r0_live) {
+                    acc_l = f2_add(acc_l, f2_mul_base(hw, ff_read_src_fp(a_buf, h_buf, a_rows, width, r0, col)));
+                }
+                if (r1_p) {
+                    acc_r = f2_add(acc_r, f2_mul(hw, ff_load_f2(r0_paired, (size_t)r1 * (size_t)width + (size_t)col)));
+                } else if (r1_live) {
+                    acc_r = f2_add(acc_r, f2_mul_base(hw, ff_read_src_fp(a_buf, h_buf, a_rows, width, r1, col)));
+                }
+            }
+            if (r0_live) acc_l = f2_mul(acc_l, w_tid);
+            if (r1_live) acc_r = f2_mul(acc_r, w_tid);
+        }
+        tg_l[tid] = acc_l;
+        tg_r[tid] = acc_r;
+    }
+
+    ff_finish_tile_reduce(
+        tg_l, tg_r, tid, tg_id, coeff, desc_row, ff_load_f2(row_eq, (size_t)desc_row),
+        half_rows, !r0_p && r0_live, !r1_p && r1_live, one_minus_x0, partials
+    );
+}
+
+extern "C" __global__ __launch_bounds__(256) void k_ff_sparse_round_fp2(
+    const u64* __restrict__ msg_buf,
+    const u64* __restrict__ tiles,
+    const u64* __restrict__ points,
+    const u64* __restrict__ row_eq,
+    u64* __restrict__ partials,
+    u64 n_tiles_w_pack,
+    u32 half_rows
+) {
+    const u32 n_tiles = (u32)n_tiles_w_pack;
+    const u32 width = (u32)(n_tiles_w_pack >> 32);
+    const u32 tg_id = blockIdx.x;
+    const u32 tid = threadIdx.x;
+    if (tg_id >= n_tiles) return;
+
+    const size_t toff = (size_t)tg_id * 6u;
+    f2 coeff; coeff.c0 = tiles[toff + 0u]; coeff.c1 = tiles[toff + 1u];
+    const u64 w2 = tiles[toff + 2u];
+    const u64 w3 = tiles[toff + 3u];
+    const u64 w4 = tiles[toff + 4u];
+    const u64 w5 = tiles[toff + 5u];
+    const u32 desc_row = (u32)w2;
+    const u32 col_start = (u32)(w2 >> 32);
+    const u32 tile_len = (u32)w3;
+    const u32 is_eval = (u32)(w3 >> 32);
+    const u32 lo_log = (u32)w4;
+    const u32 hi_log = (u32)(w4 >> 32);
+    const u32 hi_base = (u32)w5;
+    const u32 pt_offset = (u32)(w5 >> 32);
+
+    const u32 r0 = desc_row % half_rows;
+    const u32 r1 = r0 + half_rows;
+    const size_t base0 = (size_t)r0 * (size_t)width;
+    const size_t base1 = (size_t)r1 * (size_t)width;
+
+    __shared__ f2 tg_l[256];
+    __shared__ f2 tg_r[256];
+    __shared__ f2 tg_hi[16];
+
+    if (is_eval == 0u) {
+        f2 acc_l = f2_zero();
+        f2 acc_r = f2_zero();
+        for (u32 k = tid; k < tile_len; k += 256u) {
+            const size_t col = (size_t)col_start + (size_t)k;
+            acc_l = f2_add(acc_l, ff_load_f2(msg_buf, base0 + col));
+            acc_r = f2_add(acc_r, ff_load_f2(msg_buf, base1 + col));
+        }
+        tg_l[tid] = acc_l;
+        tg_r[tid] = acc_r;
+    } else {
+        const u32 lo_len = 1u << lo_log;
+        const u32 n_subs = tile_len >> lo_log;
+        if (tid < n_subs) {
+            tg_hi[tid] = ff_eval_eq_bits(points, pt_offset, hi_log, hi_base + tid);
+        }
+        f2 w_tid = f2_zero();
+        if (tid < lo_len) {
+            w_tid = ff_eval_eq_bits(points, pt_offset + hi_log, lo_log, tid);
+        }
+        __syncthreads();
+        f2 acc_l = f2_zero();
+        f2 acc_r = f2_zero();
+        if (tid < lo_len) {
+            for (u32 sub = 0u; sub < n_subs; sub++) {
+                const f2 hw = tg_hi[sub];
+                const size_t col = (size_t)col_start + ((size_t)sub << lo_log) + (size_t)tid;
+                acc_l = f2_add(acc_l, f2_mul(hw, ff_load_f2(msg_buf, base0 + col)));
+                acc_r = f2_add(acc_r, f2_mul(hw, ff_load_f2(msg_buf, base1 + col)));
+            }
+            acc_l = f2_mul(acc_l, w_tid);
+            acc_r = f2_mul(acc_r, w_tid);
+        }
+        tg_l[tid] = acc_l;
+        tg_r[tid] = acc_r;
+    }
+
+    ff_finish_tile_reduce(
+        tg_l, tg_r, tid, tg_id, coeff, desc_row, ff_load_f2(row_eq, (size_t)desc_row),
+        half_rows, false, false, ff_f2_one(), partials
+    );
+}
+
+extern "C" __global__ void k_ff_fold_r0_paired(
+    const u64* __restrict__ a_buf,
+    const u64* __restrict__ h_buf,
+    u64* __restrict__ r0_paired,
+    u64 count,
+    u64 a_total_pack,
+    u64 w_half_pack,
+    u64 x_c0,
+    u64 x_c1
+) {
+    const u64 gid = (u64)blockIdx.x * (u64)blockDim.x + (u64)threadIdx.x;
+    if (gid >= count) return;
+    const u32 a_rows = (u32)a_total_pack;
+    const u32 total_rows = (u32)(a_total_pack >> 32);
+    const u32 width = (u32)w_half_pack;
+    const u32 half_rows = (u32)(w_half_pack >> 32);
+    const u32 row = (u32)(gid / (u64)width);
+    const u64 col = gid % (u64)width;
+    const u64 l = (row < total_rows) ? ff_read_src_fp(a_buf, h_buf, a_rows, width, row, col) : 0ULL;
+    const u32 right_row = row + half_rows;
+    const u64 r = (right_row < total_rows) ? ff_read_src_fp(a_buf, h_buf, a_rows, width, right_row, col) : 0ULL;
+    const u64 diff = gl_sub(r, l);
+    f2 x; x.c0 = x_c0; x.c1 = x_c1;
+    const f2 prod = f2_mul_base(x, diff);
+    f2 out; out.c0 = gl_add(l, prod.c0); out.c1 = prod.c1;
+    ff_store_f2(r0_paired, (size_t)gid, out);
+}
+
+// weights layout (8 u64): [x.c0, x.c1, omx.c0, omx.c1, left_base.c0, left_base.c1, right_base.c0, right_base.c1]
+extern "C" __global__ void k_ff_fold_r1_mixed(
+    const u64* __restrict__ a_buf,
+    const u64* __restrict__ h_buf,
+    const u64* __restrict__ r0_paired,
+    u64* __restrict__ msg_buf,
+    const u64* __restrict__ weights,
+    u64 count,
+    u64 a_total_pack,
+    u64 w_half_pack,
+    u32 paired0
+) {
+    const u64 gid = (u64)blockIdx.x * (u64)blockDim.x + (u64)threadIdx.x;
+    if (gid >= count) return;
+    const u32 a_rows = (u32)a_total_pack;
+    const u32 total_rows = (u32)(a_total_pack >> 32);
+    const u32 width = (u32)w_half_pack;
+    const u32 half_rows = (u32)(w_half_pack >> 32);
+    const u32 row = (u32)(gid / (u64)width);
+    const u64 col = gid % (u64)width;
+    const u32 r_row = row + half_rows;
+    f2 x; x.c0 = weights[0]; x.c1 = weights[1];
+    f2 omx; omx.c0 = weights[2]; omx.c1 = weights[3];
+    f2 left_base; left_base.c0 = weights[4]; left_base.c1 = weights[5];
+    f2 right_base; right_base.c0 = weights[6]; right_base.c1 = weights[7];
+
+    f2 out;
+    if (r_row < paired0) {
+        const f2 l = ff_load_f2(r0_paired, (size_t)row * (size_t)width + (size_t)col);
+        const f2 r = ff_load_f2(r0_paired, (size_t)r_row * (size_t)width + (size_t)col);
+        out = f2_add(l, f2_mul(x, f2_sub(r, l)));
+    } else if (row < paired0) {
+        const f2 l = ff_load_f2(r0_paired, (size_t)row * (size_t)width + (size_t)col);
+        const u64 r_fp = (r_row < total_rows) ? ff_read_src_fp(a_buf, h_buf, a_rows, width, r_row, col) : 0ULL;
+        out = f2_add(f2_mul(omx, l), f2_mul_base(right_base, r_fp));
+    } else {
+        const u64 l_fp = (row < total_rows) ? ff_read_src_fp(a_buf, h_buf, a_rows, width, row, col) : 0ULL;
+        const u64 r_fp = (r_row < total_rows) ? ff_read_src_fp(a_buf, h_buf, a_rows, width, r_row, col) : 0ULL;
+        out = f2_add(f2_mul_base(left_base, l_fp), f2_mul_base(right_base, r_fp));
+    }
+    ff_store_f2(msg_buf, (size_t)gid, out);
+}
+
+extern "C" __global__ void k_ff_shrink_fp2(
+    u64* __restrict__ msg_buf,
+    u64 count,
+    u64 x_c0,
+    u64 x_c1
+) {
+    const u64 gid = (u64)blockIdx.x * (u64)blockDim.x + (u64)threadIdx.x;
+    if (gid >= count) return;
+    f2 x; x.c0 = x_c0; x.c1 = x_c1;
+    const f2 l = ff_load_f2(msg_buf, (size_t)gid);
+    const f2 r = ff_load_f2(msg_buf, (size_t)(gid + count));
+    ff_store_f2(msg_buf, (size_t)gid, f2_add(l, f2_mul(x, f2_sub(r, l))));
+}
+
+// ===========================================================================
+// [NEON-51] CUDA Stage 5: Sumcheck Tables (`k_sc_tab_eq`, `k_sc_tab_plane`,
+// `k_sc_tab_pub_gen`) and Karatsuba Table Fold (`k_sc_fold_tables`).
+// ===========================================================================
+
+extern "C" __global__ void k_sc_tab_eq(
+    u64* __restrict__ tabs,
+    const u64* __restrict__ aux64,
+    u32* __restrict__ flag,
+    u64 out_off,
+    u64 cap,
+    u64 mask,
+    u64 sh_plo_pack,
+    u64 hi_lo_pack,
+    u32 check
+) {
+    const u64 x = (u64)blockIdx.x * (u64)blockDim.x + (u64)threadIdx.x;
+    if (x >= cap) return;
+    const u32 shift = (u32)sh_plo_pack;
+    const u32 p_lo = (u32)(sh_plo_pack >> 32);
+    const u32 hi_off = (u32)hi_lo_pack;
+    const u32 lo_off = (u32)(hi_lo_pack >> 32);
+    const u64 y = (x >> shift) & mask;
+    const u64 h = (u64)hi_off + 2ULL * (y >> p_lo);
+    const u64 l = (u64)lo_off + 2ULL * (y & ((1ULL << p_lo) - 1ULL));
+    f2 hv; hv.c0 = aux64[h]; hv.c1 = aux64[h + 1ULL];
+    f2 lv; lv.c0 = aux64[l]; lv.c1 = aux64[l + 1ULL];
+    const f2 v = f2_mul(hv, lv);
+    const u64 o = out_off + 2ULL * x;
+    tabs[o] = v.c0;
+    tabs[o + 1ULL] = v.c1;
+    if (check != 0u && v.c1 != 0ULL) {
+        atomicOr(flag, 1u);
+    }
+}
+
+__device__ __forceinline__ f2 sc_tab_val(
+    const u64* __restrict__ data,
+    const u64* __restrict__ aux64,
+    u64 base,
+    u32 sl,
+    u32 ns,
+    u32 one,
+    u64 idx
+) {
+    if (one != 0u) {
+        f2 r; r.c0 = data[base + aux64[sl] + idx]; r.c1 = 0ULL; return r;
+    }
+    f2 v = f2_zero();
+    for (u32 s = 0u; s < ns; s++) {
+        const u64 w = (u64)sl + 3ULL * (u64)s;
+        f2 c; c.c0 = aux64[w + 1ULL]; c.c1 = aux64[w + 2ULL];
+        v = f2_add(v, f2_mul_base(c, data[base + aux64[w] + idx]));
+    }
+    return v;
+}
+
+// meta (10 u32): [xlo, nz, ns, one, inv_lo, inv_hi, zb, sl, eqf, check]
+extern "C" __global__ void k_sc_tab_plane(
+    u64* __restrict__ tabs,
+    const u64* __restrict__ data,
+    const u32* __restrict__ aux32,
+    const u64* __restrict__ aux64,
+    const u32* __restrict__ meta,
+    u32* __restrict__ flag,
+    u64 out_off,
+    u64 cap,
+    u64 used,
+    u64 base
+) {
+    const u64 x = (u64)blockIdx.x * (u64)blockDim.x + (u64)threadIdx.x;
+    if (x >= cap) return;
+    const u32 xlo = meta[0];
+    const u32 nz = meta[1];
+    const u32 ns = meta[2];
+    const u32 one = meta[3];
+    const u32 inv_lo = meta[4];
+    const u32 inv_hi = meta[5];
+    const u32 zb = meta[6];
+    const u32 sl = meta[7];
+    const u32 eqf = meta[8];
+    const u32 check = meta[9];
+
+    const u64 xu = x & used;
+    const u64 im = (u64)aux32[inv_hi + (u32)(xu >> xlo)] | (u64)aux32[inv_lo + (u32)(xu & ((1ULL << xlo) - 1ULL))];
+    f2 v;
+    if (nz == 0u) {
+        v = sc_tab_val(data, aux64, base, sl, ns, one, im);
+    } else {
+        v = f2_zero();
+        for (u32 z = 0u; z < nz; z++) {
+            const u64 e = (u64)eqf + 2ULL * (u64)z;
+            f2 ew; ew.c0 = aux64[e]; ew.c1 = aux64[e + 1ULL];
+            v = f2_add(v, f2_mul(ew, sc_tab_val(data, aux64, base, sl, ns, one, im | (u64)aux32[zb + z])));
+        }
+    }
+    const u64 o = out_off + 2ULL * x;
+    tabs[o] = v.c0;
+    tabs[o + 1ULL] = v.c1;
+    if (check != 0u && v.c1 != 0ULL) {
+        atomicOr(flag, 1u);
+    }
+}
+
+// PubGen kinds 0..=8: 0=Box, 1=GroupCol, 2=Causal, 3=Repeat, 4=HeadQ, 5=HeadHt, 6=HeadS, 7=Rope, 8=ConstOne
+extern "C" __global__ void k_sc_tab_pub_gen(
+    u64* __restrict__ tabs,
+    const u64* __restrict__ aux64,
+    u64 out_off,
+    u64 cap,
+    u64 kind_shift_pack,
+    u64 rows_cols_pack,
+    u64 stride_voff_pack,
+    u64 vlen_auxa_pack,
+    u32 aux_b
+) {
+    const u64 x = (u64)blockIdx.x * (u64)blockDim.x + (u64)threadIdx.x;
+    if (x >= cap) return;
+    const u32 kind = (u32)kind_shift_pack;
+    const u32 shift = (u32)(kind_shift_pack >> 32);
+    const u32 rows_live = (u32)rows_cols_pack;
+    const u32 cols_live = (u32)(rows_cols_pack >> 32);
+    const u32 row_stride = (u32)stride_voff_pack;
+    const u32 vals_off = (u32)(stride_voff_pack >> 32);
+    const u32 vals_len = (u32)vlen_auxa_pack;
+    const u32 aux_a = (u32)(vlen_auxa_pack >> 32);
+
+    u64 val = 0ULL;
+    if (kind == 0u) {
+        const u64 idx = x >> shift;
+        const u64 rs = (u64)row_stride;
+        const u64 r = idx / rs;
+        const u64 c = idx % rs;
+        val = (r < (u64)rows_live && c < (u64)cols_live) ? 1ULL : 0ULL;
+    } else if (kind == 1u) {
+        const u64 rs = (u64)row_stride;
+        const u64 r = x / rs;
+        const u64 c = x % rs;
+        val = (r < (u64)rows_live && c < (u64)cols_live) ? aux64[(u64)vals_off + c] : 0ULL;
+    } else if (kind == 2u) {
+        const u64 t = (u64)row_stride;
+        val = ((x % t) <= ((x / t) % t)) ? 1ULL : 0ULL;
+    } else if (kind == 3u) {
+        val = aux64[(u64)vals_off + (x % (u64)vals_len)];
+    } else if (kind == 4u) {
+        const u64 idx = x >> shift;
+        const u64 dh = (u64)row_stride;
+        const u64 hp = (u64)aux_a;
+        const u64 q_pad = hp * dh;
+        const u64 t = idx / q_pad;
+        const u64 sl = (idx / dh) % hp;
+        val = (t < (u64)rows_live && (sl % (u64)aux_b) < (u64)cols_live) ? 1ULL : 0ULL;
+    } else if (kind == 5u) {
+        const u64 idx = x >> shift;
+        const u64 tp = (u64)row_stride;
+        const u64 h = idx / tp;
+        const u64 t = idx % tp;
+        val = (h < (u64)aux_a && (h % (u64)aux_b) < (u64)cols_live && t < (u64)rows_live) ? 1ULL : 0ULL;
+    } else if (kind == 6u) {
+        const u64 idx = x >> shift;
+        const u64 tp = (u64)row_stride;
+        const u64 j = idx % tp;
+        const u64 t = (idx / tp) % tp;
+        const u64 h = idx / (tp * tp);
+        val = (h < (u64)aux_a && (h % (u64)aux_b) < (u64)cols_live && t < (u64)rows_live && j < (u64)rows_live) ? 1ULL : 0ULL;
+    } else if (kind == 7u) {
+        const u64 dh = (u64)row_stride;
+        const u64 half_d = dh >> 1;
+        const u64 heads = (u64)aux_a;
+        const u64 i = x % dh;
+        const u64 sl = (x / dh) % heads;
+        const u64 t = x / (dh * heads);
+        if (t < (u64)rows_live && (sl % (u64)aux_b) < (u64)cols_live) {
+            const u64 at = t * half_d + (i % half_d);
+            const u64 w = aux64[(u64)vals_off + at];
+            val = (shift != 0u && i < half_d) ? ((w == 0ULL) ? 0ULL : (P_GL - w)) : w;
+        }
+    } else if (kind == 8u) {
+        val = 1ULL;
+    }
+    const u64 o = out_off + 2ULL * x;
+    tabs[o] = val;
+    tabs[o + 1ULL] = 0ULL;
+}
+
+// Karatsuba sumcheck table fold: tabs[t][x] = lo + r * (hi - lo), 2D grid (half, k).
+extern "C" __global__ void k_sc_fold_tables(
+    u64* __restrict__ tabs,
+    u64 half,
+    u64 cap,
+    u32 k,
+    u64 r0,
+    u64 r1
+) {
+    const u64 x = (u64)blockIdx.x * (u64)blockDim.x + (u64)threadIdx.x;
+    const u32 t = blockIdx.y;
+    if (x >= half || t >= k) return;
+    const u64 o0 = ((u64)t * cap + x) * 2ULL;
+    const u64 o1 = ((u64)t * cap + x + half) * 2ULL;
+    const u64 l0 = tabs[o0], l1 = tabs[o0 + 1ULL];
+    const u64 h0 = tabs[o1], h1 = tabs[o1 + 1ULL];
+    const u64 d0 = gl_sub(h0, l0);
+    const u64 d1 = gl_sub(h1, l1);
+    u64 p0, p1;
+    if (d1 == 0ULL) {
+        p0 = gl_mul(r0, d0);
+        p1 = gl_mul(r1, d0);
+    } else {
+        const u64 ac = gl_mul(r0, d0);
+        const u64 bd = gl_mul(r1, d1);
+        const u64 cross = gl_mul(gl_add(r0, r1), gl_add(d0, d1));
+        const u64 bd2 = gl_add(bd, bd);
+        const u64 bd4 = gl_add(bd2, bd2);
+        const u64 bd7 = gl_sub(gl_add(bd4, bd4), bd);
+        p0 = gl_add(ac, bd7);
+        p1 = gl_sub(gl_sub(cross, ac), bd);
+    }
+    tabs[o0] = gl_add(l0, p0);
+    tabs[o0 + 1ULL] = gl_add(l1, p1);
+}

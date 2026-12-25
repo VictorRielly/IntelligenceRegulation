@@ -329,19 +329,19 @@ pub(crate) struct SlotDef {
     /// buffer, built from the slot's expression IR on a TWIN transcript (so no
     /// challenge or absorb of the real transcript moves). Only set on the prove
     /// side with HL_GPU=1; `None` keeps the CPU evaluator.
-    #[cfg(feature = "gpu-metal")]
+    #[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
     pub(crate) metal: Option<(String, Vec<Fp2>, Vec<bool>)>,
-    /// [HOST-FAST-W2 W2-4] Boxed structural-keyed cached Metal pipelines + extracted
-    /// `cf` + optional trace label (8 B when `None`, bypasses MSL formatting & `sc_pipes`).
-    #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
-    pub(crate) metal_cached: Option<Box<(std::sync::Arc<crate::gpu::CachedSlotPipes>, Vec<Fp2>, String)>>,
+    /// [HOST-FAST-W2 W2-4] Boxed structural-keyed cached GPU pipelines + extracted
+    /// `cf` + optional trace label (8 B when `None`, bypasses codegen & lookup).
+    #[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
+    pub(crate) metal_cached: Option<Box<(std::sync::Arc<crate::gpu::slot_gpu::CachedSlotPipes>, Vec<Fp2>, String)>>,
     /// [HOST-FAST H6] Sparse `(table_index, PubGen)` descriptors for compact
     /// public tables whose `Tab::Pub(Vec::new())` placeholder lives in `tabs`.
     pub(crate) pub_gens: Vec<(usize, PubGen)>,
     /// [HOST-FAST H6] Direct claimed-sum oracle for `SlotKind::Private` slots
     /// (`SC_SS`, `SC_SSM`, `SC_RS`) so they can take A12's `direct` device path
     /// without building host tables.
-    #[cfg(feature = "gpu-metal")]
+    #[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
     pub(crate) direct_total: Option<Box<dyn Fn(&ProverData) -> Fp2 + Send + Sync>>,
     /// **STEP C.** The slot schedule this definition was built against, so
     /// that `run_slot` reads the SHAPE's `(main, ext, degree)` and terminal
@@ -1115,7 +1115,7 @@ pub(super) fn eq_cube_into_at(e: &[Fp2], n_vars: usize, start: usize, out: &mut 
 type FoldCacheKey = (usize, usize, Vec<Fp2>, usize);
 
 #[derive(Default)]
-struct FoldCache {
+pub(super) struct FoldCache {
     entries: Vec<(FoldCacheKey, Vec<Fp2>)>,
 }
 
@@ -1194,7 +1194,7 @@ pub(super) fn build_tables_at(tabs: &mut [Tab], n_vars: usize, pd: &ProverData, 
     build_tables_at_with(tabs, &[], n_vars, pd, par_min, usize::MAX, None)
 }
 
-fn build_tables_at_with(
+pub(super) fn build_tables_at_with(
     tabs: &mut [Tab],
     pub_gens: &[(usize, PubGen)],
     n_vars: usize,
@@ -1322,15 +1322,15 @@ fn build_tables_into_with(
 // them. The same words (the field is exact; `a12_` tests compare every word).
 
 /// [A12] `HL_METAL_DEVICE_TABLES` modes: on the host (as before A12)
-#[cfg(feature = "gpu-metal")]
+#[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
 pub(crate) const DT_HOST: u8 = 1;
 /// [A12] on the device, the build encoded ahead of the slot's first round
 /// (`1`): no command buffer of its own
-#[cfg(feature = "gpu-metal")]
+#[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
 pub(crate) const DT_DEVICE: u8 = 2;
 /// [A12] on the device, in a command buffer of its own, waited for before the
 /// rounds (`sync`; the first form measured, kept for the A/B)
-#[cfg(feature = "gpu-metal")]
+#[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
 pub(crate) const DT_SYNC: u8 = 3;
 
 /// **[A12]** the mode when `HL_METAL_DEVICE_TABLES` is unset (`0` host, `1`
@@ -1340,22 +1340,40 @@ pub(crate) const DT_SYNC: u8 = 3;
 /// proof-only fork run -6.9% (4.596 -> 4.279 s), one request from its input
 /// -3.5%, the 4-request stream's steady state +6.4% (22.9 -> 24.3 tok/s)
 /// (`results/zk60_effplan_20261105/a12/README.md`). `0` restores the host build.
-#[cfg(feature = "gpu-metal")]
+#[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
 const DEVICE_TABLES_DEFAULT: u8 = DT_DEVICE;
 
 /// 0 until read from the environment (or set by a test)
-#[cfg(feature = "gpu-metal")]
+#[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
 static DEVICE_TABLES: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
 
-#[cfg(all(test, feature = "gpu-metal", not(feature = "gpu-cuda")))]
+#[cfg(all(test, any(feature = "gpu-metal", feature = "gpu-cuda")))]
 thread_local! {
     static DEVICE_TABLES_TL: std::cell::Cell<Option<u8>> = const { std::cell::Cell::new(None) };
+    static FORCE_CPU_SLOTS_TL: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+#[cfg(all(test, feature = "gpu-cuda"))]
+pub(super) fn set_force_cpu_slots_for_test(on: bool) -> bool {
+    FORCE_CPU_SLOTS_TL.with(|c| c.replace(on))
+}
+
+#[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
+fn force_cpu_slots() -> bool {
+    #[cfg(test)]
+    {
+        return FORCE_CPU_SLOTS_TL.with(|c| c.get());
+    }
+    #[cfg(not(test))]
+    {
+        false
+    }
 }
 
 /// [A12] where a device slot's tables are built ([`DT_HOST`], [`DT_DEVICE`], [`DT_SYNC`])
-#[cfg(feature = "gpu-metal")]
+#[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
 fn device_tables_mode() -> u8 {
-    #[cfg(all(test, not(feature = "gpu-cuda")))]
+    #[cfg(test)]
     if let Some(m) = DEVICE_TABLES_TL.with(|c| c.get()) {
         return m;
     }
@@ -1378,7 +1396,7 @@ fn device_tables_mode() -> u8 {
 /// TEST ONLY ([A12] A/B): the mode ([`DT_HOST`], [`DT_DEVICE`], [`DT_SYNC`]),
 /// or (`None`) as the environment says. Process-wide, as the fork workers must
 /// see it. Changes no byte.
-#[cfg(all(test, feature = "gpu-metal"))]
+#[cfg(all(test, any(feature = "gpu-metal", feature = "gpu-cuda")))]
 pub(crate) fn set_device_tables_for_test(mode: Option<u8>) {
     DEVICE_TABLES.store(mode.unwrap_or(0), std::sync::atomic::Ordering::Relaxed);
 }
@@ -1395,7 +1413,7 @@ pub(crate) fn set_device_tables_for_test(mode: Option<u8>) {
 /// the terms `priv_table_fill` adds into `out[x & used]` and broadcasts.
 /// `None` (the host builds the table) when a challenge index repeats, where the
 /// host's loop ADDS two indices into one `x`, or a coordinate is outside the cube.
-#[cfg(feature = "gpu-metal")]
+#[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
 #[allow(clippy::type_complexity)]
 pub(super) fn plane_plan(p: &Priv, n_vars: usize) -> Option<(usize, usize, Vec<u32>, Vec<u32>, Vec<u32>, Vec<Fp2>)> {
     if p.log >= 32 || p.coords.len() != p.log || n_vars == 0 || n_vars >= usize::BITS as usize {
@@ -1454,25 +1472,81 @@ pub(super) fn plane_plan(p: &Priv, n_vars: usize) -> Option<(usize, usize, Vec<u
 /// The same words as [`build_tables_into`]. `Ok(false)`: the device did not
 /// take it (nothing written); `Err`: a device failure. Either way the caller
 /// builds every table on the host instead.
-#[cfg(feature = "gpu-metal")]
-pub(super) fn plan_pub_gen_on(mt: &mut crate::gpu::MetalTables, t: usize, g: &PubGen) -> bool {
-    use crate::gpu::MetalTables;
-    if !mt.pub_gen_available() {
+/// Pure precondition check mirroring `PubGen::materialize_into` so invalid
+/// descriptors (e.g. `shift >= 64` or zero divisors) decline cleanly to host.
+#[cfg(any(test, feature = "gpu-metal", feature = "gpu-cuda"))]
+fn pub_gen_device_preconditions(g: &PubGen) -> bool {
+    let max_shift = usize::BITS.min(64);
+    let u = |v: usize| u32::try_from(v).ok();
+    match g {
+        PubGen::BoxSupp { shift, rows_live, cols_live, row_stride, .. } => {
+            *shift < max_shift
+                && u(*rows_live).is_some()
+                && u(*cols_live).is_some()
+                && u(*row_stride).is_some_and(|rs| rs > 0)
+        }
+        PubGen::HeadSupp { shift, mode, tokens, h_pad, per, group, stride, .. } => {
+            let mode_ok = if *mode == 0 {
+                *h_pad > 0 && h_pad.checked_mul(*stride).is_some_and(|v| v > 0)
+            } else if *mode != 1 {
+                stride.checked_mul(*stride).is_some_and(|v| v > 0)
+            } else {
+                true
+            };
+            *shift < max_shift
+                && mode_ok
+                && u(*tokens).is_some()
+                && u(*group).is_some()
+                && u(*stride).is_some_and(|st| st > 0)
+                && u(*h_pad).is_some()
+                && u(*per).is_some_and(|pe| pe > 0)
+        }
+        PubGen::GroupCol { rows_live, cols_live, row_stride, group_ids, .. } => {
+            u(*rows_live).is_some()
+                && u(*cols_live).is_some()
+                && u(*row_stride).is_some_and(|rs| rs > 0)
+                && *cols_live <= group_ids.len()
+        }
+        PubGen::CausalMask { t_pad, .. } => u(*t_pad).is_some_and(|tp| tp > 0),
+        PubGen::GammaRepeat { vals, .. } => {
+            !vals.is_empty() && u(vals.len()).is_some() && vals.iter().all(|&v| v < crate::field::P)
+        }
+        PubGen::Rope(r) => {
+            let half_d = r.head_dim >> 1;
+            let need_vals = r.tokens.checked_mul(half_d);
+            u(r.tokens).is_some()
+                && u(r.group).is_some()
+                && u(r.head_dim).is_some_and(|dh| dh > 0 && (dh & 1) == 0)
+                && u(r.heads).is_some_and(|hd| hd > 0)
+                && u(r.per).is_some_and(|pe| pe > 0)
+                && r.head_dim.checked_mul(r.heads).is_some_and(|v| v > 0)
+                && u(r.vals.len()).is_some()
+                && need_vals.is_some_and(|n| r.vals.len() >= n)
+                && r.vals.iter().all(|&v| v < crate::field::P)
+        }
+        PubGen::ConstOne { .. } => true,
+    }
+}
+
+#[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
+pub(super) fn plan_pub_gen_on(mt: &mut crate::gpu::slot_gpu::SlotTables, t: usize, g: &PubGen) -> bool {
+    use crate::gpu::slot_gpu::SlotTables;
+    if !mt.pub_gen_available() || !pub_gen_device_preconditions(g) {
         return false;
     }
     let u = |v: usize| u32::try_from(v).ok();
     match g {
         PubGen::BoxSupp { shift, rows_live, cols_live, row_stride, .. } => {
             if let (Some(rl), Some(cl), Some(rs)) = (u(*rows_live), u(*cols_live), u(*row_stride)) {
-                mt.plan_pub_gen(t, MetalTables::PUB_GEN_BOX, *shift, rl, cl, rs, 0, 0, Vec::new());
+                mt.plan_pub_gen(t, SlotTables::PUB_GEN_BOX, *shift, rl, cl, rs, 0, 0, Vec::new());
                 return true;
             }
         }
         PubGen::HeadSupp { shift, mode, tokens, h_pad, per, group, stride, .. } => {
             let kind = match mode {
-                0 => MetalTables::PUB_GEN_HEAD_Q,
-                1 => MetalTables::PUB_GEN_HEAD_HT,
-                _ => MetalTables::PUB_GEN_HEAD_S,
+                0 => SlotTables::PUB_GEN_HEAD_Q,
+                1 => SlotTables::PUB_GEN_HEAD_HT,
+                _ => SlotTables::PUB_GEN_HEAD_S,
             };
             if let (Some(tok), Some(gr), Some(st), Some(hp), Some(pe)) = (u(*tokens), u(*group), u(*stride), u(*h_pad), u(*per)) {
                 mt.plan_pub_gen(t, kind, *shift, tok, gr, st, hp, pe, Vec::new());
@@ -1482,58 +1556,63 @@ pub(super) fn plan_pub_gen_on(mt: &mut crate::gpu::MetalTables, t: usize, g: &Pu
         PubGen::GroupCol { rows_live, cols_live, row_stride, group_ids, .. } => {
             if let (Some(rl), Some(cl), Some(rs)) = (u(*rows_live), u(*cols_live), u(*row_stride)) {
                 let vals: Vec<u64> = group_ids.iter().map(|&v| u64::from(v)).collect();
-                mt.plan_pub_gen(t, MetalTables::PUB_GEN_GROUP_COL, 0, rl, cl, rs, 0, 0, vals);
+                mt.plan_pub_gen(t, SlotTables::PUB_GEN_GROUP_COL, 0, rl, cl, rs, 0, 0, vals);
                 return true;
             }
         }
         PubGen::CausalMask { t_pad, .. } => {
             if let Some(tp) = u(*t_pad) {
-                mt.plan_pub_gen(t, MetalTables::PUB_GEN_CAUSAL, 0, 0, 0, tp, 0, 0, Vec::new());
+                mt.plan_pub_gen(t, SlotTables::PUB_GEN_CAUSAL, 0, 0, 0, tp, 0, 0, Vec::new());
                 return true;
             }
         }
         PubGen::GammaRepeat { vals, .. } => {
-            if u(vals.len()).is_some() {
-                mt.plan_pub_gen(t, MetalTables::PUB_GEN_REPEAT, 0, 0, 0, 0, 0, 0, vals.clone());
-                return true;
-            }
+            mt.plan_pub_gen(t, SlotTables::PUB_GEN_REPEAT, 0, 0, 0, 0, 0, 0, vals.clone());
+            return true;
         }
         PubGen::Rope(r) => {
             if let (Some(tok), Some(gr), Some(dh), Some(hd), Some(pe)) =
                 (u(r.tokens), u(r.group), u(r.head_dim), u(r.heads), u(r.per))
             {
-                if u(r.vals.len()).is_some() {
-                    mt.plan_pub_gen(
-                        t,
-                        MetalTables::PUB_GEN_ROPE,
-                        u32::from(r.is_sin),
-                        tok,
-                        gr,
-                        dh,
-                        hd,
-                        pe,
-                        r.vals.clone(),
-                    );
-                    return true;
-                }
+                mt.plan_pub_gen(
+                    t,
+                    SlotTables::PUB_GEN_ROPE,
+                    u32::from(r.is_sin),
+                    tok,
+                    gr,
+                    dh,
+                    hd,
+                    pe,
+                    r.vals.clone(),
+                );
+                return true;
             }
         }
         PubGen::ConstOne { .. } => {
-            mt.plan_pub_gen(t, MetalTables::PUB_GEN_CONST_ONE, 0, 0, 0, 0, 0, 0, Vec::new());
+            mt.plan_pub_gen(t, SlotTables::PUB_GEN_CONST_ONE, 0, 0, 0, 0, 0, 0, Vec::new());
             return true;
         }
     }
     false
 }
 
-#[cfg(feature = "gpu-metal")]
-pub(super) fn build_tables_device(tabs: &[Tab], n_vars: usize, pd: &ProverData, mt: &mut crate::gpu::MetalTables, base: &[bool], defer: bool, views: bool) -> Result<bool, String> {
+#[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
+pub(super) fn build_tables_device(tabs: &[Tab], n_vars: usize, pd: &ProverData, mt: &mut crate::gpu::slot_gpu::SlotTables, base: &[bool], defer: bool, views: bool) -> Result<bool, String> {
     build_tables_device_with(tabs, &[], n_vars, pd, mt, base, defer, views)
 }
 
-#[cfg(feature = "gpu-metal")]
+#[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
 #[allow(clippy::too_many_arguments)]
-fn build_tables_device_with(tabs: &[Tab], pub_gens: &[(usize, PubGen)], n_vars: usize, pd: &ProverData, mt: &mut crate::gpu::MetalTables, base: &[bool], defer: bool, views: bool) -> Result<bool, String> {
+pub(super) fn build_tables_device_outcome(
+    tabs: &[Tab],
+    pub_gens: &[(usize, PubGen)],
+    n_vars: usize,
+    pd: &ProverData,
+    mt: &mut crate::gpu::slot_gpu::SlotTables,
+    base: &[bool],
+    defer: bool,
+    views: bool,
+) -> Result<crate::gpu::DeviceTableOutcome, String> {
     let mut planned_pub_gen = 0u64;
     let mut planned_w2_rope = 0u64;
     for (t, tab) in tabs.iter().enumerate() {
@@ -1567,11 +1646,21 @@ fn build_tables_device_with(tabs: &[Tab], pub_gens: &[(usize, PubGen)], n_vars: 
             _ => {}
         }
     }
-    let taken = mt.build_planned(pd.data, base, defer, views, |host| {
+    #[cfg(feature = "gpu-cuda")]
+    let outcome = mt.build_planned_outcome(pd.data, base, defer, views, |host| {
         use rayon::prelude::*;
         host.into_par_iter().for_each(|(t, o)| table_into_with(&tabs[t], pub_gen_at(pub_gens, t), n_vars, pd, o, None));
     })?;
-    if taken {
+    #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+    let outcome = if mt.build_planned(pd.data, base, defer, views, |host| {
+        use rayon::prelude::*;
+        host.into_par_iter().for_each(|(t, o)| table_into_with(&tabs[t], pub_gen_at(pub_gens, t), n_vars, pd, o, None));
+    })? {
+        crate::gpu::DeviceTableOutcome::Built
+    } else {
+        crate::gpu::DeviceTableOutcome::NothingPlanned
+    };
+    if outcome == crate::gpu::DeviceTableOutcome::Built {
         for _ in 0..planned_pub_gen {
             crate::zk::record_host_fast_hit(crate::zk::HF_H6_GPU_PUB_GEN);
         }
@@ -1581,7 +1670,13 @@ fn build_tables_device_with(tabs: &[Tab], pub_gens: &[(usize, PubGen)], n_vars: 
     } else if planned_w2_rope > 0 {
         crate::zk::record_host_fast_w2_fallback(crate::zk::HF_W2_FB_ROPE_GEN, "W2-4c pub_gen_rope: build_planned declined");
     }
-    Ok(taken)
+    Ok(outcome)
+}
+
+#[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
+#[allow(clippy::too_many_arguments)]
+pub(super) fn build_tables_device_with(tabs: &[Tab], pub_gens: &[(usize, PubGen)], n_vars: usize, pd: &ProverData, mt: &mut crate::gpu::slot_gpu::SlotTables, base: &[bool], defer: bool, views: bool) -> Result<bool, String> {
+    Ok(build_tables_device_outcome(tabs, pub_gens, n_vars, pd, mt, base, defer, views)? == crate::gpu::DeviceTableOutcome::Built)
 }
 
 /// **[A12]** while the returned value lives (`protocol::prove_core`'s slots),
@@ -1600,14 +1695,25 @@ pub(super) fn resident_rows<'a>(a: &'a crate::pcs::CommittedZk, h: &'a crate::pc
     crate::gpu::MetalCommit::resident_rows(&pairs)
 }
 
-#[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+#[cfg(feature = "gpu-cuda")]
+pub(super) fn resident_rows<'a>(a: &'a crate::pcs::CommittedZk, h: &'a crate::pcs::CommittedZk) -> impl Sized + 'a {
+    let mut pairs: Vec<(&'a [Fp], &'a crate::gpu::DevCommit)> = Vec::with_capacity(2);
+    for c in [a, h] {
+        if let crate::pcs::Store::Device(dc) = &c.cm.store {
+            pairs.push((c.data.as_slice(), dc));
+        }
+    }
+    crate::gpu::DevCommit::resident_rows(&pairs)
+}
+
+#[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
 pub(super) fn resident_compact_rows<'a>(a: &'a [Fp], h: &'a [Fp]) -> Result<Option<impl Sized + 'a>, String> {
     if device_tables_mode() == DT_HOST { return Ok(None); }
-    match crate::gpu::MetalTables::resident_compact_inputs(a, h) {
+    match crate::gpu::slot_gpu::SlotTables::resident_compact_inputs(a, h) {
         Ok(lease) => Ok(lease),
         Err(err) if crate::gpu::required() => Err(format!("A12 compact slot sources: {err}")),
         Err(err) => {
-            crate::gpu::declined("[ZK60-METAL A12] compact slot sources", &err);
+            crate::gpu::declined("[ZK60-GPU A12] compact slot sources", &err);
             Ok(None)
         }
     }
@@ -1837,7 +1943,7 @@ fn sum_weights(sh: &Shape, slot: usize) -> Vec<Fp2> {
 // tables are built.
 /// [ZK60-METAL M3] the smallest slot (tables x cube) handed to the device:
 /// below it the per-round launch overhead outweighs the work.
-#[cfg(feature = "gpu-metal")]
+#[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
 const METAL_MIN_TERMS: usize = 1 << 18;
 
 /// **[ZK60-METAL M8]** a slot below [`METAL_MIN_TERMS`] still goes to the
@@ -1848,13 +1954,13 @@ const METAL_MIN_TERMS: usize = 1 << 18;
 /// overrides it (microseconds). Which side runs a slot changes no byte: the
 /// device evaluator has the CPU's contract (M3), and the IR was checked
 /// against this slot's closure before any kernel exists.
-#[cfg(feature = "gpu-metal")]
+#[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
 const SMALL_SLOT_CPU_S: f64 = 2e-3;
 
 /// [M8] the estimated single-thread CPU cost of a slot's rounds: `2^n
 /// (degree + 1)` evaluations of `poly` (the rounds' geometric sum), each
 /// timed here on eight fixed points (no proof randomness is read or drawn)
-#[cfg(feature = "gpu-metal")]
+#[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
 fn small_slot_pays(poly: &(dyn Fn(&[Fp2]) -> Fp2 + Sync), k: usize, n: usize, degree: usize) -> bool {
     static BUDGET: std::sync::OnceLock<f64> = std::sync::OnceLock::new();
     let budget = *BUDGET.get_or_init(|| std::env::var("HL_METAL_SMALL_SLOT_US").ok().and_then(|v| v.parse::<f64>().ok()).filter(|v| v.is_finite() && *v >= 0.0).map(|us| us * 1e-6).unwrap_or(SMALL_SLOT_CPU_S));
@@ -1871,7 +1977,7 @@ fn small_slot_pays(poly: &(dyn Fn(&[Fp2]) -> Fp2 + Sync), k: usize, n: usize, de
 /// [ZK60-METAL M4i] the slot size (tables x cube) ABOVE which a device slot's
 /// tables are built in place in device memory: strictly above the test
 /// oracle's `<= 2^18`, so a slot the oracle replays keeps its host tables
-#[cfg(feature = "gpu-metal")]
+#[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
 const METAL_DIRECT_MIN: usize = 1 << 18;
 
 /// **[A26] `HL_A26_MLE`** (default on; `0`: `eval_mle_ext` per table, as before): the
@@ -1964,20 +2070,11 @@ fn run_slot_with(side: &mut Side, acc: &mut Acc, mut def: SlotDef, tr: &mut Tran
             // (its claimed sum reads no table), above the test oracle's size,
             // with the base-field census off; anything else, or a buffer the
             // device cannot give, builds host vectors as before. Same words.
-            #[cfg(feature = "gpu-metal")]
-            let mut dev_tables: Option<crate::gpu::MetalTables> = None;
-            #[cfg(feature = "gpu-metal")]
-            let has_metal = def.metal.is_some() || {
-                #[cfg(not(feature = "gpu-cuda"))]
-                {
-                    def.metal_cached.is_some()
-                }
-                #[cfg(feature = "gpu-cuda")]
-                {
-                    false
-                }
-            };
-            #[cfg(feature = "gpu-metal")]
+            #[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
+            let mut dev_tables: Option<crate::gpu::slot_gpu::SlotTables> = None;
+            #[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
+            let has_metal = def.metal.is_some() || def.metal_cached.is_some();
+            #[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
             let direct = has_metal
                 && (kind != SlotKind::Private || def.direct_total.is_some())
                 && (def.tabs.len() << n) > METAL_DIRECT_MIN
@@ -1986,44 +2083,63 @@ fn run_slot_with(side: &mut Side, acc: &mut Acc, mut def: SlotDef, tr: &mut Tran
             #[allow(unused_mut)]
             let (t_tables, mut on_device) = (std::time::Instant::now(), false);
             let mut tables: Vec<Vec<Fp2>> = super::timing::slot_step(s, "tables: build (argument.rs)", (def.tabs.len() << n) as u64, || {
-                #[cfg(feature = "gpu-metal")]
+                #[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
                 if direct {
-                    if let Ok(mut mt) = crate::gpu::MetalTables::new(def.tabs.len(), 1usize << n) {
-                        // [A12] on the device when the switch says so and the
-                        // committed rows are resident (`protocol::prove_core`);
-                        // otherwise, or on a decline, every table on the host
-                        // (the same words)
-                        let mode = device_tables_mode();
-                        let dev = mode != DT_HOST && {
-                            let base: &[bool] = if let Some((_, _, b)) = &def.metal {
-                                b.as_slice()
-                            } else {
-                                #[cfg(not(feature = "gpu-cuda"))]
-                                {
+                    match crate::gpu::slot_gpu::SlotTables::new(def.tabs.len(), 1usize << n) {
+                        Ok(mut mt) => {
+                            // [A12] on the device when the switch says so and the
+                            // committed rows are resident (`protocol::prove_core`);
+                            // otherwise, or on a decline, every table on the host
+                            // (the same words)
+                            let mode = device_tables_mode();
+                            let dev = mode != DT_HOST && {
+                                let base: &[bool] = if let Some((_, _, b)) = &def.metal {
+                                    b.as_slice()
+                                } else {
                                     def.metal_cached.as_ref().expect("a direct device build has the slot's kernels").0.base()
-                                }
-                                #[cfg(feature = "gpu-cuda")]
-                                {
-                                    unreachable!()
+                                };
+                                match build_tables_device_outcome(&def.tabs, &def.pub_gens, n, pd, &mut mt, base, mode == DT_DEVICE, false) {
+                                    Ok(crate::gpu::DeviceTableOutcome::Built) => true,
+                                    Ok(crate::gpu::DeviceTableOutcome::NothingPlanned) => false,
+                                    Ok(crate::gpu::DeviceTableOutcome::Declined) => {
+                                        #[cfg(feature = "gpu-cuda")]
+                                        crate::gpu::declined(
+                                            "[ZK60-GPU A12] slot tables on the device",
+                                            "device table builder declined",
+                                        );
+                                        false
+                                    }
+                                    Err(e) => {
+                                        crate::gpu::declined("[ZK60-GPU A12] slot tables on the device", &e);
+                                        false
+                                    }
                                 }
                             };
-                            match build_tables_device_with(&def.tabs, &def.pub_gens, n, pd, &mut mt, base, mode == DT_DEVICE, false) {
-                                Ok(taken) => taken,
-                                Err(e) => {
-                                    crate::gpu::declined("[ZK60-METAL A12] slot tables on the device", &e);
-                                    false
+                            #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+                            {
+                                if !dev {
+                                    build_tables_into_with(&def.tabs, &def.pub_gens, n, pd, mt.tables_mut(), s, fold_cache.as_deref_mut());
                                 }
+                                #[cfg(test)]
+                                {
+                                    on_device = dev;
+                                }
+                                dev_tables = Some(mt);
+                                return Vec::new();
                             }
-                        };
-                        if !dev {
-                            build_tables_into_with(&def.tabs, &def.pub_gens, n, pd, mt.tables_mut(), s, fold_cache.as_deref_mut());
+                            #[cfg(feature = "gpu-cuda")]
+                            if dev {
+                                #[cfg(test)]
+                                {
+                                    on_device = true;
+                                }
+                                dev_tables = Some(mt);
+                                return Vec::new();
+                            }
                         }
-                        #[cfg(test)]
-                        {
-                            on_device = dev;
+                        Err(e) => {
+                            crate::gpu::declined("[ZK60-GPU A12] slot tables alloc", &e);
                         }
-                        dev_tables = Some(mt);
-                        return Vec::new();
                     }
                 }
                 build_tables_at_with(&mut def.tabs, &def.pub_gens, n, pd, TABLES_PAR_MIN, s, fold_cache.as_deref_mut())
@@ -2074,14 +2190,14 @@ fn run_slot_with(side: &mut Side, acc: &mut Acc, mut def: SlotDef, tr: &mut Tran
             let mask = &pd.masks[s];
             let scalar = super::timing::slot_step(s, "claimed sum: total (argument.rs)", 1u64 << n, || match kind {
                 SlotKind::Private => {
-                    #[cfg(feature = "gpu-metal")]
+                    #[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
                     let base_total = if dev_tables.is_some() {
                         crate::zk::record_host_fast_hit(crate::zk::HF_H6_DIRECT_TOTAL);
                         (def.direct_total.as_ref().expect("direct private slot needs direct_total"))(pd)
                     } else {
                         total(&tables, &def.poly)
                     };
-                    #[cfg(not(feature = "gpu-metal"))]
+                    #[cfg(not(any(feature = "gpu-metal", feature = "gpu-cuda")))]
                     let base_total = total(&tables, &def.poly);
                     base_total.add(c.mul(mask.total()))
                 }
@@ -2118,22 +2234,15 @@ fn run_slot_with(side: &mut Side, acc: &mut Acc, mut def: SlotDef, tr: &mut Tran
                 // (values), the same s(1) rule as the CPU evaluator this slot
                 // would use (recovery for the closure path, full evaluation for
                 // the grouped path), the same driver. A decline runs the CPU.
-                #[cfg(feature = "gpu-metal")]
+                #[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
                 let metal_result = if let Some(mt) = dev_tables.take() {
                     // [M4i] the tables already in device memory; a decline
                     // hands them back for the CPU evaluator
                     let owned_res = if let Some((src, cf, base)) = def.metal.as_ref() {
-                        crate::gpu::metal_rounds_owned(src, mt, degree, cf, base)
+                        crate::gpu::slot_gpu::slot_rounds_owned(src, mt, degree, cf, base)
                     } else {
-                        #[cfg(not(feature = "gpu-cuda"))]
-                        {
-                            let (cached, cf, lbl) = def.metal_cached.as_deref().expect("a direct device build has the slot's kernels");
-                            crate::gpu::metal_rounds_owned_cached(cached, lbl.clone(), mt, degree, cf)
-                        }
-                        #[cfg(feature = "gpu-cuda")]
-                        {
-                            unreachable!()
-                        }
+                        let (cached, cf, lbl) = def.metal_cached.as_deref().expect("a direct device build has the slot's kernels");
+                        crate::gpu::slot_gpu::slot_rounds_owned_cached(cached, lbl.clone(), mt, degree, cf)
                     };
                     match owned_res {
                         Ok(ev) => {
@@ -2141,7 +2250,7 @@ fn run_slot_with(side: &mut Side, acc: &mut Acc, mut def: SlotDef, tr: &mut Tran
                             // [M4k] the last, tiny rounds on the host (the same values)
                             let mut ev = ev.with_host_tail(&*def.poly);
                             // [M6] its device rounds in one submission, replayed on the host;
-                            // run on a cloned transcript state so a GPU CB/A12/M6 error leaves
+                            // run on a cloned transcript state so a GPU error leaves
                             // `tr` untouched for the CPU fallback.
                             let mut tr_dev = Transcript::clone_state(tr);
                             match ev.try_masked_prove(mask, c, &mut tr_dev) {
@@ -2152,7 +2261,7 @@ fn run_slot_with(side: &mut Side, acc: &mut Acc, mut def: SlotDef, tr: &mut Tran
                                 }
                                 Err(e) => {
                                     drop(ev);
-                                    crate::gpu::declined("[ZK60-METAL] slot sumcheck", &e);
+                                    crate::gpu::declined("[ZK60-GPU] slot sumcheck", &e);
                                     tables = build_tables_at_with(&mut def.tabs, &def.pub_gens, n, pd, TABLES_PAR_MIN, s, fold_cache.as_deref_mut());
                                     None
                                 }
@@ -2161,10 +2270,16 @@ fn run_slot_with(side: &mut Side, acc: &mut Acc, mut def: SlotDef, tr: &mut Tran
                         Err((mt_opt, why)) => {
                             match why {
                                 None => super::metal_slot::note_cpu_slot(s, std::env::var("HL_METAL_TIMING").map(|v| v == "1").unwrap_or(false)),
-                                Some(e) => crate::gpu::declined("[ZK60-METAL] slot sumcheck", &e),
+                                Some(e) => crate::gpu::declined("[ZK60-GPU] slot sumcheck", &e),
                             }
                             tables = match mt_opt {
-                                Some(mt) => mt.to_vecs(),
+                                Some(mt) => match crate::gpu::slot_gpu::slot_tables_try_to_vecs(&mt) {
+                                    Ok(v) => v,
+                                    Err(e) => {
+                                        crate::gpu::declined("[ZK60-GPU] slot tables download on fallback", &e);
+                                        build_tables_at_with(&mut def.tabs, &def.pub_gens, n, pd, TABLES_PAR_MIN, s, fold_cache.as_deref_mut())
+                                    }
+                                },
                                 None => build_tables_at_with(&mut def.tabs, &def.pub_gens, n, pd, TABLES_PAR_MIN, s, fold_cache.as_deref_mut()),
                             };
                             None
@@ -2174,17 +2289,10 @@ fn run_slot_with(side: &mut Side, acc: &mut Acc, mut def: SlotDef, tr: &mut Tran
                     let wants_gpu = has_metal && (tables.len() << n >= METAL_MIN_TERMS || small_slot_pays(&*def.poly, tables.len(), n, degree));
                     if wants_gpu {
                         let rounds_res = if let Some((src, cf, base)) = def.metal.as_ref() {
-                            crate::gpu::metal_rounds(src, &tables, degree, cf, base)
+                            crate::gpu::slot_gpu::slot_rounds(src, &tables, degree, cf, base)
                         } else {
-                            #[cfg(not(feature = "gpu-cuda"))]
-                            {
-                                let (cached, cf, lbl) = def.metal_cached.as_deref().expect("has_metal guarantees metal or metal_cached");
-                                crate::gpu::metal_rounds_cached(cached, lbl.clone(), &tables, degree, cf)
-                            }
-                            #[cfg(feature = "gpu-cuda")]
-                            {
-                                unreachable!()
-                            }
+                            let (cached, cf, lbl) = def.metal_cached.as_deref().expect("has_metal guarantees metal or metal_cached");
+                            crate::gpu::slot_gpu::slot_rounds_cached(cached, lbl.clone(), &tables, degree, cf)
                         };
                         match rounds_res {
                             Ok(None) => {
@@ -2197,8 +2305,7 @@ fn run_slot_with(side: &mut Side, acc: &mut Acc, mut def: SlotDef, tr: &mut Tran
                                 let ev = if def.groups.is_some() { ev } else { ev.recover_one(unmasked_claim) };
                                 // [M4k] the last, tiny rounds on the host (the same values)
                                 let mut ev = ev.with_host_tail(&*def.poly);
-                                // [M6] its device rounds in one submission, replayed on the host;
-                                // run on a cloned transcript state so a GPU CB/A12/M6 error leaves
+                                // [M6] run on a cloned transcript state so a GPU error leaves
                                 // `tr` and host `tables` untouched for the CPU fallback.
                                 let mut tr_dev = Transcript::clone_state(tr);
                                 match ev.try_masked_prove(mask, c, &mut tr_dev) {
@@ -2209,13 +2316,13 @@ fn run_slot_with(side: &mut Side, acc: &mut Acc, mut def: SlotDef, tr: &mut Tran
                                     }
                                     Err(e) => {
                                         drop(ev);
-                                        crate::gpu::declined("[ZK60-METAL] slot sumcheck", &e);
+                                        crate::gpu::declined("[ZK60-GPU] slot sumcheck", &e);
                                         None
                                     }
                                 }
                             }
                             Err(e) => {
-                                crate::gpu::declined("[ZK60-METAL] slot sumcheck", &e);
+                                crate::gpu::declined("[ZK60-GPU] slot sumcheck", &e);
                                 None
                             }
                         }
@@ -2223,7 +2330,7 @@ fn run_slot_with(side: &mut Side, acc: &mut Acc, mut def: SlotDef, tr: &mut Tran
                         None
                     }
                 };
-                #[cfg(not(feature = "gpu-metal"))]
+                #[cfg(not(any(feature = "gpu-metal", feature = "gpu-cuda")))]
                 let metal_result: Option<_> = None;
                 let result = if let Some(r) = metal_result {
                     r
@@ -2700,12 +2807,12 @@ impl<'a> B<'a> {
             groups: None,
             hosted,
             pub_gens: self.pub_gens,
-            #[cfg(feature = "gpu-metal")]
+            #[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
             direct_total: None,
             sh: self.lay.shape().clone(),
-            #[cfg(feature = "gpu-metal")]
+            #[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
             metal: None,
-            #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+            #[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
             metal_cached: None,
         })
     }
@@ -3062,14 +3169,14 @@ pub(crate) fn define(slot: usize, ctx: &Ctx, pts: &mut Points, tr: &mut Transcri
             pts.r_t = tr.challenge_fp2_vec(lt);
             b.eq(&pts.r_t, 0);
             let plane = ids.at(A_X);
-            #[cfg(feature = "gpu-metal")]
+            #[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
             let plane_log = b.a_log(plane);
             b.a(plane)?;
             let supp = b.supp(Dom::D, cube)?;
             let g = Gate(supp);
             #[allow(unused_mut)]
             let mut def = b.finish(Box::new(move |v: &[Fp2]| g.at(v).mul(v[0]).mul(v[1]).mul(v[1])), vec![])?;
-            #[cfg(feature = "gpu-metal")]
+            #[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
             if pts.pub_gen_prove
                 && sh.size(Dom::D) == sh.t_pad * sh.d_pad
                 && plane_log == sh.slots()[slot].0
@@ -3102,14 +3209,14 @@ pub(crate) fn define(slot: usize, ctx: &Ctx, pts: &mut Points, tr: &mut Transcri
             pts.r_t2 = tr.challenge_fp2_vec(lt);
             b.eq(&pts.r_t2, 0);
             let plane = ids.at(A_X1);
-            #[cfg(feature = "gpu-metal")]
+            #[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
             let plane_log = b.a_log(plane);
             b.a(plane)?;
             let supp = b.supp(Dom::D, cube)?;
             let g = Gate(supp);
             #[allow(unused_mut)]
             let mut def = b.finish(Box::new(move |v: &[Fp2]| g.at(v).mul(v[0]).mul(v[1]).mul(v[1])), vec![])?;
-            #[cfg(feature = "gpu-metal")]
+            #[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
             if pts.pub_gen_prove
                 && sh.size(Dom::D) == sh.t_pad * sh.d_pad
                 && plane_log == sh.slots()[slot].0
@@ -3241,7 +3348,7 @@ pub(crate) fn define(slot: usize, ctx: &Ctx, pts: &mut Points, tr: &mut Transcri
             b.causal_mask(sh);
             let plane_e = ids.at(A_E);
             let plane_z = ids.at(A_ZSEL);
-            #[cfg(feature = "gpu-metal")]
+            #[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
             let (log_e, log_z) = (b.a_log(plane_e), b.a_log(plane_z));
             b.a(plane_e)?;
             b.a(plane_z)?;
@@ -3253,7 +3360,7 @@ pub(crate) fn define(slot: usize, ctx: &Ctx, pts: &mut Points, tr: &mut Transcri
             let g = Gate(supp);
             #[allow(unused_mut)]
             let mut def = b.finish(Box::new(move |v: &[Fp2]| g.at(v).mul(v[0]).mul(v[1].mul(v[2]).add(lam.mul(v[3])))), vec![])?;
-            #[cfg(feature = "gpu-metal")]
+            #[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
             if pts.pub_gen_prove
                 && sh.size(Dom::S) == sh.h_pad * sh.t_pad * sh.t_pad
                 && sh.size(Dom::Ht) == sh.h_pad * sh.t_pad
@@ -4128,7 +4235,7 @@ pub(crate) fn argument(side: &mut Side, ctx: &Ctx, tr: &mut Transcript, ph: &mut
 /// display/export metadata only — they are never part of `slot_topo_key`, generated
 /// MSL kernels, or `ir_matches_closure`. `SC_RS` (which sets `IrPoints::lam_z`, a live
 /// coefficient value) is never skipped.
-#[cfg(feature = "gpu-metal")]
+#[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
 #[cold]
 #[inline(never)]
 fn w2_is_static_cpu_slot(slot: usize, n: usize, n_tabs: usize) -> bool {
@@ -4144,20 +4251,23 @@ fn w2_is_static_cpu_slot(slot: usize, n: usize, n_tabs: usize) -> bool {
         )
 }
 
-#[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+#[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
 #[cold]
 #[inline(never)]
 fn try_attach_cached_metal_slot(ir: &super::slot_ir::SlotIr, deg: usize, def: &mut SlotDef) -> bool {
     let topo_key = super::metal_slot::slot_topo_key(ir);
     let cf = super::metal_slot::extract_coefs(ir);
     let k = ir.tables.len();
-    match crate::gpu::metal_slot_pipes_get_or_compile(topo_key, k, deg, cf.len(), || {
+    match crate::gpu::slot_gpu::slot_pipes_get_or_compile(topo_key, k, deg, cf.len(), || {
+        #[cfg(feature = "gpu-cuda")]
+        let (k0, k1, cf_gen, base) = super::metal_slot::cuda_round_kernels(ir);
+        #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
         let (k0, k1, cf_gen, base) = super::metal_slot::msl_round_kernels(ir);
-        debug_assert_eq!(cf_gen, cf, "extract_coefs must match msl_round_kernels");
+        debug_assert_eq!(cf_gen, cf, "extract_coefs must match generated round kernels");
         (format!("{k0}\n{k1}"), cf_gen.len(), base)
     }) {
         Ok(Some(cached)) => {
-            let lbl = if crate::gpu::metal_trace_on() {
+            let lbl = if crate::gpu::slot_gpu::slot_trace_on() {
                 format!(
                     "slot {} ({}) at {}: {} tables ({} base), {} nodes, {} terms",
                     ir.slot,
@@ -4227,18 +4337,18 @@ fn argument_with_inner(side: &mut Side, ctx: &Ctx, tr: &mut Transcript, ph: &mut
     // NATIVE R9: THIS profile's slots — the twenty-three, plus the
     // dictionary zero-check on a DD profile (appended last)
     // [ZK60-METAL M3] the IR's own point record, carried beside `pts`
-    #[cfg(feature = "gpu-metal")]
+    #[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
     // Every profile is offered (legacy and the R13 accuracy stacks): whether a
     // slot may run on the device is decided per slot by the runtime guard
     // below (the IR must equal THIS definition's closure), so a slot whose
     // IR does not model its profile stays on the CPU.
-    let metal_on = prove_side && crate::gpu::enabled();
-    #[cfg(feature = "gpu-metal")]
+    let metal_on = prove_side && crate::gpu::enabled() && !force_cpu_slots();
+    #[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
     let metal_diag = std::env::var("HL_METAL_TIMING").map(|v| v == "1").unwrap_or(false);
-    #[cfg(feature = "gpu-metal")]
+    #[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
     if metal_diag {
         eprintln!(
-            "[ZK60-METAL] argument: prove={} accuracy_none={} legacy_stack={} gpu_enabled={} -> metal_on={metal_on} ({})",
+            "[ZK60-GPU] argument: prove={} accuracy_none={} legacy_stack={} gpu_enabled={} -> gpu_on={metal_on} ({})",
             prove_side,
             ctx.accuracy.is_none(),
             sh.accuracy_stack() == crate::private_block::accuracy_precision::Stack::Legacy,
@@ -4246,7 +4356,7 @@ fn argument_with_inner(side: &mut Side, ctx: &Ctx, tr: &mut Transcript, ph: &mut
             sh.name
         );
     }
-    #[cfg(feature = "gpu-metal")]
+    #[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
     let mut ipts = super::slot_ir::IrPoints::default();
     for slot in 0..sh.n_slots() {
         #[cfg(test)]
@@ -4256,11 +4366,11 @@ fn argument_with_inner(side: &mut Side, ctx: &Ctx, tr: &mut Transcript, ph: &mut
         // Save a 40-byte transcript snapshot before `define` so `build_slot_ir`
         // (when `metal_on`) reads the exact challenges `define` drew, while
         // letting W2-4a consult the real `def.tabs.len()`.
-        #[cfg(feature = "gpu-metal")]
+        #[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
         let twin_before = if metal_on { Some(Transcript::clone_state(tr)) } else { None };
         #[allow(unused_mut)]
         let mut def = define(slot, ctx, &mut pts, tr)?;
-        #[cfg(feature = "gpu-metal")]
+        #[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
         if let Some(mut twin) = twin_before {
             let skip_ir = crate::zk::host_fast_w2_on() && w2_is_static_cpu_slot(slot, sh.slots()[slot].0, def.tabs.len());
             let metal_ir = if !skip_ir {
@@ -4268,7 +4378,7 @@ fn argument_with_inner(side: &mut Side, ctx: &Ctx, tr: &mut Transcript, ph: &mut
                     Ok(ir) => Some(ir),
                     Err(e) => {
                         if metal_diag {
-                            eprintln!("[ZK60-METAL] slot {slot}: no IR ({e})");
+                            eprintln!("[ZK60-GPU] slot {slot}: no IR ({e})");
                         }
                         super::metal_slot::note_cpu_slot(slot, false);
                         None
@@ -4284,15 +4394,16 @@ fn argument_with_inner(side: &mut Side, ctx: &Ctx, tr: &mut Transcript, ph: &mut
                 // survives a point with probability <= deg/|F|). The points come
                 // from a local generator, never from the proof's randomness.
                 if ir.tables.len() == def.tabs.len() && super::metal_slot::ir_matches_closure(&ir, &*def.poly, slot) {
-                    #[cfg(not(feature = "gpu-cuda"))]
-                    let used_cache = if crate::zk::host_fast_w2_on() {
+                    let want_cache = cfg!(feature = "gpu-cuda") || crate::zk::host_fast_w2_on();
+                    let used_cache = if want_cache {
                         try_attach_cached_metal_slot(&ir, sh.slots()[slot].2, &mut def)
                     } else {
                         false
                     };
-                    #[cfg(feature = "gpu-cuda")]
-                    let used_cache = false;
                     if !used_cache {
+                        #[cfg(feature = "gpu-cuda")]
+                        let (k0, k1, cf, base) = super::metal_slot::cuda_round_kernels(&ir);
+                        #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
                         let (k0, k1, cf, base) = super::metal_slot::msl_round_kernels(&ir);
                         def.metal = Some((format!("{k0}\n{k1}"), cf, base));
                     }
@@ -4326,6 +4437,31 @@ fn argument_with_inner(side: &mut Side, ctx: &Ctx, tr: &mut Transcript, ph: &mut
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn pub_gen_device_preconditions_reject_shift_ge_64_and_zero_divisors() {
+        assert!(pub_gen_device_preconditions(&PubGen::BoxSupp {
+            len: 16, shift: 63, rows_live: 4, cols_live: 4, row_stride: 4,
+        }));
+        assert!(!pub_gen_device_preconditions(&PubGen::BoxSupp {
+            len: 16, shift: 64, rows_live: 4, cols_live: 4, row_stride: 4,
+        }));
+        assert!(!pub_gen_device_preconditions(&PubGen::BoxSupp {
+            len: 16, shift: 0, rows_live: 4, cols_live: 4, row_stride: 0,
+        }));
+        assert!(pub_gen_device_preconditions(&PubGen::HeadSupp {
+            len: 16, shift: 63, mode: 0, tokens: 4, h_pad: 2, per: 2, group: 1, stride: 4,
+        }));
+        assert!(!pub_gen_device_preconditions(&PubGen::HeadSupp {
+            len: 16, shift: 64, mode: 0, tokens: 4, h_pad: 2, per: 2, group: 1, stride: 4,
+        }));
+        assert!(!pub_gen_device_preconditions(&PubGen::HeadSupp {
+            len: 16, shift: 0, mode: 0, tokens: 4, h_pad: 0, per: 2, group: 1, stride: 4,
+        }));
+        assert!(pub_gen_device_preconditions(&PubGen::HeadSupp {
+            len: 16, shift: 0, mode: 1, tokens: 4, h_pad: 0, per: 2, group: 1, stride: 4,
+        }));
+    }
 
     #[test]
     fn compact_slot_mask_equals_legacy_constant_and_is_read_exactly_once() {

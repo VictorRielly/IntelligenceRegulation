@@ -82,6 +82,32 @@ pub fn reset_wide_commit_metal_stats() {
     WIDE_COMMIT_METAL_NANOS.store(0, Ordering::Relaxed);
 }
 
+static WIDE_COMMIT_CUDA_CALLS: AtomicU64 = AtomicU64::new(0);
+static WIDE_COMMIT_CUDA_CHUNKS: AtomicU64 = AtomicU64::new(0);
+static WIDE_COMMIT_CUDA_ROWS: AtomicU64 = AtomicU64::new(0);
+static WIDE_COMMIT_CUDA_FALLBACKS: AtomicU64 = AtomicU64::new(0);
+static WIDE_COMMIT_CUDA_NANOS: AtomicU64 = AtomicU64::new(0);
+
+pub type WideCommitCudaStats = WideCommitMetalStats;
+
+pub fn wide_commit_cuda_stats() -> WideCommitCudaStats {
+    WideCommitCudaStats {
+        calls: WIDE_COMMIT_CUDA_CALLS.load(Ordering::Relaxed),
+        chunks: WIDE_COMMIT_CUDA_CHUNKS.load(Ordering::Relaxed),
+        rows: WIDE_COMMIT_CUDA_ROWS.load(Ordering::Relaxed),
+        fallbacks: WIDE_COMMIT_CUDA_FALLBACKS.load(Ordering::Relaxed),
+        nanos: WIDE_COMMIT_CUDA_NANOS.load(Ordering::Relaxed),
+    }
+}
+
+pub fn reset_wide_commit_cuda_stats() {
+    WIDE_COMMIT_CUDA_CALLS.store(0, Ordering::Relaxed);
+    WIDE_COMMIT_CUDA_CHUNKS.store(0, Ordering::Relaxed);
+    WIDE_COMMIT_CUDA_ROWS.store(0, Ordering::Relaxed);
+    WIDE_COMMIT_CUDA_FALLBACKS.store(0, Ordering::Relaxed);
+    WIDE_COMMIT_CUDA_NANOS.store(0, Ordering::Relaxed);
+}
+
 #[cfg(all(test, feature = "gpu-metal", not(feature = "gpu-cuda")))]
 static WIDE_COMMIT_STATS_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
@@ -90,6 +116,7 @@ static WIDE_COMMIT_STATS_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 pub enum WideCommitBackendMode {
     Cpu,
     Metal,
+    Cuda,
 }
 
 /// Pure selector helper, mirroring `metal_first_fold::select_first_fold_mode_from_parts`
@@ -102,12 +129,36 @@ pub fn select_wide_commit_mode_from_parts(
     commit_override: Option<&str>,
     wide_ntt_override: Option<&str>,
 ) -> Result<WideCommitBackendMode, String> {
+    select_wide_commit_mode_for_target(
+        metal_compiled,
+        false,
+        gpu_enabled,
+        gpu_required,
+        commit_override,
+        wide_ntt_override,
+    )
+}
+
+pub fn select_wide_commit_mode_for_target(
+    metal_compiled: bool,
+    cuda_compiled: bool,
+    gpu_enabled: bool,
+    gpu_required: bool,
+    commit_override: Option<&str>,
+    wide_ntt_override: Option<&str>,
+) -> Result<WideCommitBackendMode, String> {
+    let any_gpu_compiled = cuda_compiled || metal_compiled;
+    let target_mode = if cuda_compiled {
+        WideCommitBackendMode::Cuda
+    } else {
+        WideCommitBackendMode::Metal
+    };
     if let Some(raw) = commit_override {
         let v = raw.trim().to_ascii_lowercase();
         match v.as_str() {
             "" | "auto" => {}
             "0" | "cpu" => return Ok(WideCommitBackendMode::Cpu),
-            "1" | "metal" | "gpu" => {
+            "metal" => {
                 if !metal_compiled {
                     return Err(
                         "HL_B6B_WIDE_COMMIT=metal requested, but binary was built without gpu-metal (or with gpu-cuda)"
@@ -125,9 +176,45 @@ pub fn select_wide_commit_mode_from_parts(
                 }
                 return Ok(WideCommitBackendMode::Metal);
             }
+            "cuda" => {
+                if !cuda_compiled {
+                    return Err(
+                        "HL_B6B_WIDE_COMMIT=cuda requested, but binary was built without gpu-cuda"
+                            .to_string(),
+                    );
+                }
+                if !gpu_enabled {
+                    if gpu_required {
+                        return Err(
+                            "HL_B6B_WIDE_COMMIT=cuda requested with HL_GPU_REQUIRED=1, but HL_GPU is not enabled"
+                                .to_string(),
+                        );
+                    }
+                    return Ok(WideCommitBackendMode::Cpu);
+                }
+                return Ok(WideCommitBackendMode::Cuda);
+            }
+            "1" | "gpu" => {
+                if !any_gpu_compiled {
+                    return Err(
+                        "HL_B6B_WIDE_COMMIT=gpu requested, but binary was built without gpu-cuda or gpu-metal"
+                            .to_string(),
+                    );
+                }
+                if !gpu_enabled {
+                    if gpu_required {
+                        return Err(
+                            "HL_B6B_WIDE_COMMIT=gpu requested with HL_GPU_REQUIRED=1, but HL_GPU is not enabled"
+                                .to_string(),
+                        );
+                    }
+                    return Ok(WideCommitBackendMode::Cpu);
+                }
+                return Ok(target_mode);
+            }
             other => {
                 return Err(format!(
-                    "HL_B6B_WIDE_COMMIT={other:?} is invalid (expected auto, cpu, or metal)"
+                    "HL_B6B_WIDE_COMMIT={other:?} is invalid (expected auto, cpu, metal, cuda, or gpu)"
                 ));
             }
         }
@@ -135,17 +222,19 @@ pub fn select_wide_commit_mode_from_parts(
     if let Some(raw_ntt) = wide_ntt_override {
         let v = raw_ntt.trim().to_ascii_lowercase();
         match v.as_str() {
-            "" | "1" | "metal" | "gpu" => {}
+            "" | "1" | "metal" | "cuda" | "gpu" => {}
             "0" | "cpu" | "cpu-seq" | "cpu-par" | "rayon" => return Ok(WideCommitBackendMode::Cpu),
             other => {
                 return Err(format!(
-                    "HL_B6B_WIDE_NTT: unrecognized mode '{other}' (expected cpu, cpu-par, or metal)"
+                    "HL_B6B_WIDE_NTT: unrecognized mode '{other}' (expected cpu, cpu-par, metal, cuda, or gpu)"
                 ));
             }
         }
     }
-    if metal_compiled && gpu_enabled {
-        Ok(WideCommitBackendMode::Metal)
+    if any_gpu_compiled && gpu_enabled {
+        Ok(target_mode)
+    } else if gpu_required && any_gpu_compiled {
+        Err("HL_GPU_REQUIRED=1 with unset HL_B6B_WIDE_COMMIT, but HL_GPU is not enabled".to_string())
     } else {
         Ok(WideCommitBackendMode::Cpu)
     }
@@ -153,18 +242,30 @@ pub fn select_wide_commit_mode_from_parts(
 
 impl WideCommitBackendMode {
     pub fn from_env() -> Result<Self, String> {
+        let cuda_compiled = cfg!(feature = "gpu-cuda");
         let metal_compiled = cfg!(all(feature = "gpu-metal", not(feature = "gpu-cuda")));
-        let gpu_enabled = metal_compiled && crate::gpu::enabled();
+        let gpu_enabled = (cuda_compiled || metal_compiled) && crate::gpu::enabled();
         let gpu_required = crate::gpu::required();
         let commit_ov = std::env::var("HL_B6B_WIDE_COMMIT").ok();
         let ntt_ov = std::env::var("HL_B6B_WIDE_NTT").ok();
-        select_wide_commit_mode_from_parts(
+        let mode = select_wide_commit_mode_for_target(
             metal_compiled,
+            cuda_compiled,
             gpu_enabled,
             gpu_required,
             commit_ov.as_deref(),
             ntt_ov.as_deref(),
-        )
+        )?;
+        let explicit_cpu = commit_ov
+            .as_deref()
+            .is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "0" | "cpu"))
+            || ntt_ov.as_deref().is_some_and(|v| {
+                matches!(v.trim().to_ascii_lowercase().as_str(), "0" | "cpu" | "cpu-seq" | "cpu-par" | "rayon")
+            });
+        if matches!(mode, WideCommitBackendMode::Cpu) && gpu_required && !explicit_cpu {
+            crate::gpu::require_live()?;
+        }
+        Ok(mode)
     }
 }
 
@@ -177,6 +278,7 @@ impl WideOracleCommitter for WideCommitBackendMode {
         match self {
             Self::Cpu => CpuWideOracleCommitter.commit_oracle(input, ntt),
             Self::Metal => MetalWideOracleCommitter::default().commit_oracle(input, ntt),
+            Self::Cuda => CudaWideOracleCommitter::default().commit_oracle(input, ntt),
         }
     }
 }
@@ -259,6 +361,115 @@ impl WideOracleCommitter for MetalWideOracleCommitter {
                 }
                 WIDE_COMMIT_METAL_FALLBACKS.fetch_add(1, Ordering::Relaxed);
                 crate::gpu::declined("b6b_wide_commit", &msg);
+                CpuWideOracleCommitter.commit_oracle(input, ntt)
+            }
+        }
+    }
+}
+
+/// Standalone CUDA GPU full-oracle committer (coset prepare + forward NTT +
+/// single-chunk keyed BLAKE3 column hash + pre-drawn CPU leaf salting + Merkle
+/// tree), sharing `cuda.rs`'s device, twiddle cache, and VRAM pool.
+#[derive(Clone, Copy, Debug)]
+pub struct CudaWideOracleCommitter {
+    pub max_chunk_bytes: usize,
+    pub fault: Option<CommitFault>,
+}
+
+impl Default for CudaWideOracleCommitter {
+    fn default() -> Self {
+        Self {
+            max_chunk_bytes: DEFAULT_MAX_CHUNK_BYTES,
+            fault: None,
+        }
+    }
+}
+
+impl CudaWideOracleCommitter {
+    pub const fn new() -> Self {
+        Self {
+            max_chunk_bytes: DEFAULT_MAX_CHUNK_BYTES,
+            fault: None,
+        }
+    }
+
+    pub const fn with_max_chunk_bytes(max_chunk_bytes: usize) -> Self {
+        Self {
+            max_chunk_bytes,
+            fault: None,
+        }
+    }
+
+    pub const fn with_fault(fault: CommitFault) -> Self {
+        Self {
+            max_chunk_bytes: DEFAULT_MAX_CHUNK_BYTES,
+            fault: Some(fault),
+        }
+    }
+
+    pub const fn with_chunk_bytes_and_fault(max_chunk_bytes: usize, fault: CommitFault) -> Self {
+        Self {
+            max_chunk_bytes,
+            fault: Some(fault),
+        }
+    }
+
+    #[cfg(feature = "gpu-cuda")]
+    fn commit_oracle_device(
+        &self,
+        input: &OracleCommitInput<'_>,
+        rows: usize,
+        domain: usize,
+        ntt: &NttTables,
+    ) -> Result<(Vec<Fp>, MerkleTree), WideCommitError> {
+        let t0 = std::time::Instant::now();
+        let (encoded, tree, chunks) = crate::gpu::cuda::cuda_wide_commit_oracle(
+            input,
+            rows,
+            domain,
+            ntt,
+            self.max_chunk_bytes,
+            self.fault,
+        )?;
+        WIDE_COMMIT_CUDA_CALLS.fetch_add(1, Ordering::Relaxed);
+        WIDE_COMMIT_CUDA_CHUNKS.fetch_add(chunks, Ordering::Relaxed);
+        WIDE_COMMIT_CUDA_ROWS.fetch_add(rows as u64, Ordering::Relaxed);
+        WIDE_COMMIT_CUDA_NANOS.fetch_add(t0.elapsed().as_nanos() as u64, Ordering::Relaxed);
+        Ok((encoded, tree))
+    }
+
+    #[cfg(not(feature = "gpu-cuda"))]
+    fn commit_oracle_device(
+        &self,
+        _input: &OracleCommitInput<'_>,
+        _rows: usize,
+        _domain: usize,
+        _ntt: &NttTables,
+    ) -> Result<(Vec<Fp>, MerkleTree), WideCommitError> {
+        Err(WideCommitError::Backend(
+            "CudaWideOracleCommitter unavailable: binary built without gpu-cuda feature".into(),
+        ))
+    }
+}
+
+impl WideOracleCommitter for CudaWideOracleCommitter {
+    fn commit_oracle(
+        &self,
+        input: &OracleCommitInput<'_>,
+        ntt: &NttTables,
+    ) -> Result<(Vec<Fp>, MerkleTree), WideCommitError> {
+        let (rows, domain) = input.validate(ntt)?;
+        match self.commit_oracle_device(input, rows, domain, ntt) {
+            Ok(out) => Ok(out),
+            Err(err @ (WideCommitError::NonCanonical | WideCommitError::Geometry(_) | WideCommitError::Allocation)) => {
+                Err(err)
+            }
+            Err(WideCommitError::Backend(msg)) => {
+                if crate::gpu::required() {
+                    return Err(WideCommitError::Backend(msg));
+                }
+                WIDE_COMMIT_CUDA_FALLBACKS.fetch_add(1, Ordering::Relaxed);
+                crate::gpu::declined("b6b_wide_commit_cuda", &msg);
                 CpuWideOracleCommitter.commit_oracle(input, ntt)
             }
         }
@@ -1499,6 +1710,31 @@ mod tests {
         );
         assert!(select_wide_commit_mode_from_parts(true, true, false, Some("bogus"), None).is_err());
         assert!(select_wide_commit_mode_from_parts(true, true, false, None, Some("bogus")).is_err());
+
+        // CUDA target selector checks
+        assert_eq!(
+            select_wide_commit_mode_for_target(false, true, true, false, None, None).unwrap(),
+            WideCommitBackendMode::Cuda
+        );
+        assert_eq!(
+            select_wide_commit_mode_for_target(false, true, true, false, Some("cuda"), None).unwrap(),
+            WideCommitBackendMode::Cuda
+        );
+        assert_eq!(
+            select_wide_commit_mode_for_target(false, true, true, false, Some("gpu"), None).unwrap(),
+            WideCommitBackendMode::Cuda
+        );
+        assert_eq!(
+            select_wide_commit_mode_for_target(false, true, true, false, None, Some("cpu")).unwrap(),
+            WideCommitBackendMode::Cpu
+        );
+        assert_eq!(
+            select_wide_commit_mode_for_target(false, true, false, false, Some("cuda"), None).unwrap(),
+            WideCommitBackendMode::Cpu
+        );
+        assert!(select_wide_commit_mode_for_target(false, true, false, true, None, None).is_err());
+        assert!(select_wide_commit_mode_for_target(false, true, false, true, Some("cuda"), None).is_err());
+        assert!(select_wide_commit_mode_for_target(false, false, false, false, Some("cuda"), None).is_err());
     }
 
     #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]

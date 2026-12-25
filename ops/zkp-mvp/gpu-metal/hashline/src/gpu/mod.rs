@@ -190,9 +190,9 @@ pub use metal::{
 #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
 pub(crate) use metal::record_open_fast_call;
 
-/// [A4] Without the Metal backend no witness product runs on a device: `Ok(None)`
+/// [A4] Without a GPU backend no witness product runs on a device: `Ok(None)`
 /// sends every caller to its CPU path.
-#[cfg(not(all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
+#[cfg(not(any(feature = "gpu-cuda", feature = "gpu-metal")))]
 #[allow(clippy::too_many_arguments)]
 pub fn witness_product(_t_rows: usize, _x: &[i64], _xs: usize, _w: &[i8], _inner: usize, _outer: usize, _os: usize, _out_len: usize, _in_out: bool) -> Result<Option<Vec<i64>>, String> {
     Ok(None)
@@ -318,6 +318,22 @@ pub fn host_tiled_gather_calls_for_test() -> u64 {
 /// any part of it fell back to the CPU. The proof bytes would be identical
 /// either way (the differential discipline above); what fails closed is the
 /// CLAIM about how they were made.
+///
+/// **Shape / typing declines that remain allowed under `HL_GPU_REQUIRED=1`**
+/// (not device errors or silent fallback of eligible GPU work):
+/// 1. [`witness_product`] returning `Ok(None)` when a matmul shape exceeds the
+///    GPU kernel bounds (`K > 65536`, `out_len > 2^28`, zero dims) or an active
+///    value falls outside `i16` (e.g. `i32::MAX`; normal `i32` values are split
+///    by `witness::on_device_split` into two `i16` GPU halves).
+/// 2. Stage 5 tiny sumcheck slots below `METAL_MIN_TERMS` (unless
+///    `small_slot_pays`) and profile-specific slots without a matching `SlotIr`
+///    (e.g. DD-only slots, recorded via `note_cpu_slot`).
+/// 3. Stage 5 typed-kernel base-field mismatch (`base_ok == Some(false)` or
+///    `slot_rounds*` returning `Ok(None)` when a base-typed table carries a
+///    non-zero `c1` extension component). By contrast, unbuilt device tables
+///    (`base_ok == None`), `SlotTables::new` allocation failure, non-resident
+///    large plane declines (`Ok(false)`), and any CUDA runtime error all call
+///    [`declined`] and fail closed under `HL_GPU_REQUIRED=1`.
 pub fn required() -> bool {
     #[cfg(test)]
     if let Some(v) = REQUIRED_TEST.with(|c| c.get()) {
@@ -405,9 +421,76 @@ pub use cuda::{
     dev_columns, dev_commit, dev_commit_check, dev_commit_from, dev_eval_many, dev_fold_rows, dev_hash_check, dev_helpers, dev_stats,
     dev_stats_reset, dev_zerocheck, enabled, label, probe, DevCommit, GpuStats, HelperSpec, Pooled, ProbeReport, TabSpec,
 };
+/// Outcome of device-side Stage 5 table building (`CudaTables::build_planned_outcome`
+/// / `argument::build_tables_device_outcome`), distinguishing a valid empty-plan
+/// host route (`NothingPlanned`) from a real device decline (`Declined`) so
+/// `HL_GPU_REQUIRED=1` refuses only genuine declines.
+#[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DeviceTableOutcome {
+    Built,
+    NothingPlanned,
+    Declined,
+}
+
 // [UPERF3-ZA] the ZK commitment's device entries (new functions in cuda.rs)
 #[cfg(feature = "gpu-cuda")]
-pub use cuda::{dev_commit_zk, dev_commit_zk_keyed, dev_commit_zk_from, dev_upload_rows};
+pub use cuda::{
+    cuda_rounds, cuda_rounds_cached, cuda_rounds_owned, cuda_rounds_owned_cached, cuda_salted_commit_stats,
+    cuda_slot_pipes_get_or_compile, cuda_sumcheck_pub_gen_kinds, cuda_sumcheck_stats, cuda_trace_on,
+    cuda_witness_product_stats, dev_commit_zk, dev_commit_zk_from, dev_commit_zk_keyed,
+    dev_commit_zk_salted_keyed, dev_upload_rows, reset_cuda_salted_commit_stats, reset_cuda_sumcheck_stats,
+    reset_cuda_witness_product_stats, witness_product, CudaCachedSlotPipes, CudaRounds, CudaTables,
+    CudaTailedRounds,
+};
+#[cfg(all(test, feature = "gpu-cuda"))]
+pub use cuda::{
+    set_host_tail_for_test, set_salted_commit_fault_for_test, set_salted_mid_fault_for_test,
+    set_sc_fault_for_test, set_sc_round_n_fault_for_test, set_tab_alloc_fault_for_test,
+    set_tab_download_fault_for_test, set_tab_fault_for_test, set_wprod_fault_for_test,
+    set_wprod_mid_fault_for_test,
+};
+
+/// Unified slot-sumcheck GPU facade shared by `private_block/argument.rs` and
+/// `private_block/protocol.rs` under either `gpu-metal` or `gpu-cuda`.
+#[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
+pub(crate) mod slot_gpu {
+    #[cfg(feature = "gpu-cuda")]
+    pub use super::cuda::{
+        cuda_rounds as slot_rounds,
+        cuda_rounds_cached as slot_rounds_cached,
+        cuda_rounds_owned as slot_rounds_owned,
+        cuda_rounds_owned_cached as slot_rounds_owned_cached,
+        cuda_slot_pipes_get_or_compile as slot_pipes_get_or_compile,
+        cuda_trace_on as slot_trace_on,
+        CudaCachedSlotPipes as CachedSlotPipes,
+        CudaTables as SlotTables,
+    };
+    #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+    pub use super::metal::{
+        metal_rounds as slot_rounds,
+        metal_rounds_cached as slot_rounds_cached,
+        metal_rounds_owned as slot_rounds_owned,
+        metal_rounds_owned_cached as slot_rounds_owned_cached,
+        slot_pipes_get_or_compile,
+        trace_on as slot_trace_on,
+        CachedSlotPipes,
+        MetalTables as SlotTables,
+    };
+
+    /// Fallible device-to-host table read used on GPU fallback paths so a sticky
+    /// CUDA error degrades cleanly to host table rebuilding when `HL_GPU_REQUIRED=0`.
+    pub fn slot_tables_try_to_vecs(t: &SlotTables) -> Result<Vec<Vec<crate::field::Fp2>>, String> {
+        #[cfg(feature = "gpu-cuda")]
+        {
+            t.try_to_vecs()
+        }
+        #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+        {
+            Ok(t.to_vecs())
+        }
+    }
+}
 // [UPERF3-AC] the cached-W device entry (upload + encode, no hash) and the chunked-commit probe
 #[cfg(feature = "gpu-cuda")]
 pub use cuda::{dev_commit_check_chunked, dev_commit_zk_check_chunked, dev_encode_only};
@@ -1023,6 +1106,9 @@ mod seam {
         // [UPERF3-XX] the device path (HL_GPU=1): the same encoding and the same leaves; Err -> the CPU body.
         fn try_commit(&self, params: &PcsParams, data: &[Fp], ntt: &NttTables) -> Option<(DevCommit, Vec<Digest>)> {
             if !enabled() {
+                if super::required() {
+                    super::declined("[UPERF3-XX] gpu commit", "HL_GPU is not enabled");
+                }
                 return None;
             }
             match dev_commit(params, data, ntt) {
@@ -1034,7 +1120,12 @@ mod seam {
             }
         }
         fn try_commit_zk_keyed(&self, params: &PcsParams, data: &[Fp], pads: &[Fp], pows: &[Fp], ntt: &NttTables, key: &[u8; 32]) -> Option<(DevCommit, Vec<Digest>)> {
-            if !enabled() { return None; }
+            if !enabled() {
+                if super::required() {
+                    super::declined("[ZK60] keyed gpu zk commit", "HL_GPU is not enabled");
+                }
+                return None;
+            }
             match super::cuda::dev_commit_zk_keyed(params, data, pads, pows, ntt, key) {
                 Ok(x) => {
                     if std::env::var("HL_GPU_REQUIRED").ok().as_deref() == Some("1") {
@@ -1045,9 +1136,31 @@ mod seam {
                 Err(e) => { super::declined("[ZK60] keyed gpu zk commit", &e); None }
             }
         }
+        fn try_commit_zk_salted_keyed(
+            &self, params: &PcsParams, data: &[Fp], pads: &[Fp], pows: &[Fp], ntt: &NttTables, salts: &[[u8; 32]], leaf_key: &[u8; 32],
+        ) -> Option<(DevCommit, Vec<Digest>)> {
+            if !enabled() {
+                if super::required() {
+                    super::declined("[ZK60] salted gpu zk commit", "HL_GPU is not enabled");
+                }
+                return None;
+            }
+            match super::cuda::dev_commit_zk_salted_keyed(params, data, pads, pows, ntt, salts, leaf_key) {
+                Ok(x) => {
+                    if std::env::var("HL_GPU_REQUIRED").ok().as_deref() == Some("1") {
+                        eprintln!("[ZK60] salted gpu zk commit accepted");
+                    }
+                    Some(x)
+                }
+                Err(e) => { super::declined("[ZK60] salted gpu zk commit", &e); None }
+            }
+        }
         // [UPERF3-ZA] the device path (rung 4): the same coset encoding on the device, leaves back, salted by the core.
         fn try_commit_zk(&self, params: &PcsParams, data: &[Fp], pads: &[Fp], pows: &[Fp], ntt: &NttTables) -> Option<(DevCommit, Vec<Digest>)> {
             if !enabled() {
+                if super::required() {
+                    super::declined("[UPERF3-ZA] gpu zk commit", "HL_GPU is not enabled");
+                }
                 return None;
             }
             match dev_commit_zk(params, data, pads, pows, ntt) {

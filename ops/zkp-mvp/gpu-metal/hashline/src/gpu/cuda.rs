@@ -47,6 +47,28 @@ const FUNCS: &[&str] = &[
     // [FSP-L9] the opening's expand transform writing only the residues its
     // one consumer reads, and that consumer reading the compact block.
     "k_dit_p1_pad_c", "k_dit_p1_pad_cz", "k_ntt_p2_gather_spc",
+    // [NEON-50] Stage 3 (wide commit), Stage 1 (D109 salted leaves), Stage 2 (exact int8 x int16 witness product).
+    "k_wide_prepare_coeffs_coset",
+    "k_wide_b3_col_chunk",
+    "k_wide_b3_col_final_and_salt",
+    "k_wide_b3_salted_first_chunk",
+    "k_wide_b3_salted_final",
+    "k_wide_merkle_level",
+    "k_hash_cols_salted_keyed",
+    "k_hash_cols_salted_stream_keyed",
+    "k_wprod_int",
+    // [NEON-51] Stage 4 (first B6b row fold).
+    "k_ff_sparse_round_r0_fp",
+    "k_ff_sparse_round_r1_mixed",
+    "k_ff_sparse_round_fp2",
+    "k_ff_fold_r0_paired",
+    "k_ff_fold_r1_mixed",
+    "k_ff_shrink_fp2",
+    // [NEON-51] Stage 5 (sumcheck tables and Karatsuba fold).
+    "k_sc_tab_eq",
+    "k_sc_tab_plane",
+    "k_sc_tab_pub_gen",
+    "k_sc_fold_tables",
 ];
 const SC_THREADS: u32 = 256;
 const SC_MAX_BLOCKS: u32 = 1024;
@@ -485,30 +507,191 @@ fn pool_take_min(dev: &Arc<CudaDevice>, len: usize) -> Result<CudaSlice<u64>, St
     Ok(b)
 }
 
-/// A pooled buffer: returned to the pool on drop.
-pub struct Pooled(Option<CudaSlice<u64>>);
+/// A pooled buffer: zeroized on drop before returning to the VRAM pool
+/// (privacy hygiene: prevents secret witness/pad/state bytes from lingering
+/// in `POOL` across calls or error exits).
+///
+/// Note on lasting CUDA driver faults (N1): `cudarc 0.13`'s `Drop for CudaSlice<T>`
+/// unwraps `bind_to_thread()` and `cuMemFreeAsync`/`cuMemFree_v2`, so after a real
+/// sticky driver error dropping `Pooled` / `ZeroDevU*` aborts/panics rather than
+/// continuing (fail-closed: no receipt is produced).
+pub struct Pooled {
+    dev: Arc<CudaDevice>,
+    buf: Option<CudaSlice<u64>>,
+}
 impl Pooled {
     fn take(dev: &Arc<CudaDevice>, len: usize) -> Result<Pooled, String> {
-        Ok(Pooled(Some(pool_take(dev, len)?)))
+        Ok(Pooled {
+            dev: dev.clone(),
+            buf: Some(pool_take(dev, len)?),
+        })
     }
     /// [UPERF3-AC] at least `len` (see `pool_take_min`).
     fn take_min(dev: &Arc<CudaDevice>, len: usize) -> Result<Pooled, String> {
-        Ok(Pooled(Some(pool_take_min(dev, len)?)))
+        Ok(Pooled {
+            dev: dev.clone(),
+            buf: Some(pool_take_min(dev, len)?),
+        })
     }
     #[inline]
     fn get(&self) -> &CudaSlice<u64> {
-        self.0.as_ref().unwrap()
+        self.buf.as_ref().unwrap()
     }
     #[inline]
     fn get_mut(&mut self) -> &mut CudaSlice<u64> {
-        self.0.as_mut().unwrap()
+        self.buf.as_mut().unwrap()
     }
 }
 impl Drop for Pooled {
     fn drop(&mut self) {
-        if let Some(b) = self.0.take() {
-            pool_put(b);
+        if let Some(mut b) = self.buf.take() {
+            if self.dev.memset_zeros(&mut b).is_ok() {
+                pool_put(b);
+            }
+            // On memset_zeros failure, do not return an uncleared buffer to POOL; drop & free `b`.
         }
+    }
+}
+
+/// Volatile zeroization helper for host `u64` slices holding secret witness/staging words.
+fn zeroize_u64_slice(s: &mut [u64]) {
+    for w in s.iter_mut() {
+        unsafe { std::ptr::write_volatile(w, 0u64) };
+    }
+    std::sync::atomic::compiler_fence(Ordering::SeqCst);
+}
+
+/// Volatile zeroization helper for host `u32` slices holding secret salts/activations.
+fn zeroize_u32_slice(s: &mut [u32]) {
+    for w in s.iter_mut() {
+        unsafe { std::ptr::write_volatile(w, 0u32) };
+    }
+    std::sync::atomic::compiler_fence(Ordering::SeqCst);
+}
+
+#[cfg(test)]
+static ZERO_HOST_U64_CLEARED_WORDS: AtomicUsize = AtomicUsize::new(0);
+#[cfg(test)]
+static ZERO_HOST_U32_CLEARED_WORDS: AtomicUsize = AtomicUsize::new(0);
+#[cfg(test)]
+static ZERO_HOST_FP2_CLEARED_ELEMS: AtomicUsize = AtomicUsize::new(0);
+
+/// Host `Vec<u64>` drop guard that zeroes secret staging bytes on normal or error exit.
+struct ZeroHostU64(Vec<u64>);
+impl Drop for ZeroHostU64 {
+    fn drop(&mut self) {
+        zeroize_u64_slice(&mut self.0);
+        #[cfg(test)]
+        if self.0.iter().all(|&w| w == 0u64) {
+            ZERO_HOST_U64_CLEARED_WORDS.fetch_add(self.0.len(), Ordering::Relaxed);
+        }
+    }
+}
+
+/// Host `Vec<u32>` drop guard that zeroes secret salt/activation bytes on normal or error exit.
+struct ZeroHostU32(Vec<u32>);
+impl Drop for ZeroHostU32 {
+    fn drop(&mut self) {
+        zeroize_u32_slice(&mut self.0);
+        #[cfg(test)]
+        if self.0.iter().all(|&w| w == 0u32) {
+            ZERO_HOST_U32_CLEARED_WORDS.fetch_add(self.0.len(), Ordering::Relaxed);
+        }
+    }
+}
+
+/// Volatile zeroization helper for a single host `[Fp2]` slice holding secret witness/round words.
+fn zeroize_fp2_slice(s: &mut [Fp2]) {
+    for x in s.iter_mut() {
+        unsafe {
+            std::ptr::write_volatile(&mut x.c0.0, 0u64);
+            std::ptr::write_volatile(&mut x.c1.0, 0u64);
+        }
+    }
+    std::sync::atomic::compiler_fence(Ordering::SeqCst);
+}
+
+/// Volatile zeroization helper for host `Vec<Vec<Fp2>>` buffers holding secret witness tables.
+fn zeroize_fp2_vecs(vecs: &mut [Vec<Fp2>]) {
+    for v in vecs.iter_mut() {
+        zeroize_fp2_slice(v);
+    }
+}
+
+/// Host `Vec<Vec<Fp2>>` drop guard that zeroes secret witness tables on normal, error, or panic exit.
+struct ZeroHostFp2Vecs(Vec<Vec<Fp2>>);
+impl Drop for ZeroHostFp2Vecs {
+    fn drop(&mut self) {
+        zeroize_fp2_vecs(&mut self.0);
+        #[cfg(test)]
+        if self.0.iter().all(|v| v.iter().all(|x| x.c0.0 == 0 && x.c1.0 == 0)) {
+            let n: usize = self.0.iter().map(Vec::len).sum();
+            ZERO_HOST_FP2_CLEARED_ELEMS.fetch_add(n, Ordering::Relaxed);
+        }
+    }
+}
+
+/// Device `CudaSlice<u64>` drop guard that zeroes secret VRAM bytes before freeing.
+struct ZeroDevU64 {
+    dev: Arc<CudaDevice>,
+    buf: CudaSlice<u64>,
+}
+impl ZeroDevU64 {
+    fn new(dev: &Arc<CudaDevice>, buf: CudaSlice<u64>) -> Self {
+        Self { dev: dev.clone(), buf }
+    }
+    #[inline]
+    fn slice(&self) -> &CudaSlice<u64> {
+        &self.buf
+    }
+    #[inline]
+    fn slice_mut(&mut self) -> &mut CudaSlice<u64> {
+        &mut self.buf
+    }
+}
+impl Drop for ZeroDevU64 {
+    fn drop(&mut self) {
+        let _ = self.dev.memset_zeros(&mut self.buf);
+    }
+}
+
+/// Device `CudaSlice<u32>` drop guard that zeroes secret salts/activations before freeing.
+struct ZeroDevU32 {
+    dev: Arc<CudaDevice>,
+    buf: CudaSlice<u32>,
+}
+impl ZeroDevU32 {
+    fn new(dev: &Arc<CudaDevice>, buf: CudaSlice<u32>) -> Self {
+        Self { dev: dev.clone(), buf }
+    }
+    #[inline]
+    fn slice(&self) -> &CudaSlice<u32> {
+        &self.buf
+    }
+}
+impl Drop for ZeroDevU32 {
+    fn drop(&mut self) {
+        let _ = self.dev.memset_zeros(&mut self.buf);
+    }
+}
+
+/// Device `CudaSlice<u8>` drop guard that zeroes secret int8 weights before freeing.
+struct ZeroDevU8 {
+    dev: Arc<CudaDevice>,
+    buf: CudaSlice<u8>,
+}
+impl ZeroDevU8 {
+    fn new(dev: &Arc<CudaDevice>, buf: CudaSlice<u8>) -> Self {
+        Self { dev: dev.clone(), buf }
+    }
+    #[inline]
+    fn slice(&self) -> &CudaSlice<u8> {
+        &self.buf
+    }
+}
+impl Drop for ZeroDevU8 {
+    fn drop(&mut self) {
+        let _ = self.dev.memset_zeros(&mut self.buf);
     }
 }
 
@@ -1074,7 +1257,7 @@ impl Gpu {
         let dev = self.dev.clone();
         let f = dev.get_func(MODULE, "k_widen").ok_or("k_widen missing")?;
         let len = src.len();
-        let mut d_pack = Pooled::take_min(&dev, (len * w + 7) / 8)?;
+        let d_pack = Pooled::take_min(&dev, (len * w + 7) / 8)?;
         let pack_base: sys::CUdeviceptr = *d_pack.get().device_ptr();
         let data_base: sys::CUdeviceptr = *dst.device_ptr();
         if self.up().is_none() {
@@ -1098,7 +1281,7 @@ impl Gpu {
         let cfg = LaunchConfig::for_num_elems(len as u32);
         unsafe { f.launch(cfg, (pack_base, data_base, len as i64, w as i32)) }.map_err(|e| format!("k_widen: {e}"))?;
         dev.synchronize().map_err(|e| e.to_string())?;
-        drop(d_pack.0.take().map(pool_put));
+        drop(d_pack);
         Ok(())
     }
 
@@ -1608,7 +1791,7 @@ pub struct DevCommit {
 
 /// [ZK60-CL1] What a chunked hiding commitment needs to re-encode itself.
 pub(super) struct ZkReenc {
-    pads: CudaSlice<u64>,
+    pads: ZeroDevU64,
     pows: CudaSlice<u64>,
     q: usize,
 }
@@ -1749,8 +1932,16 @@ impl Gpu {
         assert!(coef2.len() >= rows * pw && enc.len() >= rows * nn && pw <= nn);
         self.ntt_rows_view(data, coef, rows, n, log_n, true)?;
         let f = self.dev.get_func(MODULE, "k_zk_pad_scale").ok_or("k_zk_pad_scale missing")?;
-        let cfg = LaunchConfig::for_num_elems((rows * pw) as u32);
-        unsafe { f.launch(cfg, (&*coef, pads, pows, &mut *coef2, rows as i32, n as i32, q as i32, pw as i32)) }
+        let pad_elems = rows
+            .checked_mul(pw)
+            .and_then(|v| u32::try_from(v).ok())
+            .ok_or_else(|| "encode_rows_view_zk: rows * pw exceeds u32".to_string())?;
+        let rows_i32 = i32::try_from(rows).map_err(|_| "encode_rows_view_zk: rows i32 overflow")?;
+        let n_i32 = i32::try_from(n).map_err(|_| "encode_rows_view_zk: n i32 overflow")?;
+        let q_i32 = i32::try_from(q).map_err(|_| "encode_rows_view_zk: q i32 overflow")?;
+        let pw_i32 = i32::try_from(pw).map_err(|_| "encode_rows_view_zk: pw i32 overflow")?;
+        let cfg = LaunchConfig::for_num_elems(pad_elems);
+        unsafe { f.launch(cfg, (&*coef, pads, pows, &mut *coef2, rows_i32, n_i32, q_i32, pw_i32)) }
             .map_err(|e| format!("k_zk_pad_scale: {e}"))?;
         self.ntt_rows(coef2, enc, rows, pw, log_nn, false)?;
         Ok(())
@@ -1782,26 +1973,41 @@ impl Gpu {
         assert!(coef2.len() >= rows * pw && enc.len() >= rows * nn && pw <= nn);
         self.ntt_rows_view(data, coef, rows, n, log_n, true)?;
         let f = self.dev.get_func(MODULE, "k_zk_pad_scale").ok_or("k_zk_pad_scale missing")?;
-        let cfg = LaunchConfig::for_num_elems((rows * pw) as u32);
-        unsafe { f.launch(cfg, (&*coef, pads, pows, &mut *coef2, rows as i32, n as i32, q as i32, pw as i32)) }
+        let pad_elems = rows
+            .checked_mul(pw)
+            .and_then(|v| u32::try_from(v).ok())
+            .ok_or_else(|| "encode_rows_view_zk_gather: rows * pw exceeds u32".to_string())?;
+        let rows_i32 = i32::try_from(rows).map_err(|_| "encode_rows_view_zk_gather: rows i32 overflow")?;
+        let rows_u32 = u32::try_from(rows).map_err(|_| "encode_rows_view_zk_gather: rows u32 overflow")?;
+        let n_i32 = i32::try_from(n).map_err(|_| "encode_rows_view_zk_gather: n i32 overflow")?;
+        let q_i32 = i32::try_from(q).map_err(|_| "encode_rows_view_zk_gather: q i32 overflow")?;
+        let pw_i32 = i32::try_from(pw).map_err(|_| "encode_rows_view_zk_gather: pw i32 overflow")?;
+        let cfg = LaunchConfig::for_num_elems(pad_elems);
+        unsafe { f.launch(cfg, (&*coef, pads, pows, &mut *coef2, rows_i32, n_i32, q_i32, pw_i32)) }
             .map_err(|e| format!("k_zk_pad_scale: {e}"))?;
         let (max_log, tf, _ti) = self.tw.as_ref().ok_or("twiddles not uploaded")?;
         assert!(log_nn <= *max_log, "device ntt size 2^{log_nn} exceeds tables (2^{max_log})");
         let threads = ntt_threads();
         let p1 = self.dev.get_func(MODULE, "k_ntt_p1").ok_or("k_ntt_p1 missing")?;
         let bpr = 1u32 << (log_nn - NTT_LOG_BLK);
-        let cfg1 = LaunchConfig { grid_dim: (rows as u32 * bpr, 1, 1), block_dim: (threads, 1, 1), shared_mem_bytes: 0 };
-        unsafe { p1.launch(cfg1, (&*coef2, &mut *enc, tf, log_nn as i32, pw as i32, 1u64)) }.map_err(|e| format!("k_ntt_p1: {e}"))?;
+        let grid1 = rows_u32
+            .checked_mul(bpr)
+            .ok_or_else(|| "encode_rows_view_zk_gather: p1 grid overflow".to_string())?;
+        let cfg1 = LaunchConfig { grid_dim: (grid1, 1, 1), block_dim: (threads, 1, 1), shared_mem_bytes: 0 };
+        unsafe { p1.launch(cfg1, (&*coef2, &mut *enc, tf, log_nn as i32, pw_i32, 1u64)) }.map_err(|e| format!("k_ntt_p1: {e}"))?;
         if let Some((ql, nq)) = sp {
             let p2 = self.dev.get_func(MODULE, "k_ntt_p2_gather_sp").ok_or("k_ntt_p2_gather_sp missing")?;
             let gx = ((nq + P2SP_NC - 1) / P2SP_NC) as u32;
-            let cfg2 = LaunchConfig { grid_dim: (gx, rows as u32, 1), block_dim: (threads, 1, 1), shared_mem_bytes: 0 };
+            let cfg2 = LaunchConfig { grid_dim: (gx, rows_u32, 1), block_dim: (threads, 1, 1), shared_mem_bytes: 0 };
             unsafe { p2.launch(cfg2, (&*enc, tf, log_nn as i32, 1u64, d_sel, &mut *out, row0 as i32, rows_total as i32, ql, nq as i32)) }
                 .map_err(|e| format!("k_ntt_p2_gather_sp: {e}"))?;
         } else {
             let p2 = self.dev.get_func(MODULE, kn_ntt_p2_gather()).ok_or("k_ntt_p2_gather missing")?;
             let tiles = 1u32 << (log_nn - NTT_LOG_BLK);
-            let cfg2 = LaunchConfig { grid_dim: (rows as u32 * tiles, 1, 1), block_dim: (threads, 1, 1), shared_mem_bytes: 0 };
+            let grid2 = rows_u32
+                .checked_mul(tiles)
+                .ok_or_else(|| "encode_rows_view_zk_gather: p2 grid overflow".to_string())?;
+            let cfg2 = LaunchConfig { grid_dim: (grid2, 1, 1), block_dim: (threads, 1, 1), shared_mem_bytes: 0 };
             unsafe { p2.launch(cfg2, (&*enc, tf, log_nn as i32, 1u64, d_sel, &mut *out, row0 as i32, rows_total as i32)) }
                 .map_err(|e| format!("k_ntt_p2_gather: {e}"))?;
         }
@@ -1929,7 +2135,7 @@ impl Gpu {
         let f = dev.get_func(MODULE, "k_gather_cols_off").ok_or("k_gather_cols_off missing")?;
         for &(r0, rc) in &plan {
             let dview = dc.data.get().slice(r0 * n..(r0 + rc) * n);
-            let pview = zk.pads.slice(r0 * zk.q..(r0 + rc) * zk.q);
+            let pview = zk.pads.slice().slice(r0 * zk.q..(r0 + rc) * zk.q);
             if fused {
                 let sp = sp_list.as_ref().map(|(b, k)| (b, *k));
                 self.encode_rows_view_zk_gather(&dview, &pview, &zk.pows, d_coef.get_mut(), d_coef2.get_mut(), d_enc.get_mut(),
@@ -2705,7 +2911,7 @@ pub fn dev_commit_zk_open_probe(log_cols: u32, inv_rate: usize, rows: usize, q_p
 
     let dc = DevCommit {
         rows, log_n: log_cols, log_nn, data: d_data, enc: None,
-        zk: Some(ZkReenc { pads: d_pads, pows: d_pows, q: q_pad }),
+        zk: Some(ZkReenc { pads: ZeroDevU64::new(&dev, d_pads), pows: d_pows, q: q_pad }),
     };
     let (open, alloc) = open_probe_run(
         || if plain_reencode {
@@ -2767,7 +2973,7 @@ pub fn dev_commit_zk_check_interleaved(specs: &[(u32, usize, usize, usize)], chu
         let leaves = g.commit_zk_chunked(&d_data, &d_pads, &d_pows, rows, n, q_pad, nn, log_cols, log_nn, chunk, None)?;
         bad_leaves += leaves.iter().zip(cpu_leaves.iter()).filter(|(a, b)| a != b).count();
         let dc = DevCommit { rows, log_n: log_cols, log_nn, data: d_data, enc: None,
-                             zk: Some(ZkReenc { pads: d_pads, pows: d_pows, q: q_pad }) };
+                             zk: Some(ZkReenc { pads: ZeroDevU64::new(&dev, d_pads), pows: d_pows, q: q_pad }) };
         live.push(Live { dc, cpu, nn, rows });
     }
 
@@ -3667,7 +3873,10 @@ fn dev_commit_zk_from_inner(params: &PcsParams, d_data: Pooled, rows: usize, pad
     // chunked commitment KEEPS them so `dev_columns` can re-encode through the
     // pad/coset step (~21.5 MiB at the Mistral W shape, against 5,387 freed).
     let t_up0 = Instant::now();
-    let d_pads = dev.htod_sync_copy(as_u64s(pads)).map_err(|e| format!("pads upload: {e}"))?;
+    let d_pads = ZeroDevU64::new(
+        &dev,
+        dev.htod_sync_copy(as_u64s(pads)).map_err(|e| format!("pads upload: {e}"))?,
+    );
     note_raw_alloc(pads.len() * 8);
     let d_pows = dev.htod_sync_copy(as_u64s(pows)).map_err(|e| format!("pows upload: {e}"))?;
     note_raw_alloc(pows.len() * 8);
@@ -3689,8 +3898,19 @@ fn dev_commit_zk_from_inner(params: &PcsParams, d_data: Pooled, rows: usize, pad
     // mode is now REPORTED, because a switch that silently changes strategy
     // under load is worse than no switch: it makes the reference arm of an
     // A/B secretly the same as the test arm.
-    let resident = if chunked_now { None } else {
-        match (Pooled::take(&dev, rows * n), Pooled::take(&dev, rows * nn)) {
+    let total_enc = rows
+        .checked_mul(nn)
+        .ok_or_else(|| "zk commit: rows * nn overflow".to_string())?;
+    let total_enc_u32 = u32::try_from(total_enc).ok();
+    let resident = if chunked_now || total_enc_u32.is_none() {
+        if mode == ZkChunk::Off && total_enc_u32.is_none() {
+            return Err(format!(
+                "HL_ZK_CHUNK=off: resident rows*nn={total_enc} exceeds 32-bit launch limit"
+            ));
+        }
+        None
+    } else {
+        match (Pooled::take(&dev, rows * n), Pooled::take(&dev, total_enc)) {
             (Ok(c), Ok(c2)) => Some((c, c2)),
             (a, b) => {
                 if mode == ZkChunk::Off {
@@ -3713,10 +3933,10 @@ fn dev_commit_zk_from_inner(params: &PcsParams, d_data: Pooled, rows: usize, pad
         None => {
             if verbose() {
                 eprintln!("[ZK60-CL1]   zk commit rows {rows} 2^{log_n} -> 2^{log_nn} (q {q}, {:.0} MB resident): CHUNKED ({})",
-                          (rows * nn * 8) as f64 / 1e6,
+                          (total_enc as f64 * 8.0) / 1e6,
                           if chunked_now { if mode == ZkChunk::Force { "forced" } else { "by size" } } else { "resident alloc failed" });
             }
-            let leaves = g.commit_zk_chunked(&d_data, &d_pads, &d_pows, rows, n, q, nn, log_n, log_nn, chunk_rows(), key)?;
+            let leaves = g.commit_zk_chunked(&d_data, d_pads.slice(), &d_pows, rows, n, q, nn, log_n, log_nn, chunk_rows(), key)?;
             note_vram(&g);
             // [ZK60-CL4] NO secs_ntt charge here. commit_zk_chunked already
             // charged its own encode+hash wall, and t1.elapsed() SPANS that
@@ -3728,10 +3948,15 @@ fn dev_commit_zk_from_inner(params: &PcsParams, d_data: Pooled, rows: usize, pad
         }
     };
 
+    let rows_i32 = i32::try_from(rows).map_err(|_| "zk commit: rows i32 overflow")?;
+    let n_i32 = i32::try_from(n).map_err(|_| "zk commit: n i32 overflow")?;
+    let q_i32 = i32::try_from(q).map_err(|_| "zk commit: q i32 overflow")?;
+    let nn_i32 = i32::try_from(nn).map_err(|_| "zk commit: nn i32 overflow")?;
+    let enc_elems_u32 = total_enc_u32.ok_or("zk commit: rows*nn exceeds u32")?;
     g.ntt_rows(d_data.get(), d_coef.get_mut(), rows, n, log_n, true)?;
     let f = dev.get_func(MODULE, "k_zk_pad_scale").ok_or("k_zk_pad_scale missing")?;
-    let cfg = LaunchConfig::for_num_elems((rows * nn) as u32);
-    unsafe { f.launch(cfg, (d_coef.get(), &d_pads, &d_pows, d_coef2.get_mut(), rows as i32, n as i32, q as i32, nn as i32)) }.map_err(|e| format!("k_zk_pad_scale: {e}"))?;
+    let cfg = LaunchConfig::for_num_elems(enc_elems_u32);
+    unsafe { f.launch(cfg, (d_coef.get(), d_pads.slice(), &d_pows, d_coef2.get_mut(), rows_i32, n_i32, q_i32, nn_i32)) }.map_err(|e| format!("k_zk_pad_scale: {e}"))?;
     drop(d_coef);
     // [ZK60-CL3] The LAST resident allocation. It used to be a bare `?`, which
     // handed the whole commitment to the caller's CPU path — a much larger and
@@ -3744,7 +3969,7 @@ fn dev_commit_zk_from_inner(params: &PcsParams, d_data: Pooled, rows: usize, pad
     // Dropping `d_coef2` first matters — it returns that buffer to the pool,
     // and `take_min` can then reuse it as chunk scratch (a chunk needs
     // `rmax*nn <= rows*nn`), so the retry usually needs NO new device memory.
-    let mut d_enc = match Pooled::take(&dev, rows * nn) {
+    let mut d_enc = match Pooled::take(&dev, total_enc) {
         Ok(e) => e,
         Err(why) => {
             if mode == ZkChunk::Off {
@@ -3764,7 +3989,7 @@ fn dev_commit_zk_from_inner(params: &PcsParams, d_data: Pooled, rows: usize, pad
             // charges the chunked encode. upload + discarded + chunked = wall,
             // with no interval counted twice.
             let t_discarded = (t1.elapsed().as_secs_f64() - t_upload).max(0.0);
-            let leaves = g.commit_zk_chunked(&d_data, &d_pads, &d_pows, rows, n, q, nn, log_n, log_nn, chunk_rows(), key)?;
+            let leaves = g.commit_zk_chunked(&d_data, d_pads.slice(), &d_pows, rows, n, q, nn, log_n, log_nn, chunk_rows(), key)?;
             note_vram(&g);
             stats_with(|s| { s.secs_h2d += t_upload; s.secs_ntt += t_discarded; });
             let zk = ZkReenc { pads: d_pads, pows: d_pows, q };
@@ -3963,5 +4188,4782 @@ mod fsp4_plane_oracle {
             assert!(pack_narrow(&mut want, words, 1));
             assert!(all == want, "staging pieces of {per} elements do not reassemble pack_narrow's image");
         }
+    }
+}
+
+// ===========================================================================
+// [NEON-50] CUDA Stage 3 (Wide Transform + Wide Commitment), Stage 1 (D109
+// SaltedColumn Leaves), and Stage 2 (Exact Witness Weight Products).
+// ===========================================================================
+
+use std::sync::atomic::AtomicU64;
+
+const CUDA_MAX_GRID_X: usize = (1usize << 31) - 1;
+const CUDA_MAX_GRID_YZ: usize = 65_535;
+const CUDA_WP_MAX_K: usize = 1 << 16;
+const CUDA_WP_MAX_OUT_LEN: usize = 1 << 28;
+const CUDA_WP_TILE: usize = 64;
+const CUDA_WP_BK: usize = 32;
+const CUDA_MAX_COSET_CACHE: usize = 32;
+
+static CUDA_SALTED_COMMIT_CALLS: AtomicU64 = AtomicU64::new(0);
+static CUDA_SALTED_COMMIT_ROWS: AtomicU64 = AtomicU64::new(0);
+static CUDA_SALTED_COMMIT_COLS: AtomicU64 = AtomicU64::new(0);
+
+static CUDA_WPROD_CALLS: AtomicU64 = AtomicU64::new(0);
+static CUDA_WPROD_ROWS: AtomicU64 = AtomicU64::new(0);
+static CUDA_WPROD_MACS: AtomicU64 = AtomicU64::new(0);
+
+/// Returns `(calls, rows, cols)` executed by CUDA Stage 1 (`dev_commit_zk_salted_keyed`).
+pub fn cuda_salted_commit_stats() -> (u64, u64, u64) {
+    (
+        CUDA_SALTED_COMMIT_CALLS.load(Ordering::Relaxed),
+        CUDA_SALTED_COMMIT_ROWS.load(Ordering::Relaxed),
+        CUDA_SALTED_COMMIT_COLS.load(Ordering::Relaxed),
+    )
+}
+
+/// Reset CUDA Stage 1 counters.
+pub fn reset_cuda_salted_commit_stats() {
+    CUDA_SALTED_COMMIT_CALLS.store(0, Ordering::Relaxed);
+    CUDA_SALTED_COMMIT_ROWS.store(0, Ordering::Relaxed);
+    CUDA_SALTED_COMMIT_COLS.store(0, Ordering::Relaxed);
+}
+
+/// Returns `(calls, rows, macs)` executed by CUDA Stage 2 (`witness_product`).
+pub fn cuda_witness_product_stats() -> (u64, u64, u64) {
+    (
+        CUDA_WPROD_CALLS.load(Ordering::Relaxed),
+        CUDA_WPROD_ROWS.load(Ordering::Relaxed),
+        CUDA_WPROD_MACS.load(Ordering::Relaxed),
+    )
+}
+
+/// Reset CUDA Stage 2 counters.
+pub fn reset_cuda_witness_product_stats() {
+    CUDA_WPROD_CALLS.store(0, Ordering::Relaxed);
+    CUDA_WPROD_ROWS.store(0, Ordering::Relaxed);
+    CUDA_WPROD_MACS.store(0, Ordering::Relaxed);
+}
+
+#[cfg(test)]
+thread_local! {
+    static SALTED_COMMIT_FAULT: std::cell::Cell<Option<&'static str>> = const { std::cell::Cell::new(None) };
+    static SALTED_MID_FAULT: std::cell::Cell<Option<&'static str>> = const { std::cell::Cell::new(None) };
+    static WPROD_FAULT: std::cell::Cell<Option<&'static str>> = const { std::cell::Cell::new(None) };
+    static WPROD_MID_FAULT: std::cell::Cell<Option<(usize, &'static str)>> = const { std::cell::Cell::new(None) };
+}
+
+#[cfg(test)]
+pub fn set_salted_commit_fault_for_test(msg: Option<&'static str>) -> Option<&'static str> {
+    SALTED_COMMIT_FAULT.with(|c| c.replace(msg))
+}
+
+#[cfg(test)]
+pub fn set_salted_mid_fault_for_test(msg: Option<&'static str>) -> Option<&'static str> {
+    SALTED_MID_FAULT.with(|c| c.replace(msg))
+}
+
+#[cfg(test)]
+pub fn set_wprod_fault_for_test(msg: Option<&'static str>) -> Option<&'static str> {
+    WPROD_FAULT.with(|c| c.replace(msg))
+}
+
+#[cfg(test)]
+pub fn set_wprod_mid_fault_for_test(v: Option<(usize, &'static str)>) -> Option<(usize, &'static str)> {
+    WPROD_MID_FAULT.with(|c| c.replace(v))
+}
+
+fn check_salted_mid_fault() -> Result<(), String> {
+    #[cfg(test)]
+    if let Some(msg) = SALTED_MID_FAULT.with(|c| c.get()) {
+        return Err(msg.to_string());
+    }
+    Ok(())
+}
+
+fn check_wprod_mid_fault() -> Result<(), String> {
+    #[cfg(test)]
+    if let Some((skip, msg)) = WPROD_MID_FAULT.with(|c| c.get()) {
+        if skip == 0 {
+            return Err(msg.to_string());
+        }
+        WPROD_MID_FAULT.with(|c| c.set(Some((skip - 1, msg))));
+    }
+    Ok(())
+}
+
+fn check_salted_fault() -> Result<(), String> {
+    #[cfg(test)]
+    if let Some(msg) = SALTED_COMMIT_FAULT.with(|c| c.get()) {
+        return Err(msg.to_string());
+    }
+    Ok(())
+}
+
+fn check_wprod_fault() -> Result<(), String> {
+    #[cfg(test)]
+    if let Some(msg) = WPROD_FAULT.with(|c| c.get()) {
+        return Err(msg.to_string());
+    }
+    Ok(())
+}
+
+fn pack_salts_u32(salts: &[[u8; 32]]) -> Vec<u32> {
+    let mut out = Vec::with_capacity(salts.len() * 8);
+    for s in salts {
+        for chunk in s.chunks_exact(4) {
+            out.push(u32::from_le_bytes([chunk[0], chunk[1], chunk[2], chunk[3]]));
+        }
+    }
+    out
+}
+
+fn opt_key_words(key: Option<&[u8; 32]>) -> (u32, [u32; 8]) {
+    match key {
+        Some(k) => (1u32, key_words(k)),
+        None => (0u32, [0u32; 8]),
+    }
+}
+
+/// Chunk plan for D109 salted streaming: chunk 0 has `rc0 + 4` divisible by 128
+/// (whenever non-final) so every chunk boundary is an exact 1,024-byte BLAKE3
+/// chunk boundary (`32 B salt + 124 * 8 B = 1,024 B`, then `128 * 8 B` per chunk).
+fn salted_chunk_plan(rows: usize, chunk: usize) -> Vec<(usize, usize)> {
+    let c_align = (chunk / 128).max(1) * 128;
+    let first_cap = c_align - 4;
+    let mut out = Vec::new();
+    if rows == 0 {
+        return out;
+    }
+    let rc0 = rows.min(first_cap);
+    out.push((0usize, rc0));
+    let mut r0 = rc0;
+    while r0 < rows {
+        let rc = (rows - r0).min(c_align);
+        out.push((r0, rc));
+        r0 += rc;
+    }
+    out
+}
+
+// ---------------------------------------------------------------------------
+// Stage 3: CUDA Wide Transform (`WideRowEncoder`) & Wide Commitment (`WideOracleCommitter`)
+// ---------------------------------------------------------------------------
+
+/// Execute wide-row forward NTT in bounded VRAM chunks on CUDA, preserving the
+/// chunk-atomic suffix invariant (`completed_words` tracks exact finished prefix
+/// written into `coeff_rows`; on error, `coeff_rows[completed_words..]` is untouched).
+pub(super) fn cuda_wide_forward_rows_chunks(
+    coeff_rows: &mut [Fp],
+    row_log: u32,
+    ntt: &NttTables,
+    max_chunk_bytes: usize,
+    fault: Option<super::metal_wide::ChunkFault>,
+) -> Result<(u64, u64), (usize, String)> {
+    let row_len = 1usize << row_log;
+    let total_rows = coeff_rows.len() / row_len;
+    let row_bytes = row_len
+        .checked_mul(8)
+        .ok_or_else(|| (0usize, "cuda_wide: row byte length overflow".to_string()))?;
+    let chunk_rows = (max_chunk_bytes / row_bytes).max(1).min(total_rows);
+    let max_chunk_words = chunk_rows
+        .checked_mul(row_len)
+        .ok_or_else(|| (0usize, "cuda_wide: chunk words overflow".to_string()))?;
+
+    let g_lock = gpu().ok_or_else(|| (0usize, init_err()))?;
+    let mut g = g_lock.lock().unwrap();
+    g.ensure_twiddles(ntt).map_err(|e| (0usize, e))?;
+    let dev = g.dev.clone();
+
+    let mut d_src = Pooled::take_min(&dev, max_chunk_words).map_err(|e| (0usize, e))?;
+    let mut d_dst = Pooled::take_min(&dev, max_chunk_words).map_err(|e| (0usize, e))?;
+
+    let mut completed_words = 0usize;
+    let mut row_start = 0usize;
+    let mut chunk_idx = 0usize;
+    while row_start < total_rows {
+        if fault == Some(super::metal_wide::ChunkFault::BetweenChunks(chunk_idx)) {
+            return Err((
+                completed_words,
+                format!("cuda_wide: injected inter-chunk failure at chunk {chunk_idx}"),
+            ));
+        }
+        let c_rows = (total_rows - row_start).min(chunk_rows);
+        let c_words = c_rows * row_len;
+        let word_start = row_start * row_len;
+        let word_end = word_start + c_words;
+        {
+            let mut src_view = d_src.get_mut().slice_mut(0..c_words);
+            dev.htod_sync_copy_into(as_u64s(&coeff_rows[word_start..word_end]), &mut src_view)
+                .map_err(|e| (completed_words, format!("cuda_wide upload: {e}")))?;
+        }
+        {
+            let src_view = d_src.get().slice(0..c_words);
+            g.ntt_rows_view(&src_view, d_dst.get_mut(), c_rows, row_len, row_log, false)
+                .map_err(|e| (completed_words, format!("cuda_wide ntt: {e}")))?;
+        }
+        dev.synchronize()
+            .map_err(|e| (completed_words, format!("cuda_wide sync: {e}")))?;
+        if fault == Some(super::metal_wide::ChunkFault::BeforeDownload(chunk_idx)) {
+            return Err((
+                completed_words,
+                format!("cuda_wide: injected failure before download at chunk {chunk_idx}"),
+            ));
+        }
+        {
+            let dst_view = d_dst.get().slice(0..c_words);
+            // SAFETY: Fp is #[repr(transparent)] over u64; slice holds c_words Fp elements.
+            let host_u64 = unsafe {
+                std::slice::from_raw_parts_mut(
+                    coeff_rows[word_start..word_end].as_mut_ptr() as *mut u64,
+                    c_words,
+                )
+            };
+            dev.dtoh_sync_copy_into(&dst_view, host_u64)
+                .map_err(|e| (completed_words, format!("cuda_wide download: {e}")))?;
+        }
+        stats_with(|s| {
+            s.bytes_h2d += (c_words * 8) as u64;
+            s.bytes_d2h += (c_words * 8) as u64;
+        });
+        completed_words += c_words;
+        row_start += c_rows;
+        chunk_idx += 1;
+    }
+    note_vram(&g);
+    Ok((chunk_idx as u64, total_rows as u64))
+}
+
+static CUDA_COSET_CACHE: OnceLock<Mutex<std::collections::HashMap<(u32, u64), Arc<CudaSlice<u64>>>>> = OnceLock::new();
+
+fn cuda_get_coset(dev: &Arc<CudaDevice>, code_log: u32, generator: Fp) -> Result<Arc<CudaSlice<u64>>, String> {
+    let cache = CUDA_COSET_CACHE.get_or_init(|| Mutex::new(std::collections::HashMap::new()));
+    let mut map = cache.lock().map_err(|_| "cuda_wide_commit: coset cache poisoned".to_string())?;
+    let key = (code_log, generator.0);
+    if let Some(buf) = map.get(&key) {
+        return Ok(buf.clone());
+    }
+    let domain = 1usize << code_log;
+    let powers = zkp_core::pcs::coset_powers(generator, domain);
+    let buf = Arc::new(
+        dev.htod_sync_copy(as_u64s(&powers))
+            .map_err(|e| format!("cuda_wide_commit coset upload: {e}"))?,
+    );
+    if map.len() >= CUDA_MAX_COSET_CACHE {
+        map.clear();
+    }
+    map.insert(key, buf.clone());
+    Ok(buf)
+}
+
+fn stage_raw_wide_chunk(
+    raw_host: &mut [u64],
+    input: &zk60_b6b_opening_dev::row_fold::native::OracleCommitInput<'_>,
+    row_start: usize,
+    c_rows: usize,
+    raw_stride: usize,
+) {
+    let fill_row = |local_r: usize, row_out: &mut [u64]| {
+        let global_r = row_start + local_r;
+        if global_r < input.base_rows {
+            let m = &input.base_message[global_r * input.width..(global_r + 1) * input.width];
+            row_out[..input.width].copy_from_slice(as_u64s(m));
+            if input.pads_per_row > 0 {
+                let p = &input.base_pads[global_r * input.pads_per_row..(global_r + 1) * input.pads_per_row];
+                row_out[input.width..input.width + input.pads_per_row].copy_from_slice(as_u64s(p));
+            }
+        } else {
+            let er = global_r - input.base_rows;
+            if input.extra_prefix > 0 {
+                let m = &input.extra_message[er * input.extra_prefix..(er + 1) * input.extra_prefix];
+                row_out[..input.extra_prefix].copy_from_slice(as_u64s(m));
+            }
+            if input.pads_per_row > 0 {
+                let p = &input.extra_pads[er * input.pads_per_row..(er + 1) * input.pads_per_row];
+                row_out[input.width..input.width + input.pads_per_row].copy_from_slice(as_u64s(p));
+            }
+        }
+    };
+    let slice = &mut raw_host[..c_rows * raw_stride];
+    if slice.len() < (1 << 20) {
+        for (local_r, row_out) in slice.chunks_exact_mut(raw_stride).enumerate() {
+            fill_row(local_r, row_out);
+        }
+    } else {
+        slice
+            .par_chunks_exact_mut(raw_stride)
+            .enumerate()
+            .for_each(|(local_r, row_out)| fill_row(local_r, row_out));
+    }
+}
+
+/// Execute full wide-oracle commitment (coset prepare + canonicality check +
+/// forward NTT + single-chunk keyed BLAKE3 column hash + leaf salting + Merkle
+/// tree) on CUDA, matching `MetalWideOracleCommitter` and `CpuWideOracleCommitter`
+/// byte-for-byte across both `TwoStep` and D109 `SaltedColumn`.
+pub(super) fn cuda_wide_commit_oracle(
+    input: &zk60_b6b_opening_dev::row_fold::native::OracleCommitInput<'_>,
+    rows: usize,
+    domain: usize,
+    ntt: &NttTables,
+    max_chunk_bytes: usize,
+    fault: Option<super::metal_wide_commit::CommitFault>,
+) -> Result<(Vec<Fp>, zkp_core::merkle::MerkleTree, u64), zk60_b6b_opening_dev::row_fold::native::WideCommitError> {
+    use super::metal_wide::MAX_WIDE_ROW_LOG;
+    use super::metal_wide_commit::{CommitFault, MAX_SINGLE_CHUNK_ROWS, MAX_SINGLE_CHUNK_SALTED_ROWS};
+    use zk60_b6b_opening_dev::row_fold::native::WideCommitError;
+
+    if fault == Some(CommitFault::Begin) {
+        return Err(WideCommitError::Backend("cuda_wide_commit: injected Begin fault".into()));
+    }
+    if input.code_log > MAX_WIDE_ROW_LOG {
+        return Err(WideCommitError::Backend(format!(
+            "cuda_wide_commit: code_log {} exceeds wide limit {}",
+            input.code_log, MAX_WIDE_ROW_LOG
+        )));
+    }
+    let salted = input.keys.leaf_rule == zkp_core::hashtag::LeafRule::SaltedColumn;
+    if salted && input.keys.leaf.is_none() {
+        return Err(WideCommitError::Geometry(
+            "cuda_wide_commit: SaltedColumn requires a keyed leaf tag".into(),
+        ));
+    }
+    let max_rows = if salted { MAX_SINGLE_CHUNK_SALTED_ROWS } else { MAX_SINGLE_CHUNK_ROWS };
+    if rows > max_rows {
+        return Err(WideCommitError::Backend(format!(
+            "cuda_wide_commit: physical_rows {rows} exceeds single-chunk BLAKE3 limit {max_rows}"
+        )));
+    }
+    let row_bytes = domain
+        .checked_mul(8)
+        .ok_or_else(|| WideCommitError::Backend("cuda_wide_commit: row byte overflow".into()))?;
+    // [CUDA-AUDIT F4] Strictly respect `max_chunk_bytes` without rounding up past the VRAM cap.
+    // Non-final chunks must satisfy BLAKE3 64-byte block alignment (8 rows; 4 + 8k for salted
+    // first chunk); if `max_chunk_bytes` cannot hold a valid aligned chunk, decline cleanly.
+    let raw_max_rows = max_chunk_bytes / row_bytes;
+    if raw_max_rows == 0 {
+        return Err(WideCommitError::Backend(format!(
+            "cuda_wide_commit: max_chunk_bytes ({max_chunk_bytes}) smaller than one row ({row_bytes} B)"
+        )));
+    }
+    let mut chunk_plan: Vec<usize> = Vec::new();
+    if !salted {
+        if raw_max_rows >= rows {
+            chunk_plan.push(rows);
+        } else {
+            let chunk_rows = (raw_max_rows / 8) * 8;
+            if chunk_rows == 0 {
+                return Err(WideCommitError::Backend(format!(
+                    "cuda_wide_commit: max_chunk_bytes ({max_chunk_bytes}) below 8-row BLAKE3 streaming minimum ({} B)",
+                    row_bytes.saturating_mul(8)
+                )));
+            }
+            let mut rem = rows;
+            while rem > 0 {
+                let take = rem.min(chunk_rows);
+                chunk_plan.push(take);
+                rem -= take;
+            }
+        }
+    } else if raw_max_rows >= rows {
+        chunk_plan.push(rows);
+    } else {
+        if raw_max_rows < 4 {
+            return Err(WideCommitError::Backend(format!(
+                "cuda_wide_commit: max_chunk_bytes ({max_chunk_bytes}) below 4-row salted BLAKE3 first-chunk minimum ({} B)",
+                row_bytes.saturating_mul(4)
+            )));
+        }
+        let first_rows = (((raw_max_rows - 4) / 8) * 8 + 4).min(rows);
+        chunk_plan.push(first_rows);
+        let mut rem = rows - first_rows;
+        if rem > 0 {
+            if rem <= raw_max_rows {
+                chunk_plan.push(rem);
+            } else {
+                let mid_rows = (raw_max_rows / 8) * 8;
+                if mid_rows == 0 {
+                    return Err(WideCommitError::Backend(format!(
+                        "cuda_wide_commit: max_chunk_bytes ({max_chunk_bytes}) below 8-row salted BLAKE3 mid-chunk minimum ({} B)",
+                        row_bytes.saturating_mul(8)
+                    )));
+                }
+                while rem > 0 {
+                    let take = rem.min(mid_rows);
+                    chunk_plan.push(take);
+                    rem -= take;
+                }
+            }
+        }
+    }
+    let max_chunk_rows = chunk_plan.iter().copied().max().unwrap_or(rows);
+    debug_assert!(max_chunk_rows <= raw_max_rows);
+    let max_chunk_words = max_chunk_rows
+        .checked_mul(domain)
+        .ok_or_else(|| WideCommitError::Backend("cuda_wide_commit: chunk words overflow".into()))?;
+
+    let total_words = rows.checked_mul(domain).ok_or(WideCommitError::Allocation)?;
+    let mut encoded = Vec::new();
+    encoded
+        .try_reserve_exact(total_words)
+        .map_err(|_| WideCommitError::Allocation)?;
+    encoded.resize(total_words, Fp::ZERO);
+
+    let raw_stride = input
+        .width
+        .checked_add(input.pads_per_row)
+        .ok_or(WideCommitError::Allocation)?;
+    let raw_host_words = max_chunk_rows
+        .checked_mul(raw_stride)
+        .ok_or(WideCommitError::Allocation)?;
+    let mut raw_host_vec = Vec::new();
+    raw_host_vec
+        .try_reserve_exact(raw_host_words.max(1))
+        .map_err(|_| WideCommitError::Allocation)?;
+    raw_host_vec.resize(raw_host_words.max(1), 0u64);
+    let mut raw_host = ZeroHostU64(raw_host_vec);
+
+    let (col_keyed, col_key) = opt_key_words(input.keys.column.as_ref());
+    let (leaf_keyed, leaf_key) = opt_key_words(input.keys.leaf.as_ref());
+    let (node_keyed, node_key) = opt_key_words(input.keys.node.as_ref());
+    let total_merkle_digests = 2usize * domain - 1;
+
+    let base_rows_u32 = u32::try_from(input.base_rows)
+        .map_err(|_| WideCommitError::Backend("cuda_wide_commit: base_rows overflow".into()))?;
+    let width_u32 = u32::try_from(input.width)
+        .map_err(|_| WideCommitError::Backend("cuda_wide_commit: width overflow".into()))?;
+    let pads_u32 = u32::try_from(input.pads_per_row)
+        .map_err(|_| WideCommitError::Backend("cuda_wide_commit: pads_per_row overflow".into()))?;
+    let extra_prefix_u32 = u32::try_from(input.extra_prefix)
+        .map_err(|_| WideCommitError::Backend("cuda_wide_commit: extra_prefix overflow".into()))?;
+    let raw_stride_u32 = u32::try_from(raw_stride)
+        .map_err(|_| WideCommitError::Backend("cuda_wide_commit: raw_stride overflow".into()))?;
+    let domain_u32 = u32::try_from(domain)
+        .map_err(|_| WideCommitError::Backend("cuda_wide_commit: domain overflow".into()))?;
+
+    let g_lock = gpu().ok_or_else(|| WideCommitError::Backend(init_err()))?;
+    let mut g = g_lock.lock().unwrap();
+    g.ensure_twiddles(ntt).map_err(WideCommitError::Backend)?;
+    let dev = g.dev.clone();
+
+    let coset_buf = cuda_get_coset(&dev, input.code_log, input.coset_generator)
+        .map_err(WideCommitError::Backend)?;
+    #[cfg(test)]
+    {
+        WIDE_COMMIT_LAST_MAX_CHUNK_ROWS.store(max_chunk_rows, Ordering::Relaxed);
+        WIDE_COMMIT_LAST_SCRATCH_BYTES.store((max_chunk_words as u64).saturating_mul(8), Ordering::Relaxed);
+    }
+    let mut d_src = Pooled::take_min(&dev, max_chunk_words).map_err(WideCommitError::Backend)?;
+    let mut d_dst = Pooled::take_min(&dev, max_chunk_words).map_err(WideCommitError::Backend)?;
+    let mut d_flag = unsafe { dev.alloc::<u32>(1) }
+        .map_err(|e| WideCommitError::Backend(format!("cuda_wide_commit flag alloc: {e}")))?;
+    note_raw_alloc(4);
+    let mut d_merkle = unsafe { dev.alloc::<u32>(total_merkle_digests * 8) }
+        .map_err(|e| WideCommitError::Backend(format!("cuda_wide_commit merkle alloc: {e}")))?;
+    note_raw_alloc(total_merkle_digests * 32);
+    let d_col_key = dev
+        .htod_sync_copy(if salted { &leaf_key } else { &col_key })
+        .map_err(|e| WideCommitError::Backend(format!("cuda_wide_commit col_key upload: {e}")))?;
+    note_raw_alloc(32);
+    let d_leaf_key = dev
+        .htod_sync_copy(&leaf_key)
+        .map_err(|e| WideCommitError::Backend(format!("cuda_wide_commit leaf_key upload: {e}")))?;
+    note_raw_alloc(32);
+    let d_node_key = dev
+        .htod_sync_copy(&node_key)
+        .map_err(|e| WideCommitError::Backend(format!("cuda_wide_commit node_key upload: {e}")))?;
+    note_raw_alloc(32);
+    let d_dummy_salts = dev
+        .htod_sync_copy(&[0u32; 8])
+        .map_err(|e| WideCommitError::Backend(format!("cuda_wide_commit dummy_salts upload: {e}")))?;
+    note_raw_alloc(32);
+
+    let f_prep = dev
+        .get_func(MODULE, "k_wide_prepare_coeffs_coset")
+        .ok_or_else(|| WideCommitError::Backend("k_wide_prepare_coeffs_coset missing".into()))?;
+    let f_col_chunk = dev
+        .get_func(MODULE, "k_wide_b3_col_chunk")
+        .ok_or_else(|| WideCommitError::Backend("k_wide_b3_col_chunk missing".into()))?;
+    let f_col_final = dev
+        .get_func(MODULE, "k_wide_b3_col_final_and_salt")
+        .ok_or_else(|| WideCommitError::Backend("k_wide_b3_col_final_and_salt missing".into()))?;
+    let f_salted_first = dev
+        .get_func(MODULE, "k_wide_b3_salted_first_chunk")
+        .ok_or_else(|| WideCommitError::Backend("k_wide_b3_salted_first_chunk missing".into()))?;
+    let f_salted_final = dev
+        .get_func(MODULE, "k_wide_b3_salted_final")
+        .ok_or_else(|| WideCommitError::Backend("k_wide_b3_salted_final missing".into()))?;
+    let f_merkle = dev
+        .get_func(MODULE, "k_wide_merkle_level")
+        .ok_or_else(|| WideCommitError::Backend("k_wide_merkle_level missing".into()))?;
+
+    let num_chunks = chunk_plan.len();
+    let mut row_start = 0usize;
+    let eff_col_keyed = if salted { leaf_keyed } else { col_keyed };
+
+    for (chunk_idx, &c_rows) in chunk_plan.iter().enumerate() {
+        if fault == Some(CommitFault::Chunk(chunk_idx)) {
+            return Err(WideCommitError::Backend(format!(
+                "cuda_wide_commit: injected Chunk({chunk_idx}) fault"
+            )));
+        }
+        let is_first_chunk = chunk_idx == 0;
+        let is_last_chunk = chunk_idx + 1 == num_chunks;
+        let raw_words = c_rows * raw_stride;
+        if raw_words > 0 {
+            stage_raw_wide_chunk(&mut raw_host.0, input, row_start, c_rows, raw_stride);
+            let mut dst_raw_view = d_dst.get_mut().slice_mut(0..raw_words);
+            dev.htod_sync_copy_into(&raw_host.0[..raw_words], &mut dst_raw_view)
+                .map_err(|e| WideCommitError::Backend(format!("cuda_wide_commit raw upload: {e}")))?;
+        }
+        dev.memset_zeros(&mut d_flag)
+            .map_err(|e| WideCommitError::Backend(format!("cuda_wide_commit flag zero: {e}")))?;
+
+        if is_last_chunk && fault == Some(CommitFault::BeforeMerkle) {
+            return Err(WideCommitError::Backend(
+                "cuda_wide_commit: injected BeforeMerkle fault".into(),
+            ));
+        }
+
+        let need_salts = (!salted && is_last_chunk) || (salted && is_first_chunk);
+        let d_salts = if need_salts {
+            let sw = ZeroHostU32(pack_salts_u32(input.salts));
+            let sb = dev
+                .htod_sync_copy(&sw.0)
+                .map_err(|e| WideCommitError::Backend(format!("cuda_wide_commit salts upload: {e}")))?;
+            note_raw_alloc(sw.0.len() * 4);
+            Some(ZeroDevU32::new(&dev, sb))
+        } else {
+            None
+        };
+
+        // 1. Canonicality check + D(z) + (z^w - 1)P(z) + coset scaling: d_dst -> d_src.
+        let c_rows_u32 = u32::try_from(c_rows)
+            .map_err(|_| WideCommitError::Backend("cuda_wide_commit: c_rows overflow".into()))?;
+        let row_start_u32 = u32::try_from(row_start)
+            .map_err(|_| WideCommitError::Backend("cuda_wide_commit: row_start overflow".into()))?;
+        let rows_pack = (c_rows_u32 as u64) | ((row_start_u32 as u64) << 32);
+        let base_w_pack = (base_rows_u32 as u64) | ((width_u32 as u64) << 32);
+        let pad_ext_pack = (pads_u32 as u64) | ((extra_prefix_u32 as u64) << 32);
+        let stride_dom_pack = (raw_stride_u32 as u64) | ((domain_u32 as u64) << 32);
+        let prep_cfg = LaunchConfig {
+            grid_dim: (domain_u32.div_ceil(256), c_rows_u32, 1),
+            block_dim: (256, 1, 1),
+            shared_mem_bytes: 0,
+        };
+        unsafe {
+            f_prep.clone().launch(
+                prep_cfg,
+                (
+                    d_dst.get(),
+                    coset_buf.as_ref(),
+                    d_src.get_mut(),
+                    &mut d_flag,
+                    rows_pack,
+                    base_w_pack,
+                    pad_ext_pack,
+                    stride_dom_pack,
+                ),
+            )
+        }
+        .map_err(|e| WideCommitError::Backend(format!("k_wide_prepare_coeffs_coset: {e}")))?;
+
+        // 2. Forward NTT: d_src -> d_dst (no-op when code_log == 0, where evaluations stay in d_src).
+        let c_words = c_rows * domain;
+        if input.code_log > 0 {
+            let src_view = d_src.get().slice(0..c_words);
+            g.ntt_rows_view(&src_view, d_dst.get_mut(), c_rows, domain, input.code_log, false)
+                .map_err(|e| WideCommitError::Backend(format!("cuda_wide_commit ntt: {e}")))?;
+        }
+        let enc_slice: &CudaSlice<u64> = if input.code_log == 0 { d_src.get() } else { d_dst.get() };
+
+        // 3. Single-chunk keyed BLAKE3 column hashing (+ leaf salting).
+        let b3_cfg = LaunchConfig {
+            grid_dim: (domain.div_ceil(128) as u32, 1, 1),
+            block_dim: (128, 1, 1),
+            shared_mem_bytes: 0,
+        };
+        let flags_pack = u32::from(is_first_chunk) | (eff_col_keyed << 1) | (leaf_keyed << 2);
+        if !salted {
+            if !is_last_chunk {
+                unsafe {
+                    f_col_chunk.clone().launch(
+                        b3_cfg,
+                        (enc_slice, &mut d_merkle, &d_col_key, domain as u32, c_rows as u32, flags_pack),
+                    )
+                }
+                .map_err(|e| WideCommitError::Backend(format!("k_wide_b3_col_chunk: {e}")))?;
+            } else {
+                let sb = d_salts.as_ref().expect("salts buffer allocated on final chunk").slice();
+                unsafe {
+                    f_col_final.clone().launch(
+                        b3_cfg,
+                        (
+                            enc_slice,
+                            sb,
+                            &mut d_merkle,
+                            &d_col_key,
+                            &d_leaf_key,
+                            domain_u32,
+                            c_rows_u32,
+                            flags_pack,
+                        ),
+                    )
+                }
+                .map_err(|e| WideCommitError::Backend(format!("k_wide_b3_col_final_and_salt: {e}")))?;
+            }
+        } else if is_first_chunk && !is_last_chunk {
+            let sb = d_salts.as_ref().expect("salts buffer allocated on first salted chunk").slice();
+            unsafe {
+                f_salted_first.clone().launch(
+                    b3_cfg,
+                    (enc_slice, sb, &mut d_merkle, &d_leaf_key, domain_u32, c_rows_u32, leaf_keyed),
+                )
+            }
+            .map_err(|e| WideCommitError::Backend(format!("k_wide_b3_salted_first_chunk: {e}")))?;
+        } else if !is_last_chunk {
+            unsafe {
+                f_col_chunk.clone().launch(
+                    b3_cfg,
+                    (enc_slice, &mut d_merkle, &d_col_key, domain_u32, c_rows_u32, flags_pack),
+                )
+            }
+            .map_err(|e| WideCommitError::Backend(format!("k_wide_b3_col_chunk (salted mid): {e}")))?;
+        } else {
+            let sb = d_salts.as_ref().map(|z| z.slice()).unwrap_or(&d_dummy_salts);
+            unsafe {
+                f_salted_final.clone().launch(
+                    b3_cfg,
+                    (
+                        enc_slice,
+                        sb,
+                        &mut d_merkle,
+                        &d_leaf_key,
+                        domain_u32,
+                        c_rows_u32,
+                        u32::from(is_first_chunk),
+                        leaf_keyed,
+                    ),
+                )
+            }
+            .map_err(|e| WideCommitError::Backend(format!("k_wide_b3_salted_final: {e}")))?;
+        }
+
+        // 4. Keyed BLAKE3 Merkle levels 1..=code_log on the final chunk.
+        if is_last_chunk && input.code_log > 0 {
+            let mut cur_off = 0u64;
+            let mut cur_n = domain as u64;
+            while cur_n > 1 {
+                let next_off = cur_off + cur_n;
+                let next_n = cur_n >> 1;
+                let mk_cfg = LaunchConfig {
+                    grid_dim: ((next_n as usize).div_ceil(128) as u32, 1, 1),
+                    block_dim: (128, 1, 1),
+                    shared_mem_bytes: 0,
+                };
+                unsafe {
+                    f_merkle.clone().launch(
+                        mk_cfg,
+                        (&mut d_merkle, &d_node_key, cur_off, next_off, next_n as u32, node_keyed),
+                    )
+                }
+                .map_err(|e| WideCommitError::Backend(format!("k_wide_merkle_level: {e}")))?;
+                cur_off = next_off;
+                cur_n = next_n;
+            }
+        }
+
+        dev.synchronize()
+            .map_err(|e| WideCommitError::Backend(format!("cuda_wide_commit sync: {e}")))?;
+        drop(d_salts);
+
+        let flag_host = dev
+            .dtoh_sync_copy(&d_flag)
+            .map_err(|e| WideCommitError::Backend(format!("cuda_wide_commit flag read: {e}")))?;
+        if flag_host[0] != 0 {
+            return Err(WideCommitError::NonCanonical);
+        }
+        if is_last_chunk && fault == Some(CommitFault::BeforeDownload) {
+            return Err(WideCommitError::Backend(
+                "cuda_wide_commit: injected BeforeDownload fault".into(),
+            ));
+        }
+
+        let enc_view = enc_slice.slice(0..c_words);
+        let dst_slice = &mut encoded[row_start * domain..(row_start + c_rows) * domain];
+        // SAFETY: Fp is #[repr(transparent)] over u64.
+        let dst_u64 = unsafe { std::slice::from_raw_parts_mut(dst_slice.as_mut_ptr() as *mut u64, c_words) };
+        dev.dtoh_sync_copy_into(&enc_view, dst_u64)
+            .map_err(|e| WideCommitError::Backend(format!("cuda_wide_commit enc download: {e}")))?;
+        row_start += c_rows;
+    }
+
+    note_vram(&g);
+    let merkle_words = dev
+        .dtoh_sync_copy(&d_merkle)
+        .map_err(|e| WideCommitError::Backend(format!("cuda_wide_commit merkle download: {e}")))?;
+    drop(d_merkle);
+    drop(d_flag);
+    drop(d_dst);
+    drop(d_src);
+
+    let mut levels = Vec::with_capacity(input.code_log as usize + 1);
+    let mut off = 0usize;
+    let mut count = domain;
+    loop {
+        let mut lvl = Vec::new();
+        lvl.try_reserve_exact(count).map_err(|_| WideCommitError::Allocation)?;
+        lvl.resize(count, [0u8; 32]);
+        let src_words = &merkle_words[off * 8..(off + count) * 8];
+        if count < (1 << 15) {
+            for (i, d) in lvl.iter_mut().enumerate() {
+                for w in 0..8 {
+                    d[4 * w..4 * w + 4].copy_from_slice(&src_words[i * 8 + w].to_le_bytes());
+                }
+            }
+        } else {
+            lvl.par_chunks_mut(1 << 13)
+                .enumerate()
+                .for_each(|(ci, chunk)| {
+                    let base = ci * (1 << 13);
+                    for (k, d) in chunk.iter_mut().enumerate() {
+                        let i = base + k;
+                        for w in 0..8 {
+                            d[4 * w..4 * w + 4].copy_from_slice(&src_words[i * 8 + w].to_le_bytes());
+                        }
+                    }
+                });
+        }
+        levels.push(lvl);
+        off += count;
+        if count == 1 {
+            break;
+        }
+        count >>= 1;
+    }
+    Ok((encoded, zkp_core::merkle::MerkleTree { levels }, num_chunks as u64))
+}
+
+// ---------------------------------------------------------------------------
+// Stage 1: [D109] Salted, Keyed Column Leaves (`dev_commit_zk_salted_keyed`)
+// ---------------------------------------------------------------------------
+
+impl Gpu {
+    fn hash_cols_salted_keyed(
+        &self,
+        enc: &CudaSlice<u64>,
+        rows: usize,
+        nn: usize,
+        salts: &[[u8; 32]],
+        leaf_key: &[u8; 32],
+    ) -> Result<Vec<Digest>, String> {
+        let rows_i32 = i32::try_from(rows).map_err(|_| "salted hash: rows i32 overflow")?;
+        let nn_i32 = i32::try_from(nn).map_err(|_| "salted hash: nn i32 overflow")?;
+        let f = self
+            .dev
+            .get_func(MODULE, "k_hash_cols_salted_keyed")
+            .ok_or("k_hash_cols_salted_keyed missing")?;
+        let salts_host = ZeroHostU32(pack_salts_u32(salts));
+        let d_salts = ZeroDevU32::new(
+            &self.dev,
+            self.dev
+                .htod_sync_copy(&salts_host.0)
+                .map_err(|e| format!("salts upload: {e}"))?,
+        );
+        let d_key = self
+            .dev
+            .htod_sync_copy(&key_words(leaf_key))
+            .map_err(|e| format!("leaf_key upload: {e}"))?;
+        let mut d_leaves = unsafe { self.dev.alloc::<u32>(nn * 8) }
+            .map_err(|e| format!("salted leaves alloc: {e}"))?;
+        note_raw_alloc(nn * 8 * 4);
+        let cfg = LaunchConfig {
+            grid_dim: (u32::try_from(nn.div_ceil(64)).map_err(|_| "salted hash: grid overflow")?, 1, 1),
+            block_dim: (64, 1, 1),
+            shared_mem_bytes: 0,
+        };
+        unsafe { f.launch(cfg, (enc, d_salts.slice(), &mut d_leaves, rows_i32, nn_i32, &d_key)) }
+            .map_err(|e| format!("k_hash_cols_salted_keyed: {e}"))?;
+        let words = self
+            .dev
+            .dtoh_sync_copy(&d_leaves)
+            .map_err(|e| format!("salted leaves download: {e}"))?;
+        let mut leaves = vec![[0u8; 32]; nn];
+        for (j, leaf) in leaves.iter_mut().enumerate() {
+            for w in 0..8 {
+                leaf[4 * w..4 * w + 4].copy_from_slice(&words[j * 8 + w].to_le_bytes());
+            }
+        }
+        Ok(leaves)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn commit_zk_salted_chunked(
+        &self,
+        d_data: &Pooled,
+        d_pads: &CudaSlice<u64>,
+        d_pows: &CudaSlice<u64>,
+        rows: usize,
+        n: usize,
+        q: usize,
+        nn: usize,
+        log_n: u32,
+        log_nn: u32,
+        chunk: usize,
+        salts: &[[u8; 32]],
+        leaf_key: &[u8; 32],
+    ) -> Result<Vec<Digest>, String> {
+        let dev = self.dev.clone();
+        let plan = salted_chunk_plan(rows, chunk);
+        let rmax = plan.iter().map(|&(_, rc)| rc).max().ok_or("salted commit: empty rows")?;
+        let pw = zk_pad_width(n, q, nn, zk_compact_pad())?;
+        let t0 = Instant::now();
+        let mut d_coef = Pooled::take_min(&dev, rmax * n)?;
+        let mut d_coef2 = Pooled::take_min(&dev, rmax * pw)?;
+        let mut d_enc = Pooled::take_min(&dev, rmax * nn)?;
+        let state_words = B3_STATE_SLOTS * nn;
+        let mut d_state = Pooled::take_min(&dev, (state_words + 1) / 2)?;
+        dev.memset_zeros(d_state.get_mut())
+            .map_err(|e| format!("salted state memset: {e}"))?;
+        let mut d_leaves = unsafe { dev.alloc::<u32>(nn * 8) }
+            .map_err(|e| format!("salted leaves alloc: {e}"))?;
+        note_raw_alloc(nn * 8 * 4);
+        let salts_host = ZeroHostU32(pack_salts_u32(salts));
+        let d_salts = ZeroDevU32::new(
+            &dev,
+            dev.htod_sync_copy(&salts_host.0)
+                .map_err(|e| format!("salted salts upload: {e}"))?,
+        );
+        let d_key = dev
+            .htod_sync_copy(&key_words(leaf_key))
+            .map_err(|e| format!("salted key upload: {e}"))?;
+        let f_hash = dev
+            .get_func(MODULE, "k_hash_cols_salted_stream_keyed")
+            .ok_or("k_hash_cols_salted_stream_keyed missing")?;
+        note_vram(self);
+        let rows_i32 = i32::try_from(rows).map_err(|_| "salted stream: rows i32 overflow")?;
+        let nn_i32 = i32::try_from(nn).map_err(|_| "salted stream: nn i32 overflow")?;
+        let cfg = LaunchConfig {
+            grid_dim: (u32::try_from(nn.div_ceil(64)).map_err(|_| "salted stream: grid overflow")?, 1, 1),
+            block_dim: (64, 1, 1),
+            shared_mem_bytes: 0,
+        };
+        for &(r0, rc) in &plan {
+            let r0_i32 = i32::try_from(r0).map_err(|_| "salted stream: r0 i32 overflow")?;
+            let rc_i32 = i32::try_from(rc).map_err(|_| "salted stream: rc i32 overflow")?;
+            let dview = d_data.get().slice(r0 * n..(r0 + rc) * n);
+            let pview = d_pads.slice(r0 * q..(r0 + rc) * q);
+            self.encode_rows_view_zk(
+                &dview,
+                &pview,
+                d_pows,
+                d_coef.get_mut(),
+                d_coef2.get_mut(),
+                d_enc.get_mut(),
+                rc,
+                n,
+                q,
+                nn,
+                pw,
+                log_n,
+                log_nn,
+            )?;
+            unsafe {
+                f_hash.clone().launch(
+                    cfg,
+                    (
+                        d_enc.get(),
+                        d_salts.slice(),
+                        d_state.get_mut(),
+                        rc_i32,
+                        r0_i32,
+                        rows_i32,
+                        nn_i32,
+                        &mut d_leaves,
+                        &d_key,
+                    ),
+                )
+            }
+            .map_err(|e| format!("k_hash_cols_salted_stream_keyed: {e}"))?;
+        }
+        let words = dev
+            .dtoh_sync_copy(&d_leaves)
+            .map_err(|e| format!("salted leaves download: {e}"))?;
+        let mut leaves = vec![[0u8; 32]; nn];
+        for (j, leaf) in leaves.iter_mut().enumerate() {
+            for w in 0..8 {
+                leaf[4 * w..4 * w + 4].copy_from_slice(&words[j * 8 + w].to_le_bytes());
+            }
+        }
+        let total = t0.elapsed().as_secs_f64();
+        stats_with(|s| {
+            s.secs_ntt += total;
+            s.n_chunked += 1;
+            s.bytes_d2h += (nn * 32) as u64;
+        });
+        Ok(leaves)
+    }
+}
+
+/// Upload `data` and commit in D109 `SaltedColumn` ZK mode on CUDA:
+/// `leaves[j] = BLAKE3_keyed(leaf_key, salts[j] || col_bytes(j))`.
+/// Supports both resident and chunked encoding, returning a `DevCommit` backed
+/// by `cudarc`'s VRAM pool so subsequent `fold_rows` and `columns` stay on GPU.
+pub fn dev_commit_zk_salted_keyed(
+    params: &PcsParams,
+    data: &[Fp],
+    pads: &[Fp],
+    pows: &[Fp],
+    ntt: &NttTables,
+    salts: &[[u8; 32]],
+    leaf_key: &[u8; 32],
+) -> Result<(DevCommit, Vec<Digest>), String> {
+    check_salted_fault()?;
+    let n = params.cols();
+    let nn = params.enc_cols();
+    if data.is_empty() || data.len() % n != 0 {
+        return Err(format!("salted zk commit: data len {} invalid for n={n}", data.len()));
+    }
+    let rows = data.len() / n;
+    if pads.len() % rows != 0 {
+        return Err(format!("salted zk commit: pads len {} not divisible by rows={rows}", pads.len()));
+    }
+    let q = pads.len() / rows;
+    if n + q > nn || pows.len() != nn || salts.len() != nn {
+        return Err(format!(
+            "salted zk commit: bad geometry n={n} q={q} nn={nn} pows={} salts={}",
+            pows.len(),
+            salts.len()
+        ));
+    }
+    let log_n = params.log_cols;
+    let log_nn = nn.trailing_zeros();
+    if (1usize << log_nn) != nn {
+        return Err("salted zk commit: inv_rate must be a power of two on the device path".into());
+    }
+
+    let g_lock = gpu().ok_or_else(init_err)?;
+    let mut g = g_lock.lock().unwrap();
+    g.ensure_twiddles(ntt)?;
+    let dev = g.dev.clone();
+
+    let mut d_data = Pooled::take(&dev, data.len())?;
+    g.upload_sync(d_data.get_mut(), as_u64s(data))?;
+
+    let t1 = Instant::now();
+    // [CUDA-AUDIT F6] Checked arithmetic + 32-bit launch bound before resident k_zk_pad_scale.
+    let total_enc = rows
+        .checked_mul(nn)
+        .ok_or_else(|| "salted zk commit: rows * nn overflow".to_string())?;
+    let want_bytes = total_enc
+        .checked_mul(8)
+        .ok_or_else(|| "salted zk commit: encoded byte count overflow".to_string())?;
+    let mode = zk_chunk_mode();
+    let total_enc_u32 = u32::try_from(total_enc).ok();
+    let chunked_now = mode == ZkChunk::Force
+        || total_enc_u32.is_none()
+        || (mode == ZkChunk::Auto && want_bytes > chunk_bytes());
+
+    let t_up0 = Instant::now();
+    let d_pads = ZeroDevU64::new(
+        &dev,
+        dev.htod_sync_copy(as_u64s(pads)).map_err(|e| format!("pads upload: {e}"))?,
+    );
+    note_raw_alloc(pads.len() * 8);
+    let d_pows = dev.htod_sync_copy(as_u64s(pows)).map_err(|e| format!("pows upload: {e}"))?;
+    note_raw_alloc(pows.len() * 8);
+    let t_upload = t_up0.elapsed().as_secs_f64();
+    stats_with(|s| s.bytes_h2d += ((pads.len() + pows.len()) * 8) as u64);
+    check_salted_mid_fault()?;
+
+    let resident = if chunked_now {
+        if mode == ZkChunk::Off && total_enc_u32.is_none() {
+            return Err(format!(
+                "HL_ZK_CHUNK=off: resident rows*nn={total_enc} exceeds 32-bit launch limit"
+            ));
+        }
+        None
+    } else {
+        match (Pooled::take(&dev, rows * n), Pooled::take(&dev, total_enc)) {
+            (Ok(c), Ok(c2)) => Some((c, c2)),
+            (a, b) => {
+                if mode == ZkChunk::Off {
+                    let which = if a.is_err() { "coefficient (rows*n)" } else { "expanded (rows*nn)" };
+                    let why = a.err().or(b.err()).unwrap_or_else(|| "unknown".to_string());
+                    return Err(format!("HL_ZK_CHUNK=off: resident {which} alloc failed: {why}"));
+                }
+                None
+            }
+        }
+    };
+    let (mut d_coef, mut d_coef2) = match resident {
+        Some(x) => x,
+        None => {
+            let leaves = g.commit_zk_salted_chunked(
+                &d_data, d_pads.slice(), &d_pows, rows, n, q, nn, log_n, log_nn, chunk_rows(), salts, leaf_key,
+            )?;
+            note_vram(&g);
+            stats_with(|s| s.secs_h2d += t_upload);
+            CUDA_SALTED_COMMIT_CALLS.fetch_add(1, Ordering::Relaxed);
+            CUDA_SALTED_COMMIT_ROWS.fetch_add(rows as u64, Ordering::Relaxed);
+            CUDA_SALTED_COMMIT_COLS.fetch_add(nn as u64, Ordering::Relaxed);
+            let zk = ZkReenc { pads: d_pads, pows: d_pows, q };
+            return Ok((DevCommit { rows, log_n, log_nn, data: d_data, enc: None, zk: Some(zk) }, leaves));
+        }
+    };
+
+    let rows_i32 = i32::try_from(rows).map_err(|_| "salted zk commit: rows i32 overflow")?;
+    let n_i32 = i32::try_from(n).map_err(|_| "salted zk commit: n i32 overflow")?;
+    let q_i32 = i32::try_from(q).map_err(|_| "salted zk commit: q i32 overflow")?;
+    let nn_i32 = i32::try_from(nn).map_err(|_| "salted zk commit: nn i32 overflow")?;
+    let enc_elems_u32 = total_enc_u32.ok_or("salted zk commit: rows*nn exceeds u32")?;
+    g.ntt_rows(d_data.get(), d_coef.get_mut(), rows, n, log_n, true)?;
+    let f = dev.get_func(MODULE, "k_zk_pad_scale").ok_or("k_zk_pad_scale missing")?;
+    let cfg = LaunchConfig::for_num_elems(enc_elems_u32);
+    unsafe { f.launch(cfg, (d_coef.get(), d_pads.slice(), &d_pows, d_coef2.get_mut(), rows_i32, n_i32, q_i32, nn_i32)) }
+        .map_err(|e| format!("k_zk_pad_scale: {e}"))?;
+    drop(d_coef);
+
+    let mut d_enc = match Pooled::take(&dev, total_enc) {
+        Ok(e) => e,
+        Err(why) => {
+            if mode == ZkChunk::Off {
+                return Err(format!("HL_ZK_CHUNK=off: resident encoded alloc failed: {why}"));
+            }
+            drop(d_coef2);
+            let t_discarded = (t1.elapsed().as_secs_f64() - t_upload).max(0.0);
+            let leaves = g.commit_zk_salted_chunked(
+                &d_data, d_pads.slice(), &d_pows, rows, n, q, nn, log_n, log_nn, chunk_rows(), salts, leaf_key,
+            )?;
+            note_vram(&g);
+            stats_with(|s| {
+                s.secs_h2d += t_upload;
+                s.secs_ntt += t_discarded;
+            });
+            CUDA_SALTED_COMMIT_CALLS.fetch_add(1, Ordering::Relaxed);
+            CUDA_SALTED_COMMIT_ROWS.fetch_add(rows as u64, Ordering::Relaxed);
+            CUDA_SALTED_COMMIT_COLS.fetch_add(nn as u64, Ordering::Relaxed);
+            let zk = ZkReenc { pads: d_pads, pows: d_pows, q };
+            return Ok((DevCommit { rows, log_n, log_nn, data: d_data, enc: None, zk: Some(zk) }, leaves));
+        }
+    };
+    g.ntt_rows(d_coef2.get(), d_enc.get_mut(), rows, nn, log_nn, false)?;
+    dev.synchronize().map_err(|e| e.to_string())?;
+    let t2 = Instant::now();
+    stats_with(|s| s.secs_ntt += (t2 - t1).as_secs_f64());
+    note_vram(&g);
+    drop(d_coef2);
+
+    let leaves = g.hash_cols_salted_keyed(d_enc.get(), rows, nn, salts, leaf_key)?;
+    let t3 = Instant::now();
+    stats_with(|s| {
+        s.secs_hash += (t3 - t2).as_secs_f64();
+        s.bytes_d2h += (nn * 32) as u64;
+    });
+    CUDA_SALTED_COMMIT_CALLS.fetch_add(1, Ordering::Relaxed);
+    CUDA_SALTED_COMMIT_ROWS.fetch_add(rows as u64, Ordering::Relaxed);
+    CUDA_SALTED_COMMIT_COLS.fetch_add(nn as u64, Ordering::Relaxed);
+    Ok((DevCommit { rows, log_n, log_nn, data: d_data, enc: Some(d_enc), zk: None }, leaves))
+}
+
+// ---------------------------------------------------------------------------
+// Stage 2: Exact Witness Weight Product on CUDA (`witness_product`)
+// ---------------------------------------------------------------------------
+
+fn pack_wprod_x_i16(t_rows: usize, x: &[i64], xs: usize, inner: usize) -> Option<(usize, usize, Vec<u32>)> {
+    let tp = t_rows.checked_add(CUDA_WP_TILE - 1)? / CUDA_WP_TILE * CUDA_WP_TILE;
+    let kp = inner.checked_add(CUDA_WP_BK - 1)? / CUDA_WP_BK * CUDA_WP_BK;
+    let kp_words = kp / 2;
+    let total_words = tp.checked_mul(kp_words)?;
+    let mut packed = Vec::new();
+    packed.try_reserve_exact(total_words).ok()?;
+    packed.resize(total_words, 0u32);
+    for r in 0..t_rows {
+        let src = &x[r * xs..r * xs + inner];
+        let dst = &mut packed[r * kp_words..r * kp_words + kp_words];
+        let mut i = 0usize;
+        while i < inner {
+            let v0 = src[i];
+            let s0 = v0 as i16;
+            if i64::from(s0) != v0 {
+                return None;
+            }
+            let s1 = if i + 1 < inner {
+                let v1 = src[i + 1];
+                let t1 = v1 as i16;
+                if i64::from(t1) != v1 {
+                    return None;
+                }
+                t1
+            } else {
+                0i16
+            };
+            dst[i / 2] = u32::from(s0 as u16) | (u32::from(s1 as u16) << 16);
+            i += 2;
+        }
+    }
+    Some((tp, kp_words, packed))
+}
+
+/// Exact integer witness weight product on CUDA (`int8 x int16 -> i64`), matching
+/// `witness::matmul_reference` and `metal::witness_product` word-for-word.
+/// Returns `Ok(None)` when the shape/values belong on CPU (outside bounds or
+/// active activation outside `i16`), and `Err(...)` on device fault (triggering
+/// `gpu::declined` -> CPU fallback or fail-closed panic under `HL_GPU_REQUIRED=1`).
+#[allow(clippy::too_many_arguments)]
+pub fn witness_product(
+    t_rows: usize,
+    x: &[i64],
+    xs: usize,
+    w: &[i8],
+    inner: usize,
+    outer: usize,
+    os: usize,
+    out_len: usize,
+    in_out: bool,
+) -> Result<Option<Vec<i64>>, String> {
+    let rows_end = |stride: usize, width: usize| {
+        t_rows
+            .checked_sub(1)
+            .and_then(|r| r.checked_mul(stride))
+            .and_then(|v| v.checked_add(width))
+    };
+    let w_bytes = inner.checked_mul(outer);
+    let fits = t_rows >= 1
+        && inner >= 1
+        && outer >= 1
+        && inner <= CUDA_WP_MAX_K
+        && t_rows < (1 << 30)
+        && outer < (1 << 30)
+        && out_len <= CUDA_WP_MAX_OUT_LEN
+        && outer.div_ceil(CUDA_WP_TILE) <= CUDA_MAX_GRID_X
+        && t_rows.div_ceil(CUDA_WP_TILE) <= CUDA_MAX_GRID_YZ
+        && xs >= inner
+        && os >= outer
+        && os <= u32::MAX as usize
+        && rows_end(xs, inner).is_some_and(|e| e <= x.len())
+        && rows_end(os, outer).is_some_and(|e| e <= out_len)
+        && w_bytes.is_some_and(|e| e <= w.len());
+    if !fits {
+        return Ok(None);
+    }
+    let Some((tp, kp_words, x_packed_vec)) = pack_wprod_x_i16(t_rows, x, xs, inner) else {
+        return Ok(None);
+    };
+    let x_packed = ZeroHostU32(x_packed_vec);
+    check_wprod_fault()?;
+
+    let w_len = w_bytes.unwrap();
+    // SAFETY: i8 and u8 have identical layout and alignment.
+    let w_u8: &[u8] = unsafe { std::slice::from_raw_parts(w.as_ptr() as *const u8, w_len) };
+
+    let mut out_u64_vec = Vec::new();
+    if out_u64_vec.try_reserve_exact(out_len).is_err() {
+        return Ok(None);
+    }
+    out_u64_vec.resize(out_len, 0u64);
+    let mut out_u64 = ZeroHostU64(out_u64_vec);
+
+    // [CUDA-AUDIT N2] Keep `g_lock` strictly around device work and VRAM accounting;
+    // release it before host buffer conversion/clearing, and convert `Vec<u64>` -> `Vec<i64>`
+    // in place via `into_iter().map(...).collect()` so the result is never held twice.
+    {
+        let g_lock = gpu().ok_or_else(init_err)?;
+        let g = g_lock.lock().unwrap();
+        let dev = g.dev.clone();
+
+        let d_x = ZeroDevU32::new(
+            &dev,
+            dev.htod_sync_copy(&x_packed.0)
+                .map_err(|e| format!("cuda wprod x upload: {e}"))?,
+        );
+        let d_w = ZeroDevU8::new(
+            &dev,
+            dev.htod_sync_copy(w_u8)
+                .map_err(|e| format!("cuda wprod w upload: {e}"))?,
+        );
+        let mut d_out = Pooled::take(&dev, out_len)?;
+        dev.memset_zeros(d_out.get_mut())
+            .map_err(|e| format!("cuda wprod out memset: {e}"))?;
+        check_wprod_mid_fault()?;
+
+        let f = dev.get_func(MODULE, "k_wprod_int").ok_or("k_wprod_int missing")?;
+        let gx = outer.div_ceil(CUDA_WP_TILE) as u32;
+        let gy = (tp / CUDA_WP_TILE) as u32;
+        let cfg = LaunchConfig {
+            grid_dim: (gx, gy, 1),
+            block_dim: (256, 1, 1),
+            shared_mem_bytes: 0,
+        };
+        unsafe {
+            f.launch(
+                cfg,
+                (
+                    d_x.slice(),
+                    d_w.slice(),
+                    d_out.get_mut(),
+                    t_rows as u32,
+                    inner as u32,
+                    outer as u32,
+                    kp_words as u32,
+                    os as u32,
+                    0u64,
+                    u32::from(in_out),
+                ),
+            )
+        }
+        .map_err(|e| format!("k_wprod_int: {e}"))?;
+        dev.synchronize().map_err(|e| format!("cuda wprod sync: {e}"))?;
+
+        dev.dtoh_sync_copy_into(d_out.get(), &mut out_u64.0)
+            .map_err(|e| format!("cuda wprod download: {e}"))?;
+        note_vram(&g);
+        // `d_out`, `d_w`, `d_x` drop and `g` unlocks here, BEFORE host conversion & `x_packed` clearing.
+    }
+
+    CUDA_WPROD_CALLS.fetch_add(1, Ordering::Relaxed);
+    CUDA_WPROD_ROWS.fetch_add(t_rows as u64, Ordering::Relaxed);
+    CUDA_WPROD_MACS.fetch_add((t_rows as u64).saturating_mul(inner as u64).saturating_mul(outer as u64), Ordering::Relaxed);
+    stats_with(|s| {
+        s.bytes_h2d += (x_packed.0.len() * 4 + w_len) as u64;
+        s.bytes_d2h += (out_len * 8) as u64;
+    });
+
+    drop(x_packed);
+    // Transfer ownership out of `ZeroHostU64` now that download succeeded; on any error above,
+    // `ZeroHostU64::drop` zeroes `out_u64.0`. `Vec<u64>::into_iter().map(|u| u as i64).collect()`
+    // reuses the allocation in place in stdlib (same size/align) without doubling host RAM.
+    let raw_out = std::mem::take(&mut out_u64.0);
+    Ok(Some(raw_out.into_iter().map(|u| u as i64).collect()))
+}
+
+// ===========================================================================
+// [NEON-50] End-to-end CUDA tests for Stages 3 (wide transform + wide commit),
+// 1 (salted keyed leaves), and 2 (witness weight products).
+// Run with: HL_GPU=1 cargo test --release --features gpu-cuda --lib neon50_cuda_tests -- --test-threads=1 --nocapture
+// ===========================================================================
+#[cfg(test)]
+mod neon50_cuda_tests {
+    use super::*;
+    use crate::gpu::metal_wide::{
+        cuda_wide_fallbacks, cuda_wide_stats, reset_cuda_wide_stats, ChunkFault, CpuWideRowEncoder,
+        CudaWideRowEncoder, WideBackendMode, WideRowEncoder,
+    };
+    use crate::gpu::metal_wide_commit::{
+        reset_wide_commit_cuda_stats, wide_commit_cuda_stats, CommitFault, CudaWideOracleCommitter,
+        WideCommitBackendMode,
+    };
+    use crate::gpu::{LocalDeclinesGuard, RequiredGuard};
+    use zk60_b6b_opening_dev::row_fold::native::{
+        CpuWideOracleCommitter, OracleCommitInput, OracleHashKeys, WideCommitError, WideOracleCommitter,
+    };
+    use zkp_core::hashtag::{HashTag, LeafRule};
+    use zkp_core::merkle::MerkleTree;
+    use zkp_core::mle::eval_mle_base;
+    use zkp_core::pcs::{open_zk, verify_zk_tagged, Slice, ZClaim, ZPart, ZkOpts};
+    use zkp_core::rng::ZkRng;
+    use zkp_core::transcript::Transcript;
+
+    struct SplitMix(u64);
+    impl SplitMix {
+        fn next(&mut self) -> u64 {
+            self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
+            let mut z = self.0;
+            z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+            z ^ (z >> 31)
+        }
+        fn fp(&mut self) -> Fp {
+            loop {
+                let v = self.next();
+                if v < P {
+                    return Fp::new(v);
+                }
+            }
+        }
+        fn salt(&mut self) -> [u8; 32] {
+            let mut s = [0u8; 32];
+            for ch in s.chunks_exact_mut(8) {
+                ch.copy_from_slice(&self.next().to_le_bytes());
+            }
+            s
+        }
+        fn range(&mut self, lo: i64, hi: i64) -> i64 {
+            let span = (hi - lo) as u64 + 1;
+            lo + (self.next() % span) as i64
+        }
+    }
+
+    #[test]
+    fn stage3a_wide_ntt_real_3b_parity_counter_and_faults() {
+        assert!(enabled(), "run with HL_GPU=1 on a CUDA machine");
+        assert_eq!(WideBackendMode::from_env().unwrap(), WideBackendMode::Cuda);
+        assert_eq!(WideBackendMode::from_env_bat().unwrap(), WideBackendMode::Cuda);
+
+        let ntt = NttTables::new(21);
+        let mut r = SplitMix(0x50_3A_0001);
+        reset_cuda_wide_stats();
+
+        // Real J v2 3B shapes + edge sizes (rows=0, row_log=0, row_log=12 boundary, 0 / P-1 edge words)
+        {
+            let mut empty: Vec<Fp> = Vec::new();
+            WideBackendMode::from_env().unwrap().forward_rows(&mut empty, 10, &ntt).unwrap();
+            let mut log0 = vec![Fp(P - 1)];
+            let mut log0_cpu = log0.clone();
+            CpuWideRowEncoder::parallel().forward_rows(&mut log0_cpu, 0, &ntt).unwrap();
+            WideBackendMode::from_env().unwrap().forward_rows(&mut log0, 0, &ntt).unwrap();
+            assert_eq!(log0, log0_cpu, "Stage 3a row_log=0 mismatch");
+            let mut edge12: Vec<Fp> = (0..3 * (1usize << 12))
+                .map(|i| match i % 4 { 0 => Fp::ZERO, 1 => Fp(P - 1), 2 => Fp::ONE, _ => r.fp() })
+                .collect();
+            let mut edge12_cpu = edge12.clone();
+            CpuWideRowEncoder::parallel().forward_rows(&mut edge12_cpu, 12, &ntt).unwrap();
+            WideBackendMode::from_env_bat().unwrap().forward_rows(&mut edge12, 12, &ntt).unwrap();
+            assert_eq!(edge12, edge12_cpu, "Stage 3a row_log=12 BAT edge mismatch");
+        }
+
+        // Real J v2 3B shapes: W2 (68 x 2^18) and A (36 x 2^21 = 75.5M words = 604 MiB, 3 chunks of <=256 MiB!)
+        for &(rows, row_log, label) in &[
+            (1usize, 12u32, "single-row-2^12"),
+            (4usize, 15u32, "small-2^15"),
+            (68, 18, "3b-w2-68x2^18"),
+            (30, 20, "3b-joint-30x2^20"),
+            (36, 21, "3b-a-36x2^21"),
+        ] {
+            let len = rows * (1usize << row_log);
+            let input: Vec<Fp> = (0..len).map(|_| r.fp()).collect();
+            let mut cpu = input.clone();
+            CpuWideRowEncoder::parallel().forward_rows(&mut cpu, row_log, &ntt).unwrap();
+            let mut gpu_out = input;
+            WideBackendMode::from_env().unwrap().forward_rows(&mut gpu_out, row_log, &ntt).unwrap();
+            assert_eq!(gpu_out, cpu, "Stage 3a wide NTT mismatch on {label}");
+        }
+
+        let (calls, chunks, rows_done, words_done, secs) = cuda_wide_stats();
+        println!("[NEON-50 Stage 3a] calls={calls} chunks={chunks} rows={rows_done} words={words_done} secs={secs:.3}");
+        assert!(calls >= 6 && chunks >= 8 && rows_done == 3 + 1 + 4 + 68 + 30 + 36 && words_done > 0);
+
+        // Fault injection: chunk-atomic fallback when HL_GPU_REQUIRED=0, fail-closed when HL_GPU_REQUIRED=1.
+        let (f_rows, f_log) = (5usize, 14u32);
+        let row_bytes = (1usize << f_log) * 8;
+        let enc_small = CudaWideRowEncoder::with_max_chunk_bytes(2 * row_bytes);
+        let base_in: Vec<Fp> = (0..f_rows * (1usize << f_log)).map(|_| r.fp()).collect();
+        let mut cpu_ref = base_in.clone();
+        CpuWideRowEncoder::parallel().forward_rows(&mut cpu_ref, f_log, &ntt).unwrap();
+
+        for fault in [
+            ChunkFault::BetweenChunks(0),
+            ChunkFault::BeforeDownload(0),
+            ChunkFault::BetweenChunks(1),
+            ChunkFault::BeforeDownload(1),
+        ] {
+            {
+                let _req = RequiredGuard::set(Some(false));
+                let _loc = LocalDeclinesGuard::enter();
+                let fb0 = cuda_wide_fallbacks();
+                let mut got = base_in.clone();
+                enc_small.forward_rows_optional_with_fault(&mut got, f_log, &ntt, Some(fault)).unwrap();
+                assert_eq!(got, cpu_ref, "Stage 3a fallback parity failed for {fault:?}");
+                assert_eq!(cuda_wide_fallbacks(), fb0 + 1);
+                assert_eq!(crate::gpu::declines(), 1);
+            }
+            {
+                let _req = RequiredGuard::set(Some(true));
+                let _loc = LocalDeclinesGuard::enter();
+                let mut got = base_in.clone();
+                let err = enc_small.forward_rows_optional_with_fault(&mut got, f_log, &ntt, Some(fault));
+                assert!(err.is_err(), "Stage 3a must fail closed under HL_GPU_REQUIRED=1 for {fault:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn stage3b_wide_commit_real_3b_parity_counter_and_faults() {
+        assert!(enabled(), "run with HL_GPU=1 on a CUDA machine");
+        assert_eq!(WideCommitBackendMode::from_env().unwrap(), WideCommitBackendMode::Cuda);
+
+        let ntt = NttTables::new(21);
+        let tag_v3 = HashTag::for_profile_salted("hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16b6b/3");
+        let keys_salted = OracleHashKeys {
+            column: tag_v3.column_key().copied(),
+            leaf: tag_v3.leaf_key().copied(),
+            node: tag_v3.node_key().copied(),
+            leaf_rule: LeafRule::SaltedColumn,
+        };
+        let tag_v1 = HashTag::for_profile("hashline-zk-mr1/b6b-wide-opening-dev-only/1/source-h");
+        let keys_twostep = OracleHashKeys {
+            column: tag_v1.column_key().copied(),
+            leaf: tag_v1.leaf_key().copied(),
+            node: tag_v1.node_key().copied(),
+            leaf_rule: LeafRule::TwoStep,
+        };
+        let keys_unkeyed = OracleHashKeys {
+            column: None,
+            leaf: None,
+            node: None,
+            leaf_rule: LeafRule::TwoStep,
+        };
+
+        let mut r = SplitMix(0x50_3B_0001);
+        reset_wide_commit_cuda_stats();
+        let raw_alloc_before = raw_alloc_stats_for_test();
+        let mut expected_raw_alloc_calls = 0usize;
+        let mut expected_raw_alloc_bytes = 0usize;
+
+        // 1. Edge cases + boundary row counts (124 salted, 128 two-step, pads==width, extra_prefix==0, non-pow2 width)
+        //    + aligned multi-chunk streaming across SaltedColumn, TwoStep, unkeyed, extra_rows, code_log=0.
+        for &(base_rows, extra_rows, width, pads, extra_prefix, code_log, keys, chunk_b, label) in &[
+            (1usize, 0usize, 1usize, 0usize, 0usize, 0u32, keys_salted, super::super::metal_wide_commit::DEFAULT_MAX_CHUNK_BYTES, "salted-log0"),
+            (13, 2, 512, 32, 15, 11, keys_salted, 8 * (1usize << 11) * 8, "salted-stream-extra"),
+            (13, 2, 512, 32, 15, 11, keys_twostep, 8 * (1usize << 11) * 8, "twostep-stream-extra"),
+            (8, 0, 16, 4, 0, 5, keys_unkeyed, 8 * (1usize << 5) * 8, "unkeyed-stream"),
+            // [CUDA-AUDIT F12] Exact single-chunk BLAKE3 limits (124 salted, 128 two-step), pads==width, extra_prefix==0, non-pow2 width:
+            (124, 0, 16, 4, 0, 6, keys_salted, super::super::metal_wide_commit::DEFAULT_MAX_CHUNK_BYTES, "salted-r124"),
+            (128, 0, 16, 4, 0, 6, keys_twostep, super::super::metal_wide_commit::DEFAULT_MAX_CHUNK_BYTES, "twostep-r128"),
+            (10, 2, 16, 16, 0, 6, keys_salted, 8 * (1usize << 6) * 8, "pads-eq-w-ext0"),
+            (11, 1, 19, 5, 3, 6, keys_salted, 8 * (1usize << 6) * 8, "nonpow2-width19"),
+            // Real J v2 3B W2 shape: 68 rows, width 2^15, pads 138, code_log 18!
+            (68, 0, 1 << 15, 138, 0, 18, keys_salted, super::super::metal_wide_commit::DEFAULT_MAX_CHUNK_BYTES, "3b-w2-68x2^18"),
+            // Real J v2 3B A shape: 36 base rows, width 2^20, pads 275, code_log 21 (75.5M words)!
+            (36, 0, 1 << 20, 275, 0, 21, keys_salted, super::super::metal_wide_commit::DEFAULT_MAX_CHUNK_BYTES, "3b-a-36x2^21"),
+            // Real J v2 3B H shape: 40 base rows + 2 extra mask rows (extra_prefix = 1+2*7 = 15) = 42 physical rows, width 2^20, pads 275, code_log 21 (88.1M words)!
+            (40, 2, 1 << 20, 275, 15, 21, keys_salted, super::super::metal_wide_commit::DEFAULT_MAX_CHUNK_BYTES, "3b-h-40+2x2^21"),
+        ] {
+            let domain = 1usize << code_log;
+            // Exact 7 raw allocations per successful Stage 3b call:
+            // d_flag(4) + d_merkle((2*domain-1)*32) + d_col_key(32) + d_leaf_key(32) + d_node_key(32) + d_dummy_salts(32) + d_salts(domain*32).
+            expected_raw_alloc_calls += 7;
+            expected_raw_alloc_bytes += 4 + (2 * domain - 1) * 32 + 4 * 32 + domain * 32;
+            let mut base_message: Vec<Fp> = (0..base_rows * width).map(|_| r.fp()).collect();
+            let mut base_pads: Vec<Fp> = (0..base_rows * pads).map(|_| r.fp()).collect();
+            if !base_message.is_empty() { base_message[0] = Fp::ZERO; }
+            if base_message.len() > 1 { base_message[1] = Fp(P - 1); }
+            if !base_pads.is_empty() { base_pads[0] = Fp(P - 1); }
+            let extra_message: Vec<Fp> = (0..extra_rows * extra_prefix).map(|_| r.fp()).collect();
+            let extra_pads: Vec<Fp> = (0..extra_rows * pads).map(|_| r.fp()).collect();
+            let salts: Vec<[u8; 32]> = (0..domain).map(|_| r.salt()).collect();
+            let input = OracleCommitInput {
+                base_rows,
+                base_message: &base_message,
+                base_pads: &base_pads,
+                extra_rows,
+                extra_prefix,
+                extra_message: &extra_message,
+                extra_pads: &extra_pads,
+                width,
+                pads_per_row: pads,
+                code_log,
+                coset_generator: Fp::new(crate::field::GENERATOR),
+                salts: &salts,
+                keys,
+            };
+            let t_cpu = Instant::now();
+            let (enc_cpu, tree_cpu) = CpuWideOracleCommitter.commit_oracle(&input, &ntt).unwrap();
+            let s_cpu = t_cpu.elapsed().as_secs_f64();
+            let t_gpu = Instant::now();
+            let (enc_gpu, tree_gpu) = {
+                let _req = RequiredGuard::set(Some(true));
+                let _loc = LocalDeclinesGuard::enter();
+                let res = if chunk_b == super::super::metal_wide_commit::DEFAULT_MAX_CHUNK_BYTES {
+                    WideCommitBackendMode::from_env().unwrap().commit_oracle(&input, &ntt).unwrap()
+                } else {
+                    CudaWideOracleCommitter::with_max_chunk_bytes(chunk_b).commit_oracle(&input, &ntt).unwrap()
+                };
+                assert_eq!(crate::gpu::declines(), 0, "Stage 3b unexpected decline on {label}");
+                res
+            };
+            let s_gpu = t_gpu.elapsed().as_secs_f64();
+            assert_eq!(enc_gpu, enc_cpu, "Stage 3b encoded mismatch on {label}");
+            assert_eq!(tree_gpu.levels, tree_cpu.levels, "Stage 3b Merkle tree mismatch on {label}");
+            assert_eq!(tree_gpu.root(), tree_cpu.root(), "Stage 3b root mismatch on {label}");
+            for at in [0usize, domain / 2, domain - 1] {
+                assert!(MerkleTree::verify_path_keyed(
+                    &tree_gpu.root(),
+                    at,
+                    &tree_gpu.levels[0][at],
+                    &tree_gpu.path(at),
+                    keys.node.as_ref(),
+                ));
+            }
+            println!("[NEON-50 Stage 3b] {label:<22} cpu={s_cpu:.3}s gpu={s_gpu:.3}s root={:02x?}", &tree_gpu.root()[..4]);
+        }
+
+        // 1b. [CUDA-AUDIT F12] One row above the single-chunk BLAKE3 limit (125 salted, 129 two-step):
+        //     must fail closed under HL_GPU_REQUIRED=1 and fall back cleanly to byte-identical CPU output
+        //     (with declines == 1 and fallbacks + 1) when HL_GPU_REQUIRED=0.
+        for &(base_rows, keys, limit, label) in &[
+            (125usize, keys_salted, 124usize, "salted-r125-overlimit"),
+            (129usize, keys_twostep, 128usize, "twostep-r129-overlimit"),
+        ] {
+            let (width, pads, code_log) = (16usize, 4usize, 6u32);
+            let domain = 1usize << code_log;
+            let base_message: Vec<Fp> = (0..base_rows * width).map(|_| r.fp()).collect();
+            let base_pads: Vec<Fp> = (0..base_rows * pads).map(|_| r.fp()).collect();
+            let salts: Vec<[u8; 32]> = (0..domain).map(|_| r.salt()).collect();
+            let input = OracleCommitInput {
+                base_rows,
+                base_message: &base_message,
+                base_pads: &base_pads,
+                extra_rows: 0,
+                extra_prefix: 0,
+                extra_message: &[],
+                extra_pads: &[],
+                width,
+                pads_per_row: pads,
+                code_log,
+                coset_generator: Fp::new(crate::field::GENERATOR),
+                salts: &salts,
+                keys,
+            };
+            let (enc_cpu, tree_cpu) = CpuWideOracleCommitter.commit_oracle(&input, &ntt).unwrap();
+            let chunk_b = 16 * domain * 8;
+            {
+                let _req = RequiredGuard::set(Some(true));
+                let _loc = LocalDeclinesGuard::enter();
+                let err = CudaWideOracleCommitter::with_max_chunk_bytes(chunk_b).commit_oracle(&input, &ntt);
+                let msg = match err {
+                    Err(WideCommitError::Backend(m)) => m,
+                    Err(e) => panic!("Stage 3b {label} must fail closed with Backend error, got {e:?}"),
+                    Ok(_) => panic!("Stage 3b {label} must fail closed with Backend error, got Ok"),
+                };
+                assert!(
+                    msg.contains(&format!("exceeds single-chunk BLAKE3 limit {limit}")),
+                    "Stage 3b {label} unexpected error: {msg}"
+                );
+            }
+            {
+                let _req = RequiredGuard::set(Some(false));
+                let _loc = LocalDeclinesGuard::enter();
+                let fb0 = wide_commit_cuda_stats().fallbacks;
+                let (enc_fb, tree_fb) = CudaWideOracleCommitter::with_max_chunk_bytes(chunk_b)
+                    .commit_oracle(&input, &ntt)
+                    .unwrap();
+                assert_eq!(enc_fb, enc_cpu, "Stage 3b {label} CPU fallback encoded mismatch");
+                assert_eq!(tree_fb.levels, tree_cpu.levels, "Stage 3b {label} CPU fallback Merkle mismatch");
+                assert_eq!(wide_commit_cuda_stats().fallbacks, fb0 + 1, "Stage 3b {label} must record fallback");
+                assert_eq!(crate::gpu::declines(), 1, "Stage 3b {label} must record 1 decline");
+            }
+            println!("[NEON-50 Stage 3b] {label:<22} over-limit refused(req=1) + CPU fallback EQUAL(req=0)");
+        }
+
+        let st = wide_commit_cuda_stats();
+        let raw_alloc_after = raw_alloc_stats_for_test();
+        println!(
+            "[NEON-50 Stage 3b stats] calls={} chunks={} rows={} fallbacks={} raw_allocs=+{}",
+            st.calls,
+            st.chunks,
+            st.rows,
+            st.fallbacks,
+            raw_alloc_after.0.saturating_sub(raw_alloc_before.0)
+        );
+        assert!(st.calls >= 11 && st.chunks > st.calls && st.rows >= 36 + 40 + 68);
+        // [CUDA-AUDIT F10] Verify Stage 3b accounts for the EXACT count and byte total of all 7
+        // raw allocations per call (`d_flag`, `d_merkle`, 3 keys, `d_dummy_salts`, `d_salts`).
+        let got_raw_calls = raw_alloc_after.0.saturating_sub(raw_alloc_before.0);
+        let got_raw_bytes = raw_alloc_after.1.saturating_sub(raw_alloc_before.1);
+        assert_eq!(
+            got_raw_calls, expected_raw_alloc_calls,
+            "Stage 3b raw_alloc call count mismatch: got {got_raw_calls}, expected {expected_raw_alloc_calls}"
+        );
+        assert_eq!(
+            got_raw_bytes, expected_raw_alloc_bytes,
+            "Stage 3b raw_alloc byte count mismatch: got {got_raw_bytes}, expected {expected_raw_alloc_bytes}"
+        );
+
+        // 2. [CUDA-AUDIT F12] NonCanonical input in chunk 0, chunk >= 1, base_pads, extra_message, extra_pads,
+        //    AND in TwoStep / unkeyed modes must return Err(NonCanonical) WITHOUT falling back to CPU.
+        for (which, keys_case) in [
+            ("base-msg-c0", keys_salted),
+            ("base-msg-c1", keys_salted),
+            ("base-pads", keys_salted),
+            ("extra-msg", keys_salted),
+            ("extra-pads", keys_salted),
+            ("twostep-c1", keys_twostep),
+            ("unkeyed-c1", keys_unkeyed),
+        ] {
+            let _req = RequiredGuard::set(Some(false));
+            let _loc = LocalDeclinesGuard::enter();
+            let mut bm = vec![Fp::ONE; 12 * 16];
+            let mut bp = vec![Fp::ONE; 12 * 4];
+            let mut em = vec![Fp::ONE; 2 * 7];
+            let mut ep = vec![Fp::ONE; 2 * 4];
+            match which {
+                "base-msg-c0" => bm[5] = Fp(P),
+                "base-msg-c1" | "twostep-c1" | "unkeyed-c1" => bm[10 * 16 + 3] = Fp(P),
+                "base-pads" => bp[9 * 4 + 2] = Fp(P),
+                "extra-msg" => em[7 + 3] = Fp(P),
+                "extra-pads" => ep[5] = Fp(P),
+                _ => unreachable!(),
+            }
+            let salts = vec![[0x5Au8; 32]; 64];
+            let input = OracleCommitInput {
+                base_rows: 12,
+                base_message: &bm,
+                base_pads: &bp,
+                extra_rows: 2,
+                extra_prefix: 7,
+                extra_message: &em,
+                extra_pads: &ep,
+                width: 16,
+                pads_per_row: 4,
+                code_log: 6,
+                coset_generator: Fp::new(crate::field::GENERATOR),
+                salts: &salts,
+                keys: keys_case,
+            };
+            let chunk_b = 8 * 64 * 8; // 8-row aligned multi-chunk ([4, 8, 2])
+            let res = CudaWideOracleCommitter::with_max_chunk_bytes(chunk_b).commit_oracle(&input, &ntt);
+            assert!(matches!(res, Err(WideCommitError::NonCanonical)), "expected NonCanonical for {which}");
+            assert_eq!(crate::gpu::declines(), 0, "NonCanonical must not decline/fallback for {which}");
+        }
+
+        // 2b. [CUDA-AUDIT F4] Undersized max_chunk_bytes (< row_bytes / < 8-row mid-chunk min) must NOT overshoot VRAM:
+        //     must fail closed under HL_GPU_REQUIRED=1 and cleanly fall back to CPU under HL_GPU_REQUIRED=0,
+        //     while exact-fit 2-chunk salted (`rows=10, cap=6 rows -> [4, 6]`) succeeds on GPU strictly within cap!
+        {
+            let (rows, width, pads, code_log) = (14usize, 64usize, 8usize, 8u32);
+            let domain = 1usize << code_log;
+            let row_bytes = domain * 8;
+            let msg: Vec<Fp> = (0..rows * width).map(|_| r.fp()).collect();
+            let pd: Vec<Fp> = (0..rows * pads).map(|_| r.fp()).collect();
+            let salts: Vec<[u8; 32]> = (0..domain).map(|_| r.salt()).collect();
+            let input = OracleCommitInput {
+                base_rows: rows, base_message: &msg, base_pads: &pd,
+                extra_rows: 0, extra_prefix: 0, extra_message: &[], extra_pads: &[],
+                width, pads_per_row: pads, code_log,
+                coset_generator: Fp::new(crate::field::GENERATOR), salts: &salts, keys: keys_salted,
+            };
+            let (enc_cpu, tree_cpu) = CpuWideOracleCommitter.commit_oracle(&input, &ntt).unwrap();
+            for bad_cap in [1usize, 7 * row_bytes] {
+                {
+                    let _req = RequiredGuard::set(Some(true));
+                    let _loc = LocalDeclinesGuard::enter();
+                    assert!(matches!(
+                        CudaWideOracleCommitter::with_max_chunk_bytes(bad_cap).commit_oracle(&input, &ntt),
+                        Err(WideCommitError::Backend(_))
+                    ));
+                }
+                {
+                    let _req = RequiredGuard::set(Some(false));
+                    let _loc = LocalDeclinesGuard::enter();
+                    let (enc_fb, tree_fb) = CudaWideOracleCommitter::with_max_chunk_bytes(bad_cap)
+                        .commit_oracle(&input, &ntt)
+                        .unwrap();
+                    assert_eq!(enc_fb, enc_cpu);
+                    assert_eq!(tree_fb.levels, tree_cpu.levels);
+                    assert_eq!(crate::gpu::declines(), 1);
+                }
+            }
+            // Exact-fit 2-chunk salted: rows=10, cap=6*row_bytes -> chunk_plan = [4, 6], max <= 6!
+            let input10 = OracleCommitInput {
+                base_rows: 10, base_message: &msg[..10 * width], base_pads: &pd[..10 * pads],
+                extra_rows: 0, extra_prefix: 0, extra_message: &[], extra_pads: &[],
+                width, pads_per_row: pads, code_log,
+                coset_generator: Fp::new(crate::field::GENERATOR), salts: &salts, keys: keys_salted,
+            };
+            let (enc10_cpu, tree10_cpu) = CpuWideOracleCommitter.commit_oracle(&input10, &ntt).unwrap();
+            let _req = RequiredGuard::set(Some(true));
+            let _loc = LocalDeclinesGuard::enter();
+            let (enc10_gpu, tree10_gpu) = CudaWideOracleCommitter::with_max_chunk_bytes(6 * row_bytes)
+                .commit_oracle(&input10, &ntt)
+                .unwrap();
+            assert_eq!(enc10_gpu, enc10_cpu);
+            assert_eq!(tree10_gpu.levels, tree10_cpu.levels);
+            assert_eq!(crate::gpu::declines(), 0);
+            let last_max_rows = WIDE_COMMIT_LAST_MAX_CHUNK_ROWS.load(Ordering::Relaxed);
+            let last_scratch_bytes = WIDE_COMMIT_LAST_SCRATCH_BYTES.load(Ordering::Relaxed);
+            assert_eq!(
+                last_max_rows, 6,
+                "F4 VIOLATION: [4, 6] salted chunk plan max_chunk_rows exceeded cap 6 (got {last_max_rows})"
+            );
+            assert_eq!(
+                last_scratch_bytes,
+                (6 * row_bytes) as u64,
+                "F4 VIOLATION: [4, 6] salted working scratch bytes exceeded 6*row_bytes (got {last_scratch_bytes})"
+            );
+        }
+
+        // 3. All 4 fault injection points: fallback parity when required=false, fail-closed when required=true.
+        {
+            let (rows, width, pads, code_log) = (14usize, 64usize, 8usize, 8u32);
+            let domain = 1usize << code_log;
+            let fault_chunk_b = 8 * domain * 8; // aligned multi-chunk ([4, 8, 2])
+            let msg: Vec<Fp> = (0..rows * width).map(|_| r.fp()).collect();
+            let pd: Vec<Fp> = (0..rows * pads).map(|_| r.fp()).collect();
+            let salts: Vec<[u8; 32]> = (0..domain).map(|_| r.salt()).collect();
+            let input = OracleCommitInput {
+                base_rows: rows,
+                base_message: &msg,
+                base_pads: &pd,
+                extra_rows: 0,
+                extra_prefix: 0,
+                extra_message: &[],
+                extra_pads: &[],
+                width,
+                pads_per_row: pads,
+                code_log,
+                coset_generator: Fp::new(crate::field::GENERATOR),
+                salts: &salts,
+                keys: keys_salted,
+            };
+            let (enc_cpu, tree_cpu) = CpuWideOracleCommitter.commit_oracle(&input, &ntt).unwrap();
+            for fault in [CommitFault::Begin, CommitFault::Chunk(1), CommitFault::BeforeMerkle, CommitFault::BeforeDownload] {
+                {
+                    let _req = RequiredGuard::set(Some(false));
+                    let _loc = LocalDeclinesGuard::enter();
+                    let fb0 = wide_commit_cuda_stats().fallbacks;
+                    let (enc_fb, tree_fb) = CudaWideOracleCommitter::with_chunk_bytes_and_fault(fault_chunk_b, fault)
+                        .commit_oracle(&input, &ntt)
+                        .unwrap();
+                    assert_eq!(enc_fb, enc_cpu);
+                    assert_eq!(tree_fb.levels, tree_cpu.levels);
+                    assert_eq!(wide_commit_cuda_stats().fallbacks, fb0 + 1);
+                    assert_eq!(crate::gpu::declines(), 1);
+                }
+                {
+                    let _req = RequiredGuard::set(Some(true));
+                    let _loc = LocalDeclinesGuard::enter();
+                    let err = CudaWideOracleCommitter::with_chunk_bytes_and_fault(fault_chunk_b, fault)
+                        .commit_oracle(&input, &ntt);
+                    assert!(matches!(err, Err(WideCommitError::Backend(_))), "Stage 3b must fail closed for {fault:?}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn stage1_salted_commit_real_3b_parity_counter_and_faults() {
+        assert!(enabled(), "run with HL_GPU=1 on a CUDA machine");
+        let ntt = NttTables::new(21);
+        let tag = HashTag::for_profile_salted("hashline-zk-mr1/private-block-shieldstral-3b-t128-lh24-w16b6b/3");
+        let mut r = SplitMix(0x50_01_0001);
+        reset_cuda_salted_commit_stats();
+
+        // [CUDA-AUDIT F12] Small row edges (rows=1, rows=2, n+q==nn, 0 & P-1 values) in resident + chunked modes:
+        let prev_mode = set_zk_chunk_mode_for_test(0);
+        for &(log_cols, inv_rate, rows, q_pad, label) in &[
+            (8u32, 2usize, 1usize, 32usize, "edge-r1"),
+            (8, 2, 2, 256, "edge-r2-n+q=nn"),
+        ] {
+            let params = PcsParams { log_cols, inv_rate, num_col_checks: q_pad.min(32) };
+            let zk = ZkOpts { q_pad, coset: Fp::new(7) };
+            let n = params.cols();
+            let data: Vec<Fp> = (0..rows * n)
+                .map(|i| match i % 4 { 0 => Fp::ZERO, 1 => Fp(P - 1), _ => r.fp() })
+                .collect();
+            let seed = 0x5001_E000 ^ (rows as u64);
+            let mut rng_cpu = ZkRng::new(seed, b"neon50-stage1-edge");
+            let cpu = zkp_core::pcs::commit_zk_owned_with_tag(&zkp_core::pcs::Cpu, &params, data.clone(), &ntt, &zk, &mut rng_cpu, &tag);
+            for mode in [0usize, 2usize] {
+                set_zk_chunk_mode_for_test(mode);
+                let mut rng_gpu = ZkRng::new(seed, b"neon50-stage1-edge");
+                let gpu_cm = zkp_core::pcs::commit_zk_owned_with_tag(&crate::gpu::backend(), &params, data.clone(), &ntt, &zk, &mut rng_gpu, &tag);
+                assert_eq!(gpu_cm.commitment().root, cpu.commitment().root, "Stage 1 root mismatch on {label} mode={mode}");
+            }
+        }
+
+        // Test 1-chunk (3, 124), 2-chunk (125, 252), 3-chunk (253, 300), 5-chunk (520, BLAKE3 stack depth>=2),
+        // and real 3B wide (2^20 -> 2^21) in BOTH resident (mode=0) AND forced chunked streaming (mode=2) modes,
+        // including real `open_zk` + `verify_zk_tagged` byte-for-byte opening parity!
+        for &(log_cols, inv_rate, rows, q_pad, label) in &[
+            (10u32, 2usize, 3usize, 32usize, "1chunk-r3"),
+            (10, 2, 124, 32, "1chunk-exact-r124"),
+            (10, 2, 125, 32, "2chunk-r125"),
+            (10, 2, 252, 32, "2chunk-exact-r252"),
+            (10, 2, 253, 32, "3chunk-r253"),
+            (8, 2, 520, 32, "5chunk-stack-r520"),
+            (14, 2, 300, 280, "3b-300x2^15"),
+            (20, 2, 8, 280, "3b-wide-8x2^21"),
+        ] {
+            let params = PcsParams { log_cols, inv_rate, num_col_checks: q_pad };
+            let zk = ZkOpts { q_pad, coset: Fp::new(7) };
+            let n = params.cols();
+            let mut data: Vec<Fp> = (0..rows * n).map(|_| r.fp()).collect();
+            data[0] = Fp::ZERO;
+            data[1] = Fp(P - 1);
+            let pt: Vec<Fp2> = (0..log_cols).map(|_| Fp2::new(r.fp(), r.fp())).collect();
+            let e = Fp2::new(r.fp(), r.fp());
+            let mask_row = rows - 2;
+            let prox_row = rows - 1;
+            let v0 = eval_mle_base(&data[0..n], &pt);
+            let vm = eval_mle_base(&data[mask_row * n..(mask_row + 1) * n], &pt);
+            let claims = vec![ZClaim {
+                parts: vec![
+                    ZPart { slice: Slice { offset: 0, log_size: log_cols }, coef: Fp2::ONE.sub(e), point: pt.clone() },
+                    ZPart { slice: Slice { offset: mask_row * n, log_size: log_cols }, coef: e, point: pt.clone() },
+                ],
+                value: Fp2::ONE.sub(e).mul(v0).add(e.mul(vm)),
+            }];
+            let seed = 0x5001_0000 ^ ((rows as u64) << 16) ^ (log_cols as u64);
+            let mut rng_cpu = ZkRng::new(seed, b"neon50-stage1-test");
+            let mut cpu = zkp_core::pcs::commit_zk_owned_with_tag(&zkp_core::pcs::Cpu, &params, data.clone(), &ntt, &zk, &mut rng_cpu, &tag);
+            cpu.mask_rows = vec![mask_row];
+            cpu.prox_mask_row = Some(prox_row);
+            let mut tr_cpu = Transcript::new(b"neon50-stage1-open");
+            let cpu_op = open_zk(&cpu, &claims, &mut tr_cpu);
+            let mut tr_vc = Transcript::new(b"neon50-stage1-open");
+            verify_zk_tagged(&params, &zk, &cpu.commitment(), &claims, &cpu_op, &ntt, &mut tr_vc, &tag)
+                .expect("CPU reference opening must verify");
+
+            for &(mode, mlabel) in &[(0usize, "resident"), (2usize, "chunked")] {
+                set_zk_chunk_mode_for_test(mode);
+                let mut rng_gpu = ZkRng::new(seed, b"neon50-stage1-test");
+                let mut gpu_cm = zkp_core::pcs::commit_zk_owned_with_tag(&crate::gpu::backend(), &params, data.clone(), &ntt, &zk, &mut rng_gpu, &tag);
+                gpu_cm.mask_rows = vec![mask_row];
+                gpu_cm.prox_mask_row = Some(prox_row);
+                assert_eq!(gpu_cm.commitment().root, cpu.commitment().root, "Stage 1 root mismatch on {label} ({mlabel})");
+                let mut tr_gpu = Transcript::new(b"neon50-stage1-open");
+                let gpu_op = open_zk(&gpu_cm, &claims, &mut tr_gpu);
+                assert_eq!(gpu_op.group_vecs, cpu_op.group_vecs, "Stage 1 group_vecs mismatch on {label} ({mlabel})");
+                assert_eq!(gpu_op.prox_vec, cpu_op.prox_vec, "Stage 1 prox_vec mismatch on {label} ({mlabel})");
+                assert_eq!(gpu_op.columns, cpu_op.columns, "Stage 1 columns mismatch on {label} ({mlabel})");
+                let mut tr_vg = Transcript::new(b"neon50-stage1-open");
+                verify_zk_tagged(&params, &zk, &gpu_cm.commitment(), &claims, &gpu_op, &ntt, &mut tr_vg, &tag)
+                    .unwrap_or_else(|err| panic!("Stage 1 verify_zk_tagged failed on {label} ({mlabel}): {err}"));
+            }
+            println!("[NEON-50 Stage 1] {label:<18} resident+chunked open_zk+verify EQUAL root={:02x?}", &cpu.commitment().root[..4]);
+        }
+        set_zk_chunk_mode_for_test(prev_mode);
+
+        let (calls, rows_done, cols_done) = cuda_salted_commit_stats();
+        println!("[NEON-50 Stage 1 stats] calls={calls} rows={rows_done} cols={cols_done}");
+        assert_eq!(calls, 20);
+        assert!(rows_done > 0 && cols_done > 0);
+
+        // [CUDA-AUDIT F5] Live VRAM POOL zeroization proof: write secret sentinel into a Pooled buffer,
+        // drop it back into POOL, re-acquire the EXACT same pooled buffer (verifying pool hit),
+        // and assert every single word in VRAM is 0u64!
+        {
+            let g_lock = gpu().expect("live gpu");
+            let dev = g_lock.lock().unwrap().dev.clone();
+            let unique_len = 4099usize;
+            let sentinel = vec![0xDEAD_BEEF_CAFE_BABEu64; unique_len];
+            {
+                let mut b = Pooled::take(&dev, unique_len).expect("pool take 1");
+                dev.htod_sync_copy_into(&sentinel, b.get_mut()).expect("sentinel upload");
+            }
+            let hits_before = pool_stats_for_test().reuse_count;
+            let b2 = Pooled::take(&dev, unique_len).expect("pool take 2");
+            let hits_after = pool_stats_for_test().reuse_count;
+            assert_eq!(hits_after, hits_before + 1, "F5 test must reuse the exact dropped POOL buffer");
+            let readback = dev.dtoh_sync_copy(b2.get()).expect("readback pooled");
+            assert!(readback.iter().all(|&w| w == 0u64), "F5 VIOLATION: non-zero bytes lingered in POOL buffer after drop!");
+            println!("[NEON-52 F5 POOL zeroize] reused {unique_len}-word VRAM buffer cleared to all zeros PASS");
+        }
+
+        // Fault injection (BOTH entry AND mid-commit after d_data/d_pads upload):
+        // fallback with byte-identical root when required=false, fail-closed panic when required=true.
+        let params = PcsParams { log_cols: 10, inv_rate: 2, num_col_checks: 32 };
+        let zk = ZkOpts { q_pad: 32, coset: Fp::new(7) };
+        let data: Vec<Fp> = (0..5 * params.cols()).map(|_| r.fp()).collect();
+        let mut rng_cpu = ZkRng::new(0x5001_FA17, b"neon50-stage1-fault");
+        let cpu = zkp_core::pcs::commit_zk_owned_with_tag(&zkp_core::pcs::Cpu, &params, data.clone(), &ntt, &zk, &mut rng_cpu, &tag);
+
+        for mid in [false, true] {
+            {
+                let _req = RequiredGuard::set(Some(false));
+                let _loc = LocalDeclinesGuard::enter();
+                let c0 = cuda_salted_commit_stats().0;
+                let prev_f = if mid {
+                    set_salted_mid_fault_for_test(Some("injected Stage 1 mid-commit GPU fault"))
+                } else {
+                    set_salted_commit_fault_for_test(Some("injected Stage 1 GPU fault"))
+                };
+                let mut rng_fb = ZkRng::new(0x5001_FA17, b"neon50-stage1-fault");
+                let fb = zkp_core::pcs::commit_zk_owned_with_tag(&crate::gpu::backend(), &params, data.clone(), &ntt, &zk, &mut rng_fb, &tag);
+                if mid {
+                    set_salted_mid_fault_for_test(prev_f);
+                } else {
+                    set_salted_commit_fault_for_test(prev_f);
+                }
+                assert_eq!(fb.cm.commitment().root, cpu.cm.commitment().root);
+                assert_eq!(cuda_salted_commit_stats().0, c0);
+                assert_eq!(crate::gpu::declines(), 1);
+            }
+            {
+                let _req = RequiredGuard::set(Some(true));
+                let _loc = LocalDeclinesGuard::enter();
+                let prev_f = if mid {
+                    set_salted_mid_fault_for_test(Some("injected Stage 1 mid-commit GPU fault"))
+                } else {
+                    set_salted_commit_fault_for_test(Some("injected Stage 1 GPU fault"))
+                };
+                let pan = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    let mut rng_rq = ZkRng::new(0x5001_FA17, b"neon50-stage1-fault");
+                    let _ = zkp_core::pcs::commit_zk_owned_with_tag(&crate::gpu::backend(), &params, data.clone(), &ntt, &zk, &mut rng_rq, &tag);
+                }));
+                if mid {
+                    set_salted_mid_fault_for_test(prev_f);
+                } else {
+                    set_salted_commit_fault_for_test(prev_f);
+                }
+                assert!(pan.is_err(), "Stage 1 must panic/fail-closed when HL_GPU_REQUIRED=1 and GPU faults (mid={mid})");
+            }
+        }
+    }
+
+    #[test]
+    fn stage2_witness_product_real_3b_parity_counter_and_faults() {
+        assert!(enabled(), "run with HL_GPU=1 on a CUDA machine");
+        let mut r = SplitMix(0x50_02_0001);
+        reset_cuda_witness_product_stats();
+
+        let cpu_matmul = |t: usize, x: &[i64], xs: usize, w: &[i8], inner: usize, outer: usize, os: usize, out_len: usize, in_out: bool| -> Vec<i64> {
+            let mut out = vec![0i64; out_len];
+            out.par_chunks_mut(os).enumerate().take(t).for_each(|(row, dst_row)| {
+                let xrow = &x[row * xs..row * xs + inner];
+                for j in 0..outer {
+                    let mut acc = 0i64;
+                    if in_out {
+                        for i in 0..inner {
+                            acc += xrow[i] * i64::from(w[i * outer + j]);
+                        }
+                    } else {
+                        let wrow = &w[j * inner..(j + 1) * inner];
+                        for i in 0..inner {
+                            acc += xrow[i] * i64::from(wrow[i]);
+                        }
+                    }
+                    dst_row[j] = acc;
+                }
+            });
+            out
+        };
+
+        // 1. Bounds & N6 absurd out_len / bad-stride / short-weight decline checks (zero panics!)
+        let x4 = vec![1i64; 16];
+        let w4 = vec![1i8; 16];
+        assert!(witness_product(0, &x4, 4, &w4, 4, 4, 4, 16, false).unwrap().is_none());
+        assert!(witness_product(4, &x4, 4, &w4, 0, 4, 4, 16, false).unwrap().is_none());
+        assert!(witness_product(4, &x4, 4, &w4, 4, 0, 4, 16, false).unwrap().is_none());
+        assert!(witness_product(4, &x4, 4, &w4, 4, 4, 4, 0, false).unwrap().is_none());
+        assert!(witness_product(4, &x4, 3, &w4, 4, 4, 4, 16, false).unwrap().is_none());
+        assert!(witness_product(4, &x4, 4, &w4[..15], 4, 4, 4, 16, false).unwrap().is_none());
+        assert!(witness_product(1, &x4, 4, &w4, 4, 4, (u32::MAX as usize) + 1, 16, false).unwrap().is_none());
+        assert!(witness_product(4, &x4, 4, &w4, 4, 4, 4, usize::MAX, false).unwrap().is_none());
+        assert!(witness_product(4, &x4, 4, &w4, 4, 4, 4, 1usize << 40, true).unwrap().is_none());
+        assert!(witness_product(1, &vec![1i64; CUDA_WP_MAX_K + 1], CUDA_WP_MAX_K + 1, &vec![1i8; CUDA_WP_MAX_K + 1], CUDA_WP_MAX_K + 1, 1, 1, 1, false).unwrap().is_none());
+        let mut x_oob = x4.clone();
+        x_oob[5] = 32768;
+        assert!(witness_product(4, &x_oob, 4, &w4, 4, 4, 4, 16, false).unwrap().is_none());
+
+        // 2. Extreme slab boundaries (K = 256, 257, 2049, 65536; BOTH max positive AND min negative partials!)
+        //    plus tile-edge shapes (1x1x1, 63/64/65).
+        for &k in &[256usize, 257, 2049, CUDA_WP_MAX_K] {
+            let x = vec![-32768i64; 2 * k];
+            let w_neg = vec![-128i8; k * 2];
+            let w_pos = vec![127i8; k * 2];
+            for in_out in [false, true] {
+                let got_p = witness_product(2, &x, k, &w_neg, k, 2, 2, 4, in_out).unwrap().unwrap();
+                assert_eq!(got_p, vec![32768i64 * 128 * (k as i64); 4], "Stage 2 max-pos slab mismatch at K={k} in_out={in_out}");
+                let got_n = witness_product(2, &x, k, &w_pos, k, 2, 2, 4, in_out).unwrap().unwrap();
+                assert_eq!(got_n, vec![-32768i64 * 127 * (k as i64); 4], "Stage 2 min-neg slab mismatch at K={k} in_out={in_out}");
+            }
+        }
+        for &(t, inner, outer) in &[(1usize, 1usize, 1usize), (63, 33, 63), (64, 64, 64), (65, 65, 65)] {
+            let x: Vec<i64> = (0..t * inner).map(|_| r.range(-32768, 32767)).collect();
+            let w: Vec<i8> = (0..inner * outer).map(|_| r.range(-128, 127) as i8).collect();
+            for in_out in [false, true] {
+                let got = witness_product(t, &x, inner, &w, inner, outer, outer, t * outer, in_out).unwrap().unwrap();
+                let want = cpu_matmul(t, &x, inner, &w, inner, outer, outer, t * outer, in_out);
+                assert_eq!(got, want, "Stage 2 tile-edge mismatch at {t}x{inner}x{outer} in_out={in_out}");
+            }
+        }
+
+        // 3. Real 3B Shieldstral shapes + non-aligned strided + A26 24-bit/i32 split via real `witness::matmul_dispatch_for_test`!
+        for &(t, inner, outer, xs_pad, os_pad, tail_pad, in_out, label) in &[
+            (128usize, 3072usize, 4096usize, 0usize, 0usize, 0usize, false, "3b-attn-128x3072x4096"),
+            (128, 4096, 3072, 0, 0, 0, true, "3b-proj-128x4096x3072"),
+            (128, 4096, 16384, 0, 0, 0, false, "3b-ffn-up-128x4096x16384"),
+            (128, 16384, 4096, 0, 0, 0, true, "3b-ffn-dn-128x16384x4096"),
+            (512, 4096, 4096, 0, 0, 0, false, "3b-t512-512x4096x4096"),
+            (129, 3071, 9215, 5, 7, 19, true, "3b-unaligned-strided"),
+        ] {
+            let xs = inner + xs_pad;
+            let os = outer + os_pad;
+            let out_len = t * os + tail_pad;
+            let x: Vec<i64> = (0..t * xs).map(|_| r.range(-32768, 32767)).collect();
+            let w: Vec<i8> = (0..inner * outer).map(|_| r.range(-128, 127) as i8).collect();
+            let t_gpu = Instant::now();
+            let got = crate::private_block::with_device_products(true, || {
+                crate::private_block::matmul_dispatch_for_test(t, &x, xs, &w, inner, outer, os, out_len, in_out)
+            });
+            let s_gpu = t_gpu.elapsed().as_secs_f64();
+            let want = cpu_matmul(t, &x, xs, &w, inner, outer, os, out_len, in_out);
+            assert_eq!(got, want, "Stage 2 real 3B shape mismatch on {label}");
+            println!("[NEON-50 Stage 2] {label:<26} gpu={s_gpu:.3}s EQUAL");
+        }
+
+        // A26 24-bit/i32 split through real `witness::matmul_dispatch_for_test` (`on_device_split` -> 2 CUDA halves!)
+        // PLUS `x = i32::MAX` clean CPU decline + A26 partial-fault (`p_hi` succeeds, `p_lo` faults mid-flight)!
+        {
+            let (t, inner, outer) = (32usize, 16384usize, 256usize);
+            let mut x: Vec<i64> = (0..t * inner).map(|_| r.range(-(1 << 23), (1 << 23) - 1)).collect();
+            x[0] = i64::from(i32::MIN);
+            x[inner + 17] = (1i64 << 31) - (1 << 15) - 1;
+            let w: Vec<i8> = (0..inner * outer).map(|_| r.range(-128, 127) as i8).collect();
+            let c0 = cuda_witness_product_stats().0;
+            let got = crate::private_block::with_device_products(true, || {
+                crate::private_block::matmul_dispatch_for_test(t, &x, inner, &w, inner, outer, outer, t * outer, true)
+            });
+            let want = cpu_matmul(t, &x, inner, &w, inner, outer, outer, t * outer, true);
+            assert_eq!(got, want, "Stage 2 A26 split mismatch");
+            assert_eq!(cuda_witness_product_stats().0, c0 + 2, "A26 split must execute 2 CUDA halves");
+
+            // `x = i32::MAX` gives hi = 32768 (outside i16) -> clean Ok(None) CPU fallback (0 declines),
+            // verified under BOTH HL_GPU_REQUIRED=0 AND HL_GPU_REQUIRED=1 (intentional shape decline).
+            let mut x_max = vec![0i64; 4 * 64];
+            x_max[7] = i64::from(i32::MAX);
+            let w_small: Vec<i8> = (0..64 * 16).map(|_| r.range(-128, 127) as i8).collect();
+            let want_max = cpu_matmul(4, &x_max, 64, &w_small, 64, 16, 16, 4 * 16, true);
+            for req in [false, true] {
+                let c_before = cuda_witness_product_stats().0;
+                let _req = RequiredGuard::set(Some(req));
+                let _loc = LocalDeclinesGuard::enter();
+                let got_max = crate::private_block::with_device_products(true, || {
+                    crate::private_block::matmul_dispatch_for_test(4, &x_max, 64, &w_small, 64, 16, 16, 4 * 16, true)
+                });
+                assert_eq!(got_max, want_max, "i32::MAX mismatch (req={req})");
+                assert_eq!(cuda_witness_product_stats().0, c_before, "i32::MAX must decline cleanly to CPU (req={req})");
+                assert_eq!(crate::gpu::declines(), 0, "i32::MAX shape decline must not count as GPU error (req={req})");
+            }
+
+            // A26 split partial fault: p_hi succeeds (1 CUDA call), p_lo faults mid-flight after upload!
+            let x_sp: Vec<i64> = (0..4 * 64).map(|_| r.range(-(1 << 20), (1 << 20) - 1)).collect();
+            let want_sp = cpu_matmul(4, &x_sp, 64, &w_small, 64, 16, 16, 4 * 16, true);
+            {
+                let _req = RequiredGuard::set(Some(false));
+                let _loc = LocalDeclinesGuard::enter();
+                let c_hi = cuda_witness_product_stats().0;
+                let prev_m = set_wprod_mid_fault_for_test(Some((1, "injected Stage 2 A26 p_lo mid-fault")));
+                let fb_sp = crate::private_block::with_device_products(true, || {
+                    crate::private_block::matmul_dispatch_for_test(4, &x_sp, 64, &w_small, 64, 16, 16, 4 * 16, true)
+                });
+                set_wprod_mid_fault_for_test(prev_m);
+                assert_eq!(fb_sp, want_sp, "Stage 2 A26 p_lo partial-fault fallback mismatch");
+                assert_eq!(cuda_witness_product_stats().0, c_hi + 1, "expected p_hi to succeed before p_lo faulted");
+                assert_eq!(crate::gpu::declines(), 1);
+            }
+            {
+                let _req = RequiredGuard::set(Some(true));
+                let _loc = LocalDeclinesGuard::enter();
+                let prev_m = set_wprod_mid_fault_for_test(Some((1, "injected Stage 2 A26 p_lo mid-fault")));
+                let pan = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    crate::private_block::with_device_products(true, || {
+                        let _ = crate::private_block::matmul_dispatch_for_test(4, &x_sp, 64, &w_small, 64, 16, 16, 4 * 16, true);
+                    });
+                }));
+                set_wprod_mid_fault_for_test(prev_m);
+                assert!(pan.is_err(), "Stage 2 A26 p_lo fault must panic when HL_GPU_REQUIRED=1");
+            }
+        }
+
+        let (calls, rows_done, macs_done) = cuda_witness_product_stats();
+        println!("[NEON-50 Stage 2 stats] calls={calls} rows={rows_done} macs={macs_done}");
+        assert!(calls >= 16 && rows_done > 0 && macs_done > 0);
+
+        // 4. Fault injection (entry + mid-flight after upload/alloc) through real `witness::matmul_dispatch_for_test`:
+        //    required=false -> falls back to CPU with identical bytes; required=true -> panics!
+        let (t, inner, outer) = (16usize, 128usize, 64usize);
+        let x: Vec<i64> = (0..t * inner).map(|_| r.range(-32768, 32767)).collect();
+        let w: Vec<i8> = (0..inner * outer).map(|_| r.range(-128, 127) as i8).collect();
+        let want = cpu_matmul(t, &x, inner, &w, inner, outer, outer, t * outer, false);
+        for mid in [false, true] {
+            {
+                let _req = RequiredGuard::set(Some(false));
+                let _loc = LocalDeclinesGuard::enter();
+                let c0 = cuda_witness_product_stats().0;
+                let prev_f = if mid {
+                    let _ = set_wprod_mid_fault_for_test(Some((0, "injected Stage 2 mid-flight GPU fault")));
+                    None
+                } else {
+                    set_wprod_fault_for_test(Some("injected Stage 2 GPU fault"))
+                };
+                let fb = crate::private_block::with_device_products(true, || {
+                    crate::private_block::matmul_dispatch_for_test(t, &x, inner, &w, inner, outer, outer, t * outer, false)
+                });
+                if mid {
+                    set_wprod_mid_fault_for_test(None);
+                } else {
+                    set_wprod_fault_for_test(prev_f);
+                }
+                assert_eq!(fb, want);
+                assert_eq!(cuda_witness_product_stats().0, c0);
+                assert_eq!(crate::gpu::declines(), 1);
+            }
+            {
+                let _req = RequiredGuard::set(Some(true));
+                let _loc = LocalDeclinesGuard::enter();
+                let prev_f = if mid {
+                    let _ = set_wprod_mid_fault_for_test(Some((0, "injected Stage 2 mid-flight GPU fault")));
+                    None
+                } else {
+                    set_wprod_fault_for_test(Some("injected Stage 2 GPU fault"))
+                };
+                let pan = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    crate::private_block::with_device_products(true, || {
+                        let _ = crate::private_block::matmul_dispatch_for_test(t, &x, inner, &w, inner, outer, outer, t * outer, false);
+                    });
+                }));
+                if mid {
+                    set_wprod_mid_fault_for_test(None);
+                } else {
+                    set_wprod_fault_for_test(prev_f);
+                }
+                assert!(pan.is_err(), "Stage 2 must panic/fail-closed when HL_GPU_REQUIRED=1 and GPU faults (mid={mid})");
+            }
+        }
+    }
+}
+
+// ===========================================================================
+// [NEON-51] CUDA Stage 4: First B6b Row Fold (`metal_first_fold.rs` parity).
+// ===========================================================================
+
+#[derive(Clone, Copy)]
+struct CudaPendingFold {
+    round: usize,
+    half: usize,
+    x: Fp2,
+}
+
+fn ff_eq_msb(point: &[Fp2], index: usize) -> Fp2 {
+    point.iter().enumerate().fold(Fp2::ONE, |acc, (i, &x)| {
+        let bit = (index >> (point.len() - i - 1)) & 1;
+        acc.mul(if bit == 0 { Fp2::ONE.sub(x) } else { x })
+    })
+}
+
+fn ff_flatten_terms<'a>(
+    terms: impl ExactSizeIterator<Item = zk60_b6b_opening_dev::row_fold::FoldTerm<'a>>,
+) -> Result<(Vec<u64>, Vec<u64>, u32), String> {
+    use super::metal_first_fold::FIRST_FOLD_TILE_COLS;
+    let mut tiles_u64 = Vec::with_capacity(terms.len() * 6);
+    let mut points_u64 = Vec::new();
+    let mut n_tiles = 0usize;
+    for t in terms {
+        if !t.len.is_power_of_two() {
+            return Err("cuda_first_fold: non-power-of-two term length".to_string());
+        }
+        let term_log = t.len.trailing_zeros();
+        let (is_eval, lo_log, hi_log, pt_offset) = match t.point {
+            Some(p) => {
+                if p.len() != term_log as usize {
+                    return Err("cuda_first_fold: point length mismatch".to_string());
+                }
+                let lo = term_log.min(8);
+                let hi = term_log - lo;
+                let off = u32::try_from(points_u64.len() / 2)
+                    .map_err(|_| "cuda_first_fold: points buffer overflow".to_string())?;
+                for &coord in p {
+                    points_u64.push(coord.c0.0);
+                    points_u64.push(coord.c1.0);
+                }
+                (1u32, lo, hi, off)
+            }
+            None => (0u32, 0u32, 0u32, 0u32),
+        };
+        let tile_len = t.len.min(FIRST_FOLD_TILE_COLS);
+        let n_sub = t.len / tile_len;
+        let row_u32 = u32::try_from(t.row)
+            .map_err(|_| "cuda_first_fold: row index overflow".to_string())?;
+        for sub in 0..n_sub {
+            let local_off = sub * tile_len;
+            let col_start = t
+                .column
+                .checked_add(local_off)
+                .and_then(|v| u32::try_from(v).ok())
+                .ok_or_else(|| "cuda_first_fold: column offset overflow".to_string())?;
+            let hi_base = (local_off >> lo_log) as u32;
+            tiles_u64.push(t.coefficient.c0.0);
+            tiles_u64.push(t.coefficient.c1.0);
+            tiles_u64.push((row_u32 as u64) | ((col_start as u64) << 32));
+            tiles_u64.push((tile_len as u64) | ((is_eval as u64) << 32));
+            tiles_u64.push((lo_log as u64) | ((hi_log as u64) << 32));
+            tiles_u64.push((hi_base as u64) | ((pt_offset as u64) << 32));
+            n_tiles += 1;
+        }
+    }
+    let n_tiles_u32 = u32::try_from(n_tiles)
+        .map_err(|_| "cuda_first_fold: tile count overflow".to_string())?;
+    Ok((tiles_u64, points_u64, n_tiles_u32))
+}
+
+pub(super) struct CudaFirstFoldState {
+    dev: Arc<CudaDevice>,
+    a_rows: u32,
+    total_rows: u32,
+    width: u32,
+    rounds: usize,
+    paired0: u32,
+    n_tiles: u32,
+    a_buf: Option<ZeroDevU64>,
+    h_buf: Option<ZeroDevU64>,
+    r0_paired_buf: Option<ZeroDevU64>,
+    msg_buf: Option<ZeroDevU64>,
+    tiles_buf: CudaSlice<u64>,
+    points_buf: CudaSlice<u64>,
+    row_eq_buf: ZeroDevU64,
+    partials_buf: ZeroDevU64,
+    one_minus_x0: Fp2,
+    pending_fold: Option<CudaPendingFold>,
+}
+
+impl CudaFirstFoldState {
+    pub(super) fn begin(
+        batch: &zk60_b6b_opening_dev::row_fold::Batch<'_>,
+        a_message: &[Fp],
+        h_message: &[Fp],
+    ) -> Result<Self, String> {
+        let a_rows = batch.a_rows();
+        let h_rows = batch.h_rows();
+        let total_rows = batch.total_rows();
+        let width = batch.width();
+        let extent = batch.extent();
+        let rounds = batch.rounds();
+        if rounds == 0
+            || total_rows == 0
+            || a_message.len() != a_rows.saturating_mul(width)
+            || h_message.len() != h_rows.saturating_mul(width)
+            || total_rows > extent
+            || extent < 2
+        {
+            return Err("cuda_first_fold: invalid batch/message geometry".to_string());
+        }
+        let a_rows_u32 =
+            u32::try_from(a_rows).map_err(|_| "cuda_first_fold: a_rows overflow".to_string())?;
+        let total_rows_u32 = u32::try_from(total_rows)
+            .map_err(|_| "cuda_first_fold: total_rows overflow".to_string())?;
+        let width_u32 =
+            u32::try_from(width).map_err(|_| "cuda_first_fold: width overflow".to_string())?;
+        let _extent_u32 =
+            u32::try_from(extent).map_err(|_| "cuda_first_fold: extent overflow".to_string())?;
+        let half0 = extent / 2;
+        let paired0 = total_rows.saturating_sub(half0) as u32;
+        if rounds == 1 && paired0 == 0 {
+            return Err("cuda_first_fold: degenerate rounds=1 with paired0=0".to_string());
+        }
+
+        let (tiles_u64, points_u64, n_tiles) = ff_flatten_terms(batch.terms_iter())?;
+
+        let g_lock = gpu().ok_or_else(init_err)?;
+        let g = g_lock.lock().unwrap();
+        let dev = g.dev.clone();
+        drop(g);
+
+        let a_buf = ZeroDevU64::new(
+            &dev,
+            if a_message.is_empty() {
+                dev.htod_sync_copy(&[0u64; 1])
+                    .map_err(|e| format!("cuda_first_fold a dummy: {e}"))?
+            } else {
+                dev.htod_sync_copy(as_u64s(a_message))
+                    .map_err(|e| format!("cuda_first_fold a upload: {e}"))?
+            },
+        );
+        let h_buf = ZeroDevU64::new(
+            &dev,
+            if h_message.is_empty() {
+                dev.htod_sync_copy(&[0u64; 1])
+                    .map_err(|e| format!("cuda_first_fold h dummy: {e}"))?
+            } else {
+                dev.htod_sync_copy(as_u64s(h_message))
+                    .map_err(|e| format!("cuda_first_fold h upload: {e}"))?
+            },
+        );
+        let tiles_buf = if tiles_u64.is_empty() {
+            dev.htod_sync_copy(&[0u64; 6])
+                .map_err(|e| format!("cuda_first_fold tiles dummy: {e}"))?
+        } else {
+            dev.htod_sync_copy(&tiles_u64)
+                .map_err(|e| format!("cuda_first_fold tiles upload: {e}"))?
+        };
+        let points_buf = if points_u64.is_empty() {
+            dev.htod_sync_copy(&[0u64; 2])
+                .map_err(|e| format!("cuda_first_fold points dummy: {e}"))?
+        } else {
+            dev.htod_sync_copy(&points_u64)
+                .map_err(|e| format!("cuda_first_fold points upload: {e}"))?
+        };
+        let row_eq_buf = ZeroDevU64::new(
+            &dev,
+            unsafe { dev.alloc::<u64>((total_rows.max(1)) * 2) }
+                .map_err(|e| format!("cuda_first_fold row_eq alloc: {e}"))?,
+        );
+        let partials_buf = ZeroDevU64::new(
+            &dev,
+            unsafe { dev.alloc::<u64>(((n_tiles as usize).max(1)) * 6) }
+                .map_err(|e| format!("cuda_first_fold partials alloc: {e}"))?,
+        );
+
+        stats_with(|s| {
+            s.bytes_h2d += ((a_message.len() + h_message.len() + tiles_u64.len() + points_u64.len()) * 8) as u64;
+        });
+
+        Ok(Self {
+            dev,
+            a_rows: a_rows_u32,
+            total_rows: total_rows_u32,
+            width: width_u32,
+            rounds,
+            paired0,
+            n_tiles,
+            a_buf: Some(a_buf),
+            h_buf: Some(h_buf),
+            r0_paired_buf: None,
+            msg_buf: None,
+            tiles_buf,
+            points_buf,
+            row_eq_buf,
+            partials_buf,
+            one_minus_x0: Fp2::ONE,
+            pending_fold: None,
+        })
+    }
+
+    pub(super) fn queue_fold(&mut self, round: usize, half: usize, x: Fp2) {
+        self.pending_fold = Some(CudaPendingFold { round, half, x });
+    }
+
+    fn execute_pending_fold(&mut self, pf: CudaPendingFold) -> Result<(), String> {
+        let total_elems = (pf.half as u64)
+            .checked_mul(self.width as u64)
+            .ok_or_else(|| "cuda_first_fold: fold element count overflow".to_string())?;
+        if pf.round == 0 {
+            let paired_elems = (self.paired0 as u64)
+                .checked_mul(self.width as u64)
+                .ok_or_else(|| "cuda_first_fold: paired0 overflow".to_string())?;
+            let alloc_u64 = paired_elems
+                .checked_mul(2)
+                .and_then(|v| usize::try_from(v).ok())
+                .ok_or_else(|| "cuda_first_fold: paired0 alloc overflow".to_string())?;
+            let mut r0_buf = ZeroDevU64::new(
+                &self.dev,
+                unsafe { self.dev.alloc::<u64>(alloc_u64.max(2)) }
+                    .map_err(|e| format!("cuda_first_fold r0_paired alloc: {e}"))?,
+            );
+            let one_minus_x0 = Fp2::ONE.sub(pf.x);
+            if paired_elems > 0 {
+                let groups = paired_elems.div_ceil(256);
+                if groups > CUDA_MAX_GRID_X as u64 {
+                    return Err("cuda_first_fold: r0 grid overflow".to_string());
+                }
+                let a_buf = self
+                    .a_buf
+                    .as_ref()
+                    .ok_or_else(|| "cuda_first_fold: missing a_buf in round 0".to_string())?;
+                let h_buf = self
+                    .h_buf
+                    .as_ref()
+                    .ok_or_else(|| "cuda_first_fold: missing h_buf in round 0".to_string())?;
+                let f = self
+                    .dev
+                    .get_func(MODULE, "k_ff_fold_r0_paired")
+                    .ok_or("k_ff_fold_r0_paired missing")?;
+                let cfg = LaunchConfig {
+                    grid_dim: (groups as u32, 1, 1),
+                    block_dim: (256, 1, 1),
+                    shared_mem_bytes: 0,
+                };
+                let a_total_pack = (self.a_rows as u64) | ((self.total_rows as u64) << 32);
+                let w_half_pack = (self.width as u64) | ((pf.half as u64) << 32);
+                unsafe {
+                    f.launch(
+                        cfg,
+                        (a_buf.slice(), h_buf.slice(), r0_buf.slice_mut(), paired_elems, a_total_pack, w_half_pack, pf.x.c0.0, pf.x.c1.0),
+                    )
+                }
+                .map_err(|e| format!("k_ff_fold_r0_paired: {e}"))?;
+            }
+            self.r0_paired_buf = Some(r0_buf);
+            self.one_minus_x0 = one_minus_x0;
+        } else if pf.round == 1 {
+            let alloc_u64 = total_elems
+                .checked_mul(2)
+                .and_then(|v| usize::try_from(v).ok())
+                .ok_or_else(|| "cuda_first_fold: msg_buf alloc overflow".to_string())?;
+            let groups = total_elems.div_ceil(256);
+            if groups > CUDA_MAX_GRID_X as u64 {
+                return Err("cuda_first_fold: r1 grid overflow".to_string());
+            }
+            let mut msg = ZeroDevU64::new(
+                &self.dev,
+                unsafe { self.dev.alloc::<u64>(alloc_u64.max(2)) }
+                    .map_err(|e| format!("cuda_first_fold msg_buf alloc: {e}"))?,
+            );
+            let a_buf = self
+                .a_buf
+                .as_ref()
+                .ok_or_else(|| "cuda_first_fold: missing a_buf in round 1".to_string())?;
+            let h_buf = self
+                .h_buf
+                .as_ref()
+                .ok_or_else(|| "cuda_first_fold: missing h_buf in round 1".to_string())?;
+            let r0_buf = self
+                .r0_paired_buf
+                .as_ref()
+                .ok_or_else(|| "cuda_first_fold: missing r0_paired in round 1".to_string())?;
+            let omx = Fp2::ONE.sub(pf.x);
+            let left_base = omx.mul(self.one_minus_x0);
+            let right_base = pf.x.mul(self.one_minus_x0);
+            let weights = [
+                pf.x.c0.0, pf.x.c1.0, omx.c0.0, omx.c1.0, left_base.c0.0, left_base.c1.0, right_base.c0.0,
+                right_base.c1.0,
+            ];
+            let d_weights = self
+                .dev
+                .htod_sync_copy(&weights)
+                .map_err(|e| format!("cuda_first_fold weights upload: {e}"))?;
+            let f = self
+                .dev
+                .get_func(MODULE, "k_ff_fold_r1_mixed")
+                .ok_or("k_ff_fold_r1_mixed missing")?;
+            let cfg = LaunchConfig {
+                grid_dim: (groups as u32, 1, 1),
+                block_dim: (256, 1, 1),
+                shared_mem_bytes: 0,
+            };
+            let a_total_pack = (self.a_rows as u64) | ((self.total_rows as u64) << 32);
+            let w_half_pack = (self.width as u64) | ((pf.half as u64) << 32);
+            unsafe {
+                f.launch(
+                    cfg,
+                    (
+                        a_buf.slice(),
+                        h_buf.slice(),
+                        r0_buf.slice(),
+                        msg.slice_mut(),
+                        &d_weights,
+                        total_elems,
+                        a_total_pack,
+                        w_half_pack,
+                        self.paired0,
+                    ),
+                )
+            }
+            .map_err(|e| format!("k_ff_fold_r1_mixed: {e}"))?;
+            self.dev
+                .synchronize()
+                .map_err(|e| format!("cuda_first_fold r1 sync: {e}"))?;
+            self.msg_buf = Some(msg);
+            // RAII ZeroDevU64 drops zeroize & release Round-0/1 source + paired buffers (~830 MiB on /2) immediately!
+            self.a_buf = None;
+            self.h_buf = None;
+            self.r0_paired_buf = None;
+        } else {
+            let groups = total_elems.div_ceil(256);
+            if groups > CUDA_MAX_GRID_X as u64 {
+                return Err("cuda_first_fold: shrink grid overflow".to_string());
+            }
+            let msg = self
+                .msg_buf
+                .as_mut()
+                .ok_or_else(|| "cuda_first_fold: missing msg_buf in shrink".to_string())?;
+            let f = self
+                .dev
+                .get_func(MODULE, "k_ff_shrink_fp2")
+                .ok_or("k_ff_shrink_fp2 missing")?;
+            let cfg = LaunchConfig {
+                grid_dim: (groups as u32, 1, 1),
+                block_dim: (256, 1, 1),
+                shared_mem_bytes: 0,
+            };
+            unsafe { f.launch(cfg, (msg.slice_mut(), total_elems, pf.x.c0.0, pf.x.c1.0)) }
+                .map_err(|e| format!("k_ff_shrink_fp2: {e}"))?;
+        }
+        Ok(())
+    }
+
+    pub(super) fn run_round(&mut self, prefix: &[Fp2], half: usize) -> Result<[Fp2; 3], String> {
+        let round_idx = prefix.len();
+        if let Some(pf) = self.pending_fold.take() {
+            self.execute_pending_fold(pf)?;
+        }
+        if self.n_tiles == 0 {
+            return Ok([Fp2::ZERO; 3]);
+        }
+
+        let tail = 2 * half;
+        let mut row_eq_u64 = Vec::with_capacity((self.total_rows as usize) * 2);
+        for row in 0..self.total_rows as usize {
+            let w = ff_eq_msb(prefix, row / tail);
+            row_eq_u64.push(w.c0.0);
+            row_eq_u64.push(w.c1.0);
+        }
+        self.dev
+            .htod_sync_copy_into(&row_eq_u64, self.row_eq_buf.slice_mut())
+            .map_err(|e| format!("cuda_first_fold row_eq upload: {e}"))?;
+
+        let cfg = LaunchConfig {
+            grid_dim: (self.n_tiles, 1, 1),
+            block_dim: (256, 1, 1),
+            shared_mem_bytes: 0,
+        };
+        if round_idx == 0 {
+            let a_buf = self
+                .a_buf
+                .as_ref()
+                .ok_or_else(|| "cuda_first_fold: missing a_buf".to_string())?;
+            let h_buf = self
+                .h_buf
+                .as_ref()
+                .ok_or_else(|| "cuda_first_fold: missing h_buf".to_string())?;
+            let f = self
+                .dev
+                .get_func(MODULE, "k_ff_sparse_round_r0_fp")
+                .ok_or("k_ff_sparse_round_r0_fp missing")?;
+            let n_tiles_a_pack = (self.n_tiles as u64) | ((self.a_rows as u64) << 32);
+            let total_w_pack = (self.total_rows as u64) | ((self.width as u64) << 32);
+            unsafe {
+                f.launch(
+                    cfg,
+                    (
+                        a_buf.slice(),
+                        h_buf.slice(),
+                        &self.tiles_buf,
+                        &self.points_buf,
+                        self.row_eq_buf.slice(),
+                        self.partials_buf.slice_mut(),
+                        n_tiles_a_pack,
+                        total_w_pack,
+                        half as u32,
+                    ),
+                )
+            }
+            .map_err(|e| format!("k_ff_sparse_round_r0_fp: {e}"))?;
+        } else if round_idx == 1 {
+            let a_buf = self
+                .a_buf
+                .as_ref()
+                .ok_or_else(|| "cuda_first_fold: missing a_buf".to_string())?;
+            let h_buf = self
+                .h_buf
+                .as_ref()
+                .ok_or_else(|| "cuda_first_fold: missing h_buf".to_string())?;
+            let r0_buf = self
+                .r0_paired_buf
+                .as_ref()
+                .ok_or_else(|| "cuda_first_fold: missing r0_paired".to_string())?;
+            let f = self
+                .dev
+                .get_func(MODULE, "k_ff_sparse_round_r1_mixed")
+                .ok_or("k_ff_sparse_round_r1_mixed missing")?;
+            let n_tiles_a_pack = (self.n_tiles as u64) | ((self.a_rows as u64) << 32);
+            let total_w_pack = (self.total_rows as u64) | ((self.width as u64) << 32);
+            let half_paired_pack = (half as u64) | ((self.paired0 as u64) << 32);
+            unsafe {
+                f.launch(
+                    cfg,
+                    (
+                        a_buf.slice(),
+                        h_buf.slice(),
+                        r0_buf.slice(),
+                        &self.tiles_buf,
+                        &self.points_buf,
+                        self.row_eq_buf.slice(),
+                        self.partials_buf.slice_mut(),
+                        n_tiles_a_pack,
+                        total_w_pack,
+                        half_paired_pack,
+                        self.one_minus_x0.c0.0,
+                        self.one_minus_x0.c1.0,
+                    ),
+                )
+            }
+            .map_err(|e| format!("k_ff_sparse_round_r1_mixed: {e}"))?;
+        } else {
+            let msg = self
+                .msg_buf
+                .as_ref()
+                .ok_or_else(|| "cuda_first_fold: missing msg_buf".to_string())?;
+            let f = self
+                .dev
+                .get_func(MODULE, "k_ff_sparse_round_fp2")
+                .ok_or("k_ff_sparse_round_fp2 missing")?;
+            let n_tiles_w_pack = (self.n_tiles as u64) | ((self.width as u64) << 32);
+            unsafe {
+                f.launch(
+                    cfg,
+                    (
+                        msg.slice(),
+                        &self.tiles_buf,
+                        &self.points_buf,
+                        self.row_eq_buf.slice(),
+                        self.partials_buf.slice_mut(),
+                        n_tiles_w_pack,
+                        half as u32,
+                    ),
+                )
+            }
+            .map_err(|e| format!("k_ff_sparse_round_fp2: {e}"))?;
+        }
+
+        let raw = ZeroHostU64(
+            self.dev
+                .dtoh_sync_copy(self.partials_buf.slice())
+                .map_err(|e| format!("cuda_first_fold partials download: {e}"))?,
+        );
+        let mut sum = [Fp2::ZERO; 3];
+        for chunk in raw.0[..(self.n_tiles as usize) * 6].chunks_exact(6) {
+            sum[0] = sum[0].add(Fp2::new(Fp(chunk[0]), Fp(chunk[1])));
+            sum[1] = sum[1].add(Fp2::new(Fp(chunk[2]), Fp(chunk[3])));
+            sum[2] = sum[2].add(Fp2::new(Fp(chunk[4]), Fp(chunk[5])));
+        }
+        Ok(sum)
+    }
+
+    pub(super) fn run_finish(mut self) -> Result<Vec<Fp2>, String> {
+        if let Some(pf) = self.pending_fold.take() {
+            self.execute_pending_fold(pf)?;
+        }
+        let src_buf = if self.rounds == 1 {
+            self.r0_paired_buf
+                .as_ref()
+                .ok_or_else(|| "cuda_first_fold: missing r0_paired_buf at finish".to_string())?
+        } else {
+            self.msg_buf
+                .as_ref()
+                .ok_or_else(|| "cuda_first_fold: missing msg_buf at finish".to_string())?
+        };
+        let w = self.width as usize;
+        let view = src_buf.slice().slice(0..w * 2);
+        let raw = ZeroHostU64(
+            self.dev
+                .dtoh_sync_copy(&view)
+                .map_err(|e| format!("cuda_first_fold finish download: {e}"))?,
+        );
+        stats_with(|s| s.bytes_d2h += (w * 16) as u64);
+        Ok(raw
+            .0
+            .chunks_exact(2)
+            .map(|c| Fp2::new(Fp(c[0]), Fp(c[1])))
+            .collect())
+    }
+}
+
+#[cfg(test)]
+mod neon51_stage4_cuda_tests {
+    use super::*;
+    use crate::gpu::metal_first_fold::{
+        first_fold_cuda_stats, reset_first_fold_cuda_stats, CudaFirstFoldBackend, FirstFoldBackendMode,
+        FirstFoldFault,
+    };
+    use crate::gpu::{LocalDeclinesGuard, RequiredGuard};
+    use zk60_b6b_opening_dev::{
+        row_fold::{prove, prove_with, Batch, Channel, FoldError, PadPolicy, Published, Roots, Source},
+        EvalSite, Layout, LogicalPart, RowUnion,
+    };
+
+    struct TestChannel(u64);
+    impl Channel for TestChannel {
+        fn absorb(&mut self, label: &[u8], words: &[u8]) {
+            for &b in label.iter().chain(words.iter()) {
+                self.0 = self.0.wrapping_mul(0x9E37_79B9_7F4A_7C15).wrapping_add(u64::from(b) + 1);
+            }
+        }
+        fn draw(&mut self) -> Fp2 {
+            self.0 = self.0.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            let c0 = Fp::new(self.0);
+            self.0 = self.0.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            let c1 = Fp::new(self.0);
+            Fp2::new(c0, c1)
+        }
+    }
+
+    struct FixedFirstRoundChannel {
+        inner: TestChannel,
+        draws: usize,
+        x0: Fp2,
+    }
+    impl Channel for FixedFirstRoundChannel {
+        fn absorb(&mut self, label: &[u8], words: &[u8]) {
+            self.inner.absorb(label, words);
+        }
+        fn draw(&mut self) -> Fp2 {
+            let idx = self.draws;
+            self.draws += 1;
+            if idx == 1 { self.x0 } else { self.inner.draw() }
+        }
+    }
+
+    fn next_u64(st: &mut u64) -> u64 {
+        *st ^= *st << 13;
+        *st ^= *st >> 7;
+        *st ^= *st << 17;
+        *st
+    }
+
+    fn fp(x: u64) -> Fp { Fp::new(x) }
+    fn fp2(a: u64, b: u64) -> Fp2 { Fp2::new(fp(a), fp(b)) }
+
+    #[allow(clippy::type_complexity)]
+    fn build_case(
+        width_log: u32,
+        a_msg_words: usize,
+        h_msg_words: usize,
+        seed: u64,
+    ) -> (
+        RowUnion,
+        Vec<Fp>,
+        Vec<Fp>,
+        Vec<Fp>,
+        Vec<Fp>,
+        Vec<Fp2>,
+        PadPolicy,
+        Roots,
+        Vec<zk60_b6b_opening_dev::Claim>,
+        Vec<zk60_b6b_opening_dev::Claim>,
+        Vec<Fp2>,
+        Vec<Fp2>,
+    ) {
+        let la = Layout::new(width_log, a_msg_words, 3).unwrap();
+        let lh = Layout::new(width_log, h_msg_words, 2).unwrap();
+        let union = RowUnion::new(la, lh).unwrap();
+        let width = 1usize << width_log;
+        let mut st = seed | 1;
+        let gen_words = |n: usize, st: &mut u64| -> Vec<Fp> {
+            (0..n)
+                .map(|i| match i % 17 {
+                    0 => Fp::ZERO,
+                    1 => Fp::ONE,
+                    2 => Fp(P - 1),
+                    3 => Fp(P - 2),
+                    _ => fp(next_u64(st)),
+                })
+                .collect()
+        };
+        let a_raw = gen_words(a_msg_words, &mut st);
+        let mut h_raw = gen_words(h_msg_words, &mut st);
+        // [CUDA-AUDIT F12] Set `h_raw[1 << sum_log] = -sum(h_raw[0..1 << sum_log])` so the
+        // `ClaimKind::Sum` balance claim (`len = 512 > 256` + `len = 1` balancing term) sums
+        // to `Fp2::ZERO` WITHOUT cancelling out a `k += 256u` truncation or `len == 1` bug!
+        let sum_log = if width_log >= 9 { 9u32 } else { 3u32 };
+        let sum_len = 1usize << sum_log;
+        let mut s_acc = Fp::ZERO;
+        for &w in &h_raw[..sum_len] {
+            s_acc = s_acc.add(w);
+        }
+        h_raw[sum_len] = Fp::ZERO.sub(s_acc);
+        let a_masks = [[fp(11), fp(13)], [fp(17), fp(19)], [Fp(P - 1), fp(23)]];
+        let h_masks = [[fp(29), fp(31)], [Fp::ZERO, fp(37)]];
+        let a_message = la.pack_owned(a_raw, &a_masks, || fp(next_u64(&mut st))).unwrap();
+        let h_message = lh.pack_owned(h_raw, &h_masks, || fp(next_u64(&mut st))).unwrap();
+
+        let pad = 275usize.min(width / 2).max(1);
+        let policy = PadPolicy { words_per_row: pad, sample_count: pad.min(3) };
+        let a_pads = gen_words(la.rows() * pad, &mut st);
+        let h_pads = gen_words(lh.rows() * pad, &mut st);
+        let extent = (la.rows() + lh.rows()).next_power_of_two();
+        let k = extent.trailing_zeros() as usize;
+        let mask: Vec<Fp2> = (0..(1 + 2 * k))
+            .map(|i| fp2(101 + i as u64 * 17, 203 + i as u64 * 29))
+            .collect();
+
+        let pt_full: Vec<Fp2> = (0..width_log as usize)
+            .map(|i| fp2(5 + i as u64 * 11, 9 + i as u64 * 13))
+            .collect();
+        let pt_small: Vec<Fp2> = (0..3usize)
+            .map(|i| fp2(41 + i as u64 * 7, 53 + i as u64 * 19))
+            .collect();
+        let a_p0_log = width_log.min(a_msg_words.trailing_zeros());
+        let a_p0 = [LogicalPart { offset: 0, log: a_p0_log, coefficient: fp2(3, 5), point: Some(&pt_full[..a_p0_log as usize]) }];
+        let a_p1_log = width_log.saturating_sub(1).max(3).min(width_log);
+        let a_p1_off = (1usize << a_p1_log).min(a_msg_words.saturating_sub(1 << a_p1_log));
+        let a_p1 = [LogicalPart { offset: a_p1_off, log: a_p1_log, coefficient: fp2(7, 11), point: Some(&pt_full[..a_p1_log as usize]) }];
+        let a_p2 = [LogicalPart { offset: 8.min(a_msg_words - 8), log: 3, coefficient: fp2(13, 17), point: Some(&pt_small) }];
+        let a_claims = la
+            .eval_claims(&[
+                EvalSite { ordinal: 0, parts: &a_p0, mask_coefficient: fp2(2, 3) },
+                EvalSite { ordinal: 1, parts: &a_p1, mask_coefficient: fp2(5, 7) },
+                EvalSite { ordinal: 2, parts: &a_p2, mask_coefficient: fp2(11, 13) },
+            ])
+            .unwrap();
+
+        let h_p0_log = width_log.min(h_msg_words.trailing_zeros());
+        let h_p0 = [LogicalPart { offset: 0, log: h_p0_log, coefficient: fp2(19, 23), point: Some(&pt_full[..h_p0_log as usize]) }];
+        let h_p1 = [LogicalPart { offset: 0, log: 3, coefficient: fp2(29, 31), point: Some(&pt_small) }];
+        let mut h_claims = lh
+            .eval_claims(&[
+                EvalSite { ordinal: 0, parts: &h_p0, mask_coefficient: fp2(17, 19) },
+                EvalSite { ordinal: 1, parts: &h_p1, mask_coefficient: fp2(23, 29) },
+            ])
+            .unwrap();
+        // [CUDA-AUDIT F12] Non-cancelling balance sum combining `point: None` with `len = 512 > 256`
+        // (`k += 256u` loop) and `len = 1` (`term_log = 0`, `lo = 0, hi = 0`), matching real 3B Shieldstral!
+        let sum_parts = [
+            LogicalPart { offset: 0, log: sum_log, coefficient: Fp2::ONE, point: None },
+            LogicalPart { offset: sum_len, log: 0, coefficient: Fp2::ONE, point: None },
+        ];
+        h_claims.push(lh.data_claim(&sum_parts, false).unwrap());
+
+        let a_vals: Vec<Fp2> = a_claims.iter().map(|c| c.evaluate(&a_message).unwrap()).collect();
+        let h_vals: Vec<Fp2> = h_claims.iter().map(|c| c.evaluate(&h_message).unwrap()).collect();
+        let roots = Roots { a: [1u8; 32], h: [2u8; 32], mask: [2u8; 32] };
+        (union, a_message, h_message, a_pads, h_pads, mask, policy, roots, a_claims, h_claims, a_vals, h_vals)
+    }
+
+    #[test]
+    fn stage4_first_fold_real_3b_parity_counter_and_faults() {
+        assert!(enabled(), "run with HL_GPU=1 on a CUDA machine");
+        assert_eq!(FirstFoldBackendMode::from_env().unwrap(), FirstFoldBackendMode::Cuda);
+        reset_first_fold_cuda_stats();
+
+        // Cover k=1..4 edge shapes + REAL J v2 3B Shieldstral `/2` shape:
+        //   A = 36 rows x 2^20 (37,748,736 words), H = 40 rows x 2^20 (41,943,040 words),
+        //   total = 76 rows, extent = 128, rounds = 7, paired0 = 12!
+        let cases = [
+            (6u32, 48usize, 48usize, 11u64, "k1-1+1"),
+            (6, 96, 48, 22, "k2-2+1"),
+            (6, 96, 96, 25, "k2-2+2"),
+            (9, 1500, 1500, 33, "k3-3+3"),
+            (13, 40_000, 48_000, 44, "k4-5+6-wide"),
+            // Real 3B Shieldstral `/2` geometry: 36 + 40 = 76 rows of 2^20!
+            (20, 35 * (1 << 20), 39 * (1 << 20), 55, "3b-shield-36+40x2^20"),
+        ];
+
+        for &(width_log, am, hm, seed, label) in &cases {
+            let (union, a_msg, h_msg, a_pads, h_pads, mask, policy, roots, a_claims, h_claims, a_vals, h_vals) =
+                build_case(width_log, am, hm, seed);
+            let a_pub: Vec<Published<'_>> = a_claims
+                .iter()
+                .zip(&a_vals)
+                .enumerate()
+                .map(|(i, (claim, &value))| Published { claim, value, weight: fp2(3 + i as u64, 7) })
+                .collect();
+            let h_pub: Vec<Published<'_>> = h_claims
+                .iter()
+                .zip(&h_vals)
+                .enumerate()
+                .map(|(i, (claim, &value))| Published { claim, value, weight: fp2(11 + i as u64, 13) })
+                .collect();
+            let batch = Batch::new(union, &a_pub, &h_pub).unwrap();
+            let src = Source { a_message: &a_msg, h_message: &h_msg, a_pads: &a_pads, h_pads: &h_pads };
+
+            let t_cpu = Instant::now();
+            let mut tr_cpu = TestChannel(seed);
+            let (pf_cpu, pend_cpu, folded_cpu) = prove(&batch, policy, src, roots, &mask, &mut tr_cpu).unwrap();
+            let s_cpu = t_cpu.elapsed().as_secs_f64();
+
+            let t_gpu = Instant::now();
+            let mut tr_gpu = TestChannel(seed);
+            let _req = RequiredGuard::set(Some(true));
+            let (pf_gpu, pend_gpu, folded_gpu) = prove_with(
+                &batch,
+                policy,
+                src,
+                roots,
+                &mask,
+                &mut tr_gpu,
+                &FirstFoldBackendMode::from_env().unwrap(),
+            )
+            .unwrap();
+            drop(_req);
+            let s_gpu = t_gpu.elapsed().as_secs_f64();
+
+            assert_eq!(pf_gpu, pf_cpu, "Stage 4 proof mismatch on {label}");
+            assert_eq!(pend_gpu, pend_cpu, "Stage 4 pending mismatch on {label}");
+            assert_eq!(folded_gpu.message, folded_cpu.message, "Stage 4 message mismatch on {label}");
+            assert_eq!(folded_gpu.pads, folded_cpu.pads, "Stage 4 pads mismatch on {label}");
+            assert_eq!(tr_gpu.0, tr_cpu.0, "Stage 4 transcript mismatch on {label}");
+            println!(
+                "[NEON-51 Stage 4] {label:<22} rows={}+{} extent={} cpu={s_cpu:.3}s gpu={s_gpu:.3}s EQUAL",
+                batch.a_rows(),
+                batch.h_rows(),
+                batch.extent()
+            );
+
+            // Boundary x0 = 0 and x0 = 1 on non-huge shapes (plus 3B if fast):
+            if width_log <= 13 {
+                for x0 in [Fp2::ZERO, Fp2::ONE] {
+                    let mut ch_cpu = FixedFirstRoundChannel { inner: TestChannel(seed ^ 99), draws: 0, x0 };
+                    let (p0, d0, f0) = prove(&batch, policy, src, roots, &mask, &mut ch_cpu).unwrap();
+                    let mut ch_gpu = FixedFirstRoundChannel { inner: TestChannel(seed ^ 99), draws: 0, x0 };
+                    let _req = RequiredGuard::set(Some(true));
+                    let (p1, d1, f1) = prove_with(
+                        &batch,
+                        policy,
+                        src,
+                        roots,
+                        &mask,
+                        &mut ch_gpu,
+                        &CudaFirstFoldBackend::new(),
+                    )
+                    .unwrap();
+                    drop(_req);
+                    assert_eq!(p1, p0, "Stage 4 x0={x0:?} proof mismatch on {label}");
+                    assert_eq!(d1, d0, "Stage 4 x0={x0:?} pending mismatch on {label}");
+                    assert_eq!(f1.message, f0.message, "Stage 4 x0={x0:?} message mismatch on {label}");
+                    assert_eq!(f1.pads, f0.pads, "Stage 4 x0={x0:?} pads mismatch on {label}");
+                }
+                // NonCanonical must return FoldError::NonCanonical without mutating transcript.
+                let mut bad_a = a_msg.clone();
+                let last = bad_a.len() - 1;
+                bad_a[last] = Fp(P);
+                let bad_src = Source { a_message: &bad_a, ..src };
+                let mut tr_bad = TestChannel(seed);
+                let err = prove_with(
+                    &batch,
+                    policy,
+                    bad_src,
+                    roots,
+                    &mask,
+                    &mut tr_bad,
+                    &CudaFirstFoldBackend::new(),
+                )
+                .err()
+                .unwrap();
+                assert_eq!(err, FoldError::NonCanonical);
+                assert_eq!(tr_bad.0, seed);
+            }
+        }
+
+        let st = first_fold_cuda_stats();
+        println!(
+            "[NEON-51 Stage 4 stats] calls={} rounds={} fallbacks={} secs={:.3}",
+            st.calls,
+            st.rounds,
+            st.fallbacks,
+            st.nanos as f64 / 1e9
+        );
+        assert!(st.calls >= 16 && st.rounds > 0 && st.fallbacks == 0);
+
+        // Fault injection across ALL 10 points: Begin, Round(0..3), Fold(0..3), Finish.
+        let (union, a_msg, h_msg, a_pads, h_pads, mask, policy, roots, a_claims, h_claims, a_vals, h_vals) =
+            build_case(13, 40_000, 48_000, 77);
+        let a_pub: Vec<Published<'_>> = a_claims
+            .iter()
+            .zip(&a_vals)
+            .enumerate()
+            .map(|(i, (claim, &value))| Published { claim, value, weight: fp2(3 + i as u64, 7) })
+            .collect();
+        let h_pub: Vec<Published<'_>> = h_claims
+            .iter()
+            .zip(&h_vals)
+            .enumerate()
+            .map(|(i, (claim, &value))| Published { claim, value, weight: fp2(11 + i as u64, 13) })
+            .collect();
+        let batch = Batch::new(union, &a_pub, &h_pub).unwrap();
+        let src = Source { a_message: &a_msg, h_message: &h_msg, a_pads: &a_pads, h_pads: &h_pads };
+        let mut tr_ref = TestChannel(77);
+        let (pf_ref, pend_ref, folded_ref) = prove(&batch, policy, src, roots, &mask, &mut tr_ref).unwrap();
+
+        for fault in [
+            FirstFoldFault::Begin,
+            FirstFoldFault::Round(0),
+            FirstFoldFault::Fold(0),
+            FirstFoldFault::Round(1),
+            FirstFoldFault::Fold(1),
+            FirstFoldFault::Round(2),
+            FirstFoldFault::Fold(2),
+            FirstFoldFault::Round(3),
+            FirstFoldFault::Fold(3),
+            FirstFoldFault::Finish,
+        ] {
+            {
+                let _req0 = RequiredGuard::set(Some(false));
+                let _loc = LocalDeclinesGuard::enter();
+                let fb0 = first_fold_cuda_stats().fallbacks;
+                let mut tr_fb = TestChannel(77);
+                let (pf_fb, pend_fb, folded_fb) = prove_with(
+                    &batch,
+                    policy,
+                    src,
+                    roots,
+                    &mask,
+                    &mut tr_fb,
+                    &CudaFirstFoldBackend::with_fault(fault),
+                )
+                .unwrap();
+                assert_eq!(first_fold_cuda_stats().fallbacks, fb0 + 1);
+                assert_eq!(crate::gpu::declines(), 1);
+                assert_eq!(pf_fb, pf_ref);
+                assert_eq!(pend_fb, pend_ref);
+                assert_eq!(folded_fb.message, folded_ref.message);
+                assert_eq!(folded_fb.pads, folded_ref.pads);
+                assert_eq!(tr_fb.0, tr_ref.0);
+            }
+            {
+                let _req1 = RequiredGuard::set(Some(true));
+                let _loc = LocalDeclinesGuard::enter();
+                let mut tr_req = TestChannel(77);
+                let err = prove_with(
+                    &batch,
+                    policy,
+                    src,
+                    roots,
+                    &mask,
+                    &mut tr_req,
+                    &CudaFirstFoldBackend::with_fault(fault),
+                )
+                .err()
+                .unwrap();
+                assert_eq!(err, FoldError::Backend, "Stage 4 must fail closed for {fault:?}");
+            }
+        }
+
+        // [CUDA-AUDIT F12] Also exercise 7-round fault injection (Round(4..6), Fold(4..5)) on exact 36+40=76-row extent=128 geometry!
+        {
+            let (union7, a7, h7, ap7, hp7, m7, pol7, r7, ac7, hc7, av7, hv7) =
+                build_case(7, 35 * (1 << 7), 39 * (1 << 7), 88);
+            let a_pub7: Vec<Published<'_>> = ac7.iter().zip(&av7).enumerate()
+                .map(|(i, (claim, &value))| Published { claim, value, weight: fp2(3 + i as u64, 7) }).collect();
+            let h_pub7: Vec<Published<'_>> = hc7.iter().zip(&hv7).enumerate()
+                .map(|(i, (claim, &value))| Published { claim, value, weight: fp2(11 + i as u64, 13) }).collect();
+            let batch7 = Batch::new(union7, &a_pub7, &h_pub7).unwrap();
+            assert_eq!(batch7.rounds(), 7);
+            let src7 = Source { a_message: &a7, h_message: &h7, a_pads: &ap7, h_pads: &hp7 };
+            let mut tr7 = TestChannel(88);
+            let (pf7, pend7, fold7) = prove(&batch7, pol7, src7, r7, &m7, &mut tr7).unwrap();
+            for fault in [
+                FirstFoldFault::Round(4),
+                FirstFoldFault::Fold(4),
+                FirstFoldFault::Round(5),
+                FirstFoldFault::Fold(5),
+                FirstFoldFault::Round(6),
+            ] {
+                {
+                    let _req0 = RequiredGuard::set(Some(false));
+                    let _loc = LocalDeclinesGuard::enter();
+                    let mut tr_fb = TestChannel(88);
+                    let (pfb, dfb, ffb) = prove_with(&batch7, pol7, src7, r7, &m7, &mut tr_fb, &CudaFirstFoldBackend::with_fault(fault)).unwrap();
+                    assert_eq!(crate::gpu::declines(), 1);
+                    assert_eq!((pfb, dfb, ffb.message, ffb.pads, tr_fb.0), (pf7.clone(), pend7.clone(), fold7.message.clone(), fold7.pads.clone(), tr7.0));
+                }
+                {
+                    let _req1 = RequiredGuard::set(Some(true));
+                    let _loc = LocalDeclinesGuard::enter();
+                    let mut tr_rq = TestChannel(88);
+                    let err = prove_with(&batch7, pol7, src7, r7, &m7, &mut tr_rq, &CudaFirstFoldBackend::with_fault(fault))
+                        .err()
+                        .unwrap();
+                    assert_eq!(err, FoldError::Backend);
+                }
+            }
+        }
+    }
+}
+
+// ===========================================================================
+// [NEON-51] CUDA Stage 5: Sumcheck Tables (`CudaTables`) and Generated Slot
+// Sumcheck Rounds (`CudaRounds`, `CudaTailedRounds`, `CudaCachedSlotPipes`).
+// ===========================================================================
+
+static CUDA_SC_SLOTS: AtomicU64 = AtomicU64::new(0);
+static CUDA_SC_ROUNDS: AtomicU64 = AtomicU64::new(0);
+static CUDA_SC_TABLES: AtomicU64 = AtomicU64::new(0);
+static CUDA_SC_PUB_GENS: AtomicU64 = AtomicU64::new(0);
+static CUDA_SC_PUB_GENS_BY_KIND: [AtomicU64; 9] = [
+    AtomicU64::new(0), AtomicU64::new(0), AtomicU64::new(0),
+    AtomicU64::new(0), AtomicU64::new(0), AtomicU64::new(0),
+    AtomicU64::new(0), AtomicU64::new(0), AtomicU64::new(0),
+];
+static CUDA_SC_FALLBACKS: AtomicU64 = AtomicU64::new(0);
+#[cfg(test)]
+static WIDE_COMMIT_LAST_MAX_CHUNK_ROWS: AtomicUsize = AtomicUsize::new(0);
+#[cfg(test)]
+static WIDE_COMMIT_LAST_SCRATCH_BYTES: AtomicU64 = AtomicU64::new(0);
+
+/// Returns `(slots, rounds, tables, pub_gens, fallbacks)` executed on CUDA Stage 5.
+pub fn cuda_sumcheck_stats() -> (u64, u64, u64, u64, u64) {
+    (
+        CUDA_SC_SLOTS.load(Ordering::Relaxed),
+        CUDA_SC_ROUNDS.load(Ordering::Relaxed),
+        CUDA_SC_TABLES.load(Ordering::Relaxed),
+        CUDA_SC_PUB_GENS.load(Ordering::Relaxed),
+        CUDA_SC_FALLBACKS.load(Ordering::Relaxed),
+    )
+}
+
+/// Returns per-kind `PubGen` counts executed on CUDA Stage 5, indexed by `CudaTables::PUB_GEN_*` (`0..9`).
+pub fn cuda_sumcheck_pub_gen_kinds() -> [u64; 9] {
+    std::array::from_fn(|i| CUDA_SC_PUB_GENS_BY_KIND[i].load(Ordering::Relaxed))
+}
+
+/// Reset CUDA Stage 5 counters.
+pub fn reset_cuda_sumcheck_stats() {
+    CUDA_SC_SLOTS.store(0, Ordering::Relaxed);
+    CUDA_SC_ROUNDS.store(0, Ordering::Relaxed);
+    CUDA_SC_TABLES.store(0, Ordering::Relaxed);
+    CUDA_SC_PUB_GENS.store(0, Ordering::Relaxed);
+    for c in &CUDA_SC_PUB_GENS_BY_KIND {
+        c.store(0, Ordering::Relaxed);
+    }
+    CUDA_SC_FALLBACKS.store(0, Ordering::Relaxed);
+}
+
+#[cfg(test)]
+thread_local! {
+    static SC_ROUND_FAULT: std::cell::Cell<Option<&'static str>> = const { std::cell::Cell::new(None) };
+    static SC_ROUND_N_FAULT: std::cell::Cell<Option<(usize, &'static str)>> = const { std::cell::Cell::new(None) };
+    static SC_TAB_FAULT: std::cell::Cell<Option<&'static str>> = const { std::cell::Cell::new(None) };
+    static SC_TAB_ALLOC_FAULT: std::cell::Cell<Option<&'static str>> = const { std::cell::Cell::new(None) };
+    static SC_TAB_DOWNLOAD_FAULT: std::cell::Cell<Option<&'static str>> = const { std::cell::Cell::new(None) };
+    static SC_HOST_TAIL_OVERRIDE: std::cell::Cell<Option<bool>> = const { std::cell::Cell::new(None) };
+}
+
+#[cfg(test)]
+pub fn set_sc_fault_for_test(msg: Option<&'static str>) -> Option<&'static str> {
+    SC_ROUND_FAULT.with(|c| c.replace(msg))
+}
+
+#[cfg(test)]
+pub fn set_sc_round_n_fault_for_test(v: Option<(usize, &'static str)>) -> Option<(usize, &'static str)> {
+    SC_ROUND_N_FAULT.with(|c| c.replace(v))
+}
+
+#[cfg(test)]
+pub fn set_tab_fault_for_test(msg: Option<&'static str>) -> Option<&'static str> {
+    SC_TAB_FAULT.with(|c| c.replace(msg))
+}
+
+#[cfg(test)]
+pub fn set_tab_alloc_fault_for_test(msg: Option<&'static str>) -> Option<&'static str> {
+    SC_TAB_ALLOC_FAULT.with(|c| c.replace(msg))
+}
+
+#[cfg(test)]
+pub fn set_tab_download_fault_for_test(msg: Option<&'static str>) -> Option<&'static str> {
+    SC_TAB_DOWNLOAD_FAULT.with(|c| c.replace(msg))
+}
+
+#[cfg(test)]
+pub fn set_host_tail_for_test(v: Option<bool>) -> Option<bool> {
+    SC_HOST_TAIL_OVERRIDE.with(|c| c.replace(v))
+}
+
+fn check_sc_round_fault() -> Result<(), String> {
+    #[cfg(test)]
+    if let Some(msg) = SC_ROUND_FAULT.with(|c| c.get()) {
+        return Err(msg.to_string());
+    }
+    Ok(())
+}
+
+fn check_sc_round_n_fault(round: usize) -> Result<(), String> {
+    #[cfg(test)]
+    if let Some((target, msg)) = SC_ROUND_N_FAULT.with(|c| c.get()) {
+        if round == target {
+            return Err(msg.to_string());
+        }
+    }
+    Ok(())
+}
+
+fn check_sc_tab_fault() -> Result<(), String> {
+    #[cfg(test)]
+    if let Some(msg) = SC_TAB_FAULT.with(|c| c.get()) {
+        return Err(msg.to_string());
+    }
+    Ok(())
+}
+
+fn check_sc_tab_alloc_fault() -> Result<(), String> {
+    #[cfg(test)]
+    if let Some(msg) = SC_TAB_ALLOC_FAULT.with(|c| c.get()) {
+        return Err(msg.to_string());
+    }
+    Ok(())
+}
+
+fn check_sc_tab_download_fault() -> Result<(), String> {
+    #[cfg(test)]
+    if let Some(msg) = SC_TAB_DOWNLOAD_FAULT.with(|c| c.get()) {
+        return Err(msg.to_string());
+    }
+    Ok(())
+}
+
+pub fn cuda_trace_on() -> bool {
+    static ON: OnceLock<bool> = OnceLock::new();
+    *ON.get_or_init(|| std::env::var("HL_CUDA_TRACE").map(|v| v == "1").unwrap_or(false))
+}
+
+const CUDA_SC_PRELUDE: &str = r#"
+typedef unsigned long long ulong;
+typedef unsigned int uint;
+#define GL_P 0xFFFFFFFF00000001ULL
+#define GL_EPS 0xFFFFFFFFULL
+__device__ __forceinline__ ulong gl_reduce(ulong lo, ulong hi) {
+    ulong hi_lo = hi & GL_EPS;
+    ulong hi_hi = hi >> 32;
+    ulong t = lo - hi_hi;
+    if (lo < hi_hi) t -= GL_EPS;
+    ulong t1 = (hi_lo << 32) - hi_lo;
+    ulong r = t + t1;
+    if (r < t) r += GL_EPS;
+    if (r >= GL_P) r -= GL_P;
+    return r;
+}
+__device__ __forceinline__ ulong gl_mul(ulong a, ulong b) { return gl_reduce(a * b, __umul64hi(a, b)); }
+__device__ __forceinline__ ulong gl_add(ulong a, ulong b) {
+    ulong s = a + b;
+    if (s < a) s += GL_EPS;
+    else if (s >= GL_P) s -= GL_P;
+    return s;
+}
+__device__ __forceinline__ ulong gl_sub(ulong a, ulong b) {
+    ulong d = a - b;
+    if (a < b) d -= GL_EPS;
+    return d;
+}
+__device__ __forceinline__ ulong gl_neg_sc(ulong a) { return a == 0ULL ? 0ULL : (GL_P - a); }
+__device__ __forceinline__ ulong gl_mul7(ulong x) {
+    ulong x2 = gl_add(x, x);
+    ulong x4 = gl_add(x2, x2);
+    return gl_sub(gl_add(x4, x4), x);
+}
+struct fp2 { ulong c0; ulong c1; };
+__device__ __forceinline__ fp2 f2(ulong a, ulong b) { fp2 r; r.c0 = a; r.c1 = b; return r; }
+__device__ __forceinline__ fp2 f2_add(fp2 a, fp2 b) { return f2(gl_add(a.c0, b.c0), gl_add(a.c1, b.c1)); }
+__device__ __forceinline__ fp2 f2_sub(fp2 a, fp2 b) { return f2(gl_sub(a.c0, b.c0), gl_sub(a.c1, b.c1)); }
+__device__ __forceinline__ fp2 f2_neg(fp2 a) { return f2(gl_neg_sc(a.c0), gl_neg_sc(a.c1)); }
+__device__ __forceinline__ fp2 f2_mul(fp2 a, fp2 b) {
+    ulong ac = gl_mul(a.c0, b.c0), bd = gl_mul(a.c1, b.c1);
+    ulong cross = gl_mul(gl_add(a.c0, a.c1), gl_add(b.c0, b.c1));
+    return f2(gl_add(ac, gl_mul7(bd)), gl_sub(gl_sub(cross, ac), bd));
+}
+__device__ __forceinline__ fp2 f2_mulb(fp2 a, ulong b) { return f2(gl_mul(a.c0, b), gl_mul(a.c1, b)); }
+__device__ __forceinline__ fp2 f2_addb(fp2 a, ulong b) { return f2(gl_add(a.c0, b), a.c1); }
+__device__ __forceinline__ fp2 CF(const ulong* __restrict__ cf, uint i) { return f2(cf[2u * i], cf[2u * i + 1u]); }
+__device__ __forceinline__ ulong ln_base(const ulong* __restrict__ tabs, ulong lo, ulong hi, uint d, ulong dd) {
+    ulong l = tabs[lo];
+    if (d == 0u) return l;
+    ulong h = tabs[hi];
+    if (d == 1u) return h;
+    return gl_add(l, gl_mul(gl_sub(h, l), dd));
+}
+__device__ __forceinline__ fp2 ln_ext(const ulong* __restrict__ tabs, ulong lo, ulong hi, uint d, ulong dd) {
+    fp2 l = f2(tabs[lo], tabs[lo + 1ULL]);
+    if (d == 0u) return l;
+    fp2 h = f2(tabs[hi], tabs[hi + 1ULL]);
+    if (d == 1u) return h;
+    return f2_add(l, f2_mulb(f2_sub(h, l), dd));
+}
+"#;
+
+fn cuda_kernel_de(kernel_src: &str, degree: usize) -> usize {
+    let Some(at) = kernel_src.find("#define SC_DE ") else { return degree };
+    let digits: String = kernel_src[at + 14..].chars().take_while(|c| c.is_ascii_digit()).collect();
+    match digits.parse::<usize>() {
+        Ok(de) if de >= 1 && de < degree => de,
+        _ => degree,
+    }
+}
+
+fn cuda_kernel_m(kernel_src: &str) -> usize {
+    let Some(at) = kernel_src.find("#define SC_M ") else { return 0 };
+    kernel_src[at + 13..]
+        .chars()
+        .take_while(|c| c.is_ascii_digit())
+        .collect::<String>()
+        .parse()
+        .unwrap_or(0)
+}
+
+fn cuda_extrapolation_weights(de: usize, degree: usize) -> Vec<Vec<Fp>> {
+    (de + 1..=degree)
+        .map(|e| {
+            (0..=de)
+                .map(|i| {
+                    let (mut num, mut den) = (Fp::ONE, Fp::ONE);
+                    for m in 0..=de {
+                        if m != i {
+                            num = num.mul(Fp::from_i64(e as i64 - m as i64));
+                            den = den.mul(Fp::from_i64(i as i64 - m as i64));
+                        }
+                    }
+                    num.mul(den.inv())
+                })
+                .collect()
+        })
+        .collect()
+}
+
+fn cuda_extrapolate(sums: &mut [Fp2], de: usize) {
+    let degree = sums.len() - 1;
+    if de >= degree {
+        return;
+    }
+    for (j, w) in cuda_extrapolation_weights(de, degree).iter().enumerate() {
+        let mut acc = Fp2::ZERO;
+        for (i, wi) in w.iter().enumerate() {
+            acc = acc.add(sums[i].mul_base(*wi));
+        }
+        sums[de + 1 + j] = acc;
+    }
+}
+
+fn cuda_sc_threads(half: usize, per: usize, cap_log: u32) -> usize {
+    (half / per).clamp(1, 1 << cap_log)
+}
+
+/// Cached NVRTC-compiled CUDA slot module (`k_sc_round0`, `k_sc_round`, optional `k_sc_mat`).
+pub struct CudaCachedSlotPipes {
+    mod_name: &'static str,
+    k: usize,
+    degree: usize,
+    cf_len: usize,
+    de: usize,
+    m: usize,
+    base: Vec<bool>,
+}
+
+impl CudaCachedSlotPipes {
+    pub fn base(&self) -> &[bool] {
+        &self.base
+    }
+}
+
+static CUDA_SLOT_PIPE_CACHE: OnceLock<Mutex<std::collections::HashMap<Vec<u8>, Arc<CudaCachedSlotPipes>>>> =
+    OnceLock::new();
+static CUDA_SLOT_MOD_SEQ: AtomicU64 = AtomicU64::new(1);
+
+fn compile_cuda_slot_module(
+    dev: &Arc<CudaDevice>,
+    kernel_src: &str,
+    k: usize,
+    degree: usize,
+    cf_len: usize,
+    base: Vec<bool>,
+) -> Result<Arc<CudaCachedSlotPipes>, String> {
+    let de = cuda_kernel_de(kernel_src, degree);
+    let m = cuda_kernel_m(kernel_src);
+    let full_src = format!("#define SC_K {k}u\n#define SC_D {degree}u\n{CUDA_SC_PRELUDE}\n{kernel_src}");
+    let major = dev
+        .attribute(sys::CUdevice_attribute::CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MAJOR)
+        .unwrap_or(0);
+    let minor = dev
+        .attribute(sys::CUdevice_attribute::CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MINOR)
+        .unwrap_or(0);
+    let arch = arch_str((major, minor));
+    let ptx = match compile_ptx_with_opts(&full_src, CompileOptions { arch, ..Default::default() }) {
+        Ok(p) => p,
+        Err(e1) => {
+            if let Some(a) = arch {
+                eprintln!("[ZK60-GPU] WARNING: slot NVRTC rejected arch {a} ({e1}); falling back to generic PTX");
+            }
+            compile_ptx_with_opts(&full_src, CompileOptions::default())
+                .map_err(|e| format!("cuda slot NVRTC compile: {e}"))?
+        }
+    };
+    let seq = CUDA_SLOT_MOD_SEQ.fetch_add(1, Ordering::Relaxed);
+    let mod_name: &'static str = Box::leak(format!("hl_sc_{seq}").into_boxed_str());
+    let funcs: &[&str] = if m > 0 {
+        &["k_sc_round0", "k_sc_round", "k_sc_mat"]
+    } else {
+        &["k_sc_round0", "k_sc_round"]
+    };
+    dev.load_ptx(ptx, mod_name, funcs)
+        .map_err(|e| format!("cuda slot load_ptx ({mod_name}): {e}"))?;
+    Ok(Arc::new(CudaCachedSlotPipes {
+        mod_name,
+        k,
+        degree,
+        cf_len,
+        de,
+        m,
+        base,
+    }))
+}
+
+pub fn cuda_slot_pipes_get_or_compile(
+    topo_key: Vec<u8>,
+    k: usize,
+    degree: usize,
+    cf_len: usize,
+    build_src: impl FnOnce() -> (String, usize, Vec<bool>),
+) -> Result<Option<Arc<CudaCachedSlotPipes>>, String> {
+    let cache = CUDA_SLOT_PIPE_CACHE.get_or_init(|| Mutex::new(std::collections::HashMap::new()));
+    if let Some(hit) = cache.lock().unwrap().get(&topo_key).cloned() {
+        if hit.k == k && hit.degree == degree && hit.cf_len == cf_len {
+            return Ok(Some(hit));
+        }
+    }
+    let g_lock = gpu().ok_or_else(init_err)?;
+    let dev = g_lock.lock().unwrap().dev.clone();
+    let (src, src_cf_len, base) = build_src();
+    if src_cf_len != cf_len || base.len() != k {
+        return Err(format!("cuda slot cache metadata mismatch (cf {src_cf_len}!={cf_len}, base {}!={k})", base.len()));
+    }
+    let entry = compile_cuda_slot_module(&dev, &src, k, degree, cf_len, base)?;
+    cache.lock().unwrap().insert(topo_key, entry.clone());
+    Ok(Some(entry))
+}
+
+fn cuda_slot_pipes_for_src(
+    dev: &Arc<CudaDevice>,
+    kernel_src: &str,
+    k: usize,
+    degree: usize,
+    cf_len: usize,
+    base: &[bool],
+) -> Result<Arc<CudaCachedSlotPipes>, String> {
+    let mut key = Vec::with_capacity(kernel_src.len() + 24);
+    key.extend_from_slice(b"SRC:");
+    key.extend_from_slice(&(k as u64).to_le_bytes());
+    key.extend_from_slice(&(degree as u64).to_le_bytes());
+    key.extend_from_slice(kernel_src.as_bytes());
+    let cache = CUDA_SLOT_PIPE_CACHE.get_or_init(|| Mutex::new(std::collections::HashMap::new()));
+    if let Some(hit) = cache.lock().unwrap().get(&key).cloned() {
+        return Ok(hit);
+    }
+    let entry = compile_cuda_slot_module(dev, kernel_src, k, degree, cf_len, base.to_vec())?;
+    cache.lock().unwrap().insert(key, entry.clone());
+    Ok(entry)
+}
+
+// --- Resident committed rows for Stage 5 `k_sc_tab_plane` ---
+
+thread_local! {
+    static CUDA_RESIDENT: std::cell::RefCell<Vec<(u64, usize, usize, sys::CUdeviceptr)>> =
+        const { std::cell::RefCell::new(Vec::new()) };
+}
+
+struct CudaResidentRows<'a> {
+    ids: Vec<u64>,
+    _rows: std::marker::PhantomData<&'a [Fp]>,
+    _here: std::marker::PhantomData<*const ()>,
+}
+
+impl Drop for CudaResidentRows<'_> {
+    fn drop(&mut self) {
+        let _ = CUDA_RESIDENT.try_with(|r| r.borrow_mut().retain(|e| !self.ids.contains(&e.0)));
+    }
+}
+
+fn register_cuda_resident_rows<'a>(pairs: &[(&'a [Fp], sys::CUdeviceptr, usize)]) -> CudaResidentRows<'a> {
+    static NEXT: AtomicU64 = AtomicU64::new(1);
+    let mut ids = Vec::with_capacity(pairs.len());
+    CUDA_RESIDENT.with(|r| {
+        let mut r = r.borrow_mut();
+        for &(rows, dptr, dlen) in pairs {
+            if !rows.is_empty() && dlen >= rows.len() {
+                let id = NEXT.fetch_add(1, Ordering::Relaxed);
+                r.push((id, rows.as_ptr() as usize, rows.len(), dptr));
+                ids.push(id);
+            }
+        }
+    });
+    CudaResidentRows {
+        ids,
+        _rows: std::marker::PhantomData,
+        _here: std::marker::PhantomData,
+    }
+}
+
+fn lookup_cuda_resident(d: &[Fp]) -> Option<sys::CUdeviceptr> {
+    CUDA_RESIDENT.with(|r| {
+        r.borrow()
+            .iter()
+            .find(|e| e.1 == d.as_ptr() as usize && e.2 == d.len())
+            .map(|e| e.3)
+    })
+}
+
+struct CudaCompactSlotRows<'a> {
+    // Registration MUST drop before the device slices do (and ZeroDevU64 zeroes VRAM on drop).
+    _registration: CudaResidentRows<'a>,
+    _uploaded: [ZeroDevU64; 2],
+}
+
+impl DevCommit {
+    /// Register resident device rows of `DevCommit`s for Stage 5 `k_sc_tab_plane`.
+    pub fn resident_rows<'a>(pairs: &[(&'a [Fp], &'a DevCommit)]) -> impl Sized + 'a {
+        let data: Vec<_> = pairs
+            .iter()
+            .filter_map(|&(rows, dc)| {
+                let dlen = dc.data.get().len();
+                (dlen >= rows.len()).then_some((rows, *dc.data.get().device_ptr(), dlen))
+            })
+            .collect();
+        register_cuda_resident_rows(&data)
+    }
+}
+
+enum CudaTabJob {
+    Eq { t: usize, hi: Vec<Fp2>, lo: Vec<Fp2>, shift: u32, p: u32 },
+    Plane {
+        t: usize,
+        src: usize,
+        log: u32,
+        slices: Vec<(usize, Fp2)>,
+        used: u64,
+        xlo: u32,
+        inv_lo: Vec<u32>,
+        inv_hi: Vec<u32>,
+        zbits: Vec<u32>,
+        eqf: Vec<Fp2>,
+    },
+    PubGen {
+        t: usize,
+        kind: u32,
+        shift: u32,
+        rows_live: u32,
+        cols_live: u32,
+        row_stride: u32,
+        aux_a: u32,
+        aux_b: u32,
+        vals: Vec<u64>,
+    },
+}
+
+impl CudaTabJob {
+    fn table(&self) -> usize {
+        match self {
+            CudaTabJob::Eq { t, .. } | CudaTabJob::Plane { t, .. } | CudaTabJob::PubGen { t, .. } => *t,
+        }
+    }
+}
+
+/// CUDA device-resident sumcheck tables, mirroring `MetalTables`'s exact API.
+pub struct CudaTables {
+    dev: Arc<CudaDevice>,
+    k: usize,
+    cap: usize,
+    tabs: Pooled,
+    jobs: Vec<CudaTabJob>,
+    base_ok: Option<bool>,
+}
+
+impl CudaTables {
+    pub const PUB_GEN_BOX: u32 = 0;
+    pub const PUB_GEN_GROUP_COL: u32 = 1;
+    pub const PUB_GEN_CAUSAL: u32 = 2;
+    pub const PUB_GEN_REPEAT: u32 = 3;
+    pub const PUB_GEN_HEAD_Q: u32 = 4;
+    pub const PUB_GEN_HEAD_HT: u32 = 5;
+    pub const PUB_GEN_HEAD_S: u32 = 6;
+    pub const PUB_GEN_ROPE: u32 = 7;
+    pub const PUB_GEN_CONST_ONE: u32 = 8;
+
+    pub fn new(k: usize, cap: usize) -> Result<Self, String> {
+        check_sc_tab_alloc_fault()?;
+        if k == 0 || !cap.is_power_of_two() || cap < 2 {
+            return Err("cuda tables: invalid geometry".into());
+        }
+        let g_lock = gpu().ok_or_else(init_err)?;
+        let dev = g_lock.lock().unwrap().dev.clone();
+        let words = k
+            .checked_mul(cap)
+            .and_then(|v| v.checked_mul(2))
+            .ok_or_else(|| "cuda tables: word count overflow".to_string())?;
+        let tabs = Pooled::take(&dev, words)?;
+        Ok(Self {
+            dev,
+            k,
+            cap,
+            tabs,
+            jobs: Vec::new(),
+            base_ok: None,
+        })
+    }
+
+    pub fn pub_gen_available(&self) -> bool {
+        true
+    }
+
+    pub fn plan_eq(&mut self, t: usize, hi: Vec<Fp2>, lo: Vec<Fp2>, shift: usize, p: usize) {
+        self.jobs.push(CudaTabJob::Eq {
+            t,
+            hi,
+            lo,
+            shift: shift as u32,
+            p: p as u32,
+        });
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn plan_plane(
+        &mut self,
+        t: usize,
+        src: usize,
+        log: usize,
+        slices: Vec<(usize, Fp2)>,
+        used: usize,
+        xlo: usize,
+        inv_lo: Vec<u32>,
+        inv_hi: Vec<u32>,
+        zbits: Vec<u32>,
+        eqf: Vec<Fp2>,
+    ) {
+        self.jobs.push(CudaTabJob::Plane {
+            t,
+            src,
+            log: log as u32,
+            slices,
+            used: used as u64,
+            xlo: xlo as u32,
+            inv_lo,
+            inv_hi,
+            zbits,
+            eqf,
+        });
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn plan_pub_gen(
+        &mut self,
+        t: usize,
+        kind: u32,
+        shift: u32,
+        rows_live: u32,
+        cols_live: u32,
+        row_stride: u32,
+        aux_a: u32,
+        aux_b: u32,
+        vals: Vec<u64>,
+    ) {
+        self.jobs.push(CudaTabJob::PubGen {
+            t,
+            kind,
+            shift,
+            rows_live,
+            cols_live,
+            row_stride,
+            aux_a,
+            aux_b,
+            vals,
+        });
+    }
+
+    pub fn resident_compact_inputs<'a>(a: &'a [Fp], h: &'a [Fp]) -> Result<Option<impl Sized + 'a>, String> {
+        if !enabled() {
+            return Ok(None);
+        }
+        check_sc_tab_fault()?;
+        let g_lock = gpu().ok_or_else(init_err)?;
+        let dev = g_lock.lock().unwrap().dev.clone();
+        let d_a = ZeroDevU64::new(
+            &dev,
+            if a.is_empty() {
+                dev.htod_sync_copy(&[0u64; 1]).map_err(|e| format!("cuda compact A dummy: {e}"))?
+            } else {
+                dev.htod_sync_copy(as_u64s(a)).map_err(|e| format!("cuda compact A upload: {e}"))?
+            },
+        );
+        let d_h = ZeroDevU64::new(
+            &dev,
+            if h.is_empty() {
+                dev.htod_sync_copy(&[0u64; 1]).map_err(|e| format!("cuda compact H dummy: {e}"))?
+            } else {
+                dev.htod_sync_copy(as_u64s(h)).map_err(|e| format!("cuda compact H upload: {e}"))?
+            },
+        );
+        let pa = *d_a.slice().device_ptr();
+        let ph = *d_h.slice().device_ptr();
+        let reg = register_cuda_resident_rows(&[(a, pa, a.len()), (h, ph, h.len())]);
+        Ok(Some(CudaCompactSlotRows {
+            _registration: reg,
+            _uploaded: [d_a, d_h],
+        }))
+    }
+
+    pub fn build_planned(
+        &mut self,
+        data: [&[Fp]; 4],
+        base: &[bool],
+        defer: bool,
+        views: bool,
+        host_fill: impl FnOnce(Vec<(usize, &mut [Fp2])>),
+    ) -> Result<bool, String> {
+        Ok(self.build_planned_outcome(data, base, defer, views, host_fill)? == crate::gpu::DeviceTableOutcome::Built)
+    }
+
+    pub fn build_planned_outcome(
+        &mut self,
+        data: [&[Fp]; 4],
+        base: &[bool],
+        _defer: bool,
+        views: bool,
+        host_fill: impl FnOnce(Vec<(usize, &mut [Fp2])>),
+    ) -> Result<crate::gpu::DeviceTableOutcome, String> {
+        use crate::gpu::DeviceTableOutcome;
+        check_sc_tab_fault()?;
+        if base.len() != self.k {
+            return Err("cuda tables: base flags length mismatch".into());
+        }
+        if self.jobs.is_empty() {
+            return Ok(DeviceTableOutcome::NothingPlanned);
+        }
+        // Resolve every Plane job's data source (resident pointer or bounded on-demand upload).
+        let mut src_ptrs: [Option<sys::CUdeviceptr>; 4] = [None; 4];
+        let mut temp_uploads: Vec<ZeroDevU64> = Vec::new();
+        for job in &self.jobs {
+            if let CudaTabJob::Plane { src, log, slices, .. } = job {
+                let s = *src;
+                if s >= 4 {
+                    return Ok(DeviceTableOutcome::Declined);
+                }
+                let slice_span = 1usize.checked_shl(*log).ok_or_else(|| "cuda tables: plane log overflow".to_string())?;
+                if slices.iter().any(|&(off, _)| off.checked_add(slice_span).map_or(true, |e| e > data[s].len())) {
+                    return Ok(DeviceTableOutcome::Declined);
+                }
+                if src_ptrs[s].is_none() {
+                    if let Some(dptr) = lookup_cuda_resident(data[s]) {
+                        src_ptrs[s] = Some(dptr);
+                    } else if !views && data[s].len() > (1 << 22) {
+                        if crate::gpu::required() {
+                            return Err(format!(
+                                "cuda tables: non-resident plane source {s} ({} words) with HL_GPU_REQUIRED=1",
+                                data[s].len()
+                            ));
+                        }
+                        return Ok(DeviceTableOutcome::Declined);
+                    } else if data[s].is_empty() {
+                        return Ok(DeviceTableOutcome::Declined);
+                    } else {
+                        let up = self
+                            .dev
+                            .htod_sync_copy(as_u64s(data[s]))
+                            .map_err(|e| format!("cuda tables plane src upload: {e}"))?;
+                        src_ptrs[s] = Some(*up.device_ptr());
+                        temp_uploads.push(ZeroDevU64::new(&self.dev, up));
+                    }
+                }
+            }
+        }
+
+        // Build non-planned (host) tables inside a Drop guard (`ZeroHostFp2Vecs`) so secret host
+        // table words are zeroed on normal exit, upload error, OR panic unwind (N4).
+        let mut planned = vec![false; self.k];
+        for job in &self.jobs {
+            planned[job.table()] = true;
+        }
+        let host_indices: Vec<usize> = (0..self.k).filter(|&t| !planned[t]).collect();
+        let mut host_base_ok = true;
+        if !host_indices.is_empty() {
+            let mut host_vecs = ZeroHostFp2Vecs(host_indices.iter().map(|_| vec![Fp2::ZERO; self.cap]).collect());
+            {
+                let pairs: Vec<(usize, &mut [Fp2])> = host_indices
+                    .iter()
+                    .copied()
+                    .zip(host_vecs.0.iter_mut().map(|v| v.as_mut_slice()))
+                    .collect();
+                host_fill(pairs);
+            }
+            for (&t, hv) in host_indices.iter().zip(host_vecs.0.iter()) {
+                if base[t] && hv.iter().any(|v| !v.c1.is_zero()) {
+                    host_base_ok = false;
+                }
+                let words = ZeroHostU64(as_u64s_f2(hv));
+                let mut view = self.tabs.get_mut().slice_mut(t * self.cap * 2..(t + 1) * self.cap * 2);
+                self.dev
+                    .htod_sync_copy_into(&words.0, &mut view)
+                    .map_err(|e| format!("cuda tables host table upload: {e}"))?;
+            }
+        }
+
+        // Pack auxiliary buffers for all planned device jobs.
+        let mut aux32: Vec<u32> = Vec::new();
+        let mut aux64: Vec<u64> = Vec::new();
+        let mut plane_metas: Vec<u32> = Vec::new();
+        enum Dispatch {
+            Eq { out_off: u64, mask: u64, shift: u32, p_lo: u32, hi_off: u32, lo_off: u32, check: u32 },
+            Plane { out_off: u64, src_ptr: sys::CUdeviceptr, used: u64, meta_off: usize },
+            PubGen { out_off: u64, kind: u32, shift: u32, rows_live: u32, cols_live: u32, row_stride: u32, vals_off: u32, vals_len: u32, aux_a: u32, aux_b: u32 },
+        }
+        let mut dispatches = Vec::with_capacity(self.jobs.len());
+        let mut pub_gen_count = 0u64;
+        let mut pub_gen_kinds = [0u64; 9];
+        for job in std::mem::take(&mut self.jobs) {
+            match job {
+                CudaTabJob::Eq { t, hi, lo, shift, p } => {
+                    let hi_off = u32::try_from(aux64.len()).map_err(|_| "cuda tables: aux64 overflow")?;
+                    for v in &hi { aux64.push(v.c0.0); aux64.push(v.c1.0); }
+                    let lo_off = u32::try_from(aux64.len()).map_err(|_| "cuda tables: aux64 overflow")?;
+                    for v in &lo { aux64.push(v.c0.0); aux64.push(v.c1.0); }
+                    let p_lo = p / 2;
+                    let mask = if p == 64 { u64::MAX } else { (1u64 << p) - 1 };
+                    dispatches.push(Dispatch::Eq {
+                        out_off: (t * self.cap * 2) as u64,
+                        mask,
+                        shift,
+                        p_lo,
+                        hi_off,
+                        lo_off,
+                        check: u32::from(base[t]),
+                    });
+                }
+                CudaTabJob::Plane { t, src, slices, used, xlo, inv_lo, inv_hi, zbits, eqf, .. } => {
+                    let inv_lo_off = u32::try_from(aux32.len()).map_err(|_| "cuda tables: aux32 overflow")?;
+                    aux32.extend_from_slice(&inv_lo);
+                    let inv_hi_off = u32::try_from(aux32.len()).map_err(|_| "cuda tables: aux32 overflow")?;
+                    aux32.extend_from_slice(&inv_hi);
+                    let zb_off = u32::try_from(aux32.len()).map_err(|_| "cuda tables: aux32 overflow")?;
+                    aux32.extend_from_slice(&zbits);
+                    let sl_off = u32::try_from(aux64.len()).map_err(|_| "cuda tables: aux64 overflow")?;
+                    for &(off, c) in &slices {
+                        aux64.push(off as u64);
+                        aux64.push(c.c0.0);
+                        aux64.push(c.c1.0);
+                    }
+                    let eqf_off = u32::try_from(aux64.len()).map_err(|_| "cuda tables: aux64 overflow")?;
+                    for v in &eqf { aux64.push(v.c0.0); aux64.push(v.c1.0); }
+                    let one = u32::from(slices.len() == 1 && slices[0].1 == Fp2::ONE);
+                    let nz = if eqf.is_empty() { 0u32 } else { eqf.len() as u32 };
+                    let meta_off = plane_metas.len();
+                    plane_metas.extend_from_slice(&[
+                        xlo, nz, slices.len() as u32, one, inv_lo_off, inv_hi_off, zb_off, sl_off, eqf_off,
+                        u32::from(base[t]),
+                    ]);
+                    dispatches.push(Dispatch::Plane {
+                        out_off: (t * self.cap * 2) as u64,
+                        src_ptr: src_ptrs[src].unwrap(),
+                        used,
+                        meta_off,
+                    });
+                }
+                CudaTabJob::PubGen { t, kind, shift, rows_live, cols_live, row_stride, aux_a, aux_b, vals } => {
+                    let vals_off = u32::try_from(aux64.len()).map_err(|_| "cuda tables: aux64 overflow")?;
+                    let vals_len = u32::try_from(vals.len()).map_err(|_| "cuda tables: vals len overflow")?;
+                    aux64.extend_from_slice(&vals);
+                    pub_gen_count += 1;
+                    if let Some(slot) = pub_gen_kinds.get_mut(kind as usize) {
+                        *slot += 1;
+                    }
+                    dispatches.push(Dispatch::PubGen {
+                        out_off: (t * self.cap * 2) as u64,
+                        kind,
+                        shift,
+                        rows_live,
+                        cols_live,
+                        row_stride,
+                        vals_off,
+                        vals_len,
+                        aux_a,
+                        aux_b,
+                    });
+                }
+            }
+        }
+        if aux32.is_empty() { aux32.push(0); }
+        if aux64.is_empty() { aux64.push(0); }
+        if plane_metas.is_empty() { plane_metas.resize(10, 0); }
+
+        let d_aux32 = self.dev.htod_sync_copy(&aux32).map_err(|e| format!("cuda tables aux32 upload: {e}"))?;
+        let d_aux64 = self.dev.htod_sync_copy(&aux64).map_err(|e| format!("cuda tables aux64 upload: {e}"))?;
+        let d_meta = self.dev.htod_sync_copy(&plane_metas).map_err(|e| format!("cuda tables meta upload: {e}"))?;
+        let mut d_flag = unsafe { self.dev.alloc::<u32>(1) }.map_err(|e| format!("cuda tables flag alloc: {e}"))?;
+        self.dev.memset_zeros(&mut d_flag).map_err(|e| format!("cuda tables flag zero: {e}"))?;
+
+        let f_eq = self.dev.get_func(MODULE, "k_sc_tab_eq").ok_or("k_sc_tab_eq missing")?;
+        let f_plane = self.dev.get_func(MODULE, "k_sc_tab_plane").ok_or("k_sc_tab_plane missing")?;
+        let f_pub = self.dev.get_func(MODULE, "k_sc_tab_pub_gen").ok_or("k_sc_tab_pub_gen missing")?;
+
+        let cfg = LaunchConfig {
+            grid_dim: (self.cap.div_ceil(256) as u32, 1, 1),
+            block_dim: (256, 1, 1),
+            shared_mem_bytes: 0,
+        };
+        let n_dispatches = dispatches.len() as u64;
+        for d in dispatches {
+            match d {
+                Dispatch::Eq { out_off, mask, shift, p_lo, hi_off, lo_off, check } => {
+                    let sh_plo = (shift as u64) | ((p_lo as u64) << 32);
+                    let hi_lo = (hi_off as u64) | ((lo_off as u64) << 32);
+                    unsafe {
+                        f_eq.clone().launch(
+                            cfg,
+                            (self.tabs.get_mut(), &d_aux64, &mut d_flag, out_off, self.cap as u64, mask, sh_plo, hi_lo, check),
+                        )
+                    }
+                    .map_err(|e| format!("k_sc_tab_eq: {e}"))?;
+                }
+                Dispatch::Plane { out_off, src_ptr, used, meta_off } => {
+                    let mview = d_meta.slice(meta_off..meta_off + 10);
+                    unsafe {
+                        f_plane.clone().launch(
+                            cfg,
+                            (
+                                self.tabs.get_mut(),
+                                src_ptr,
+                                &d_aux32,
+                                &d_aux64,
+                                &mview,
+                                &mut d_flag,
+                                out_off,
+                                self.cap as u64,
+                                used,
+                                0u64,
+                            ),
+                        )
+                    }
+                    .map_err(|e| format!("k_sc_tab_plane: {e}"))?;
+                }
+                Dispatch::PubGen { out_off, kind, shift, rows_live, cols_live, row_stride, vals_off, vals_len, aux_a, aux_b } => {
+                    let ks = (kind as u64) | ((shift as u64) << 32);
+                    let rc = (rows_live as u64) | ((cols_live as u64) << 32);
+                    let sv = (row_stride as u64) | ((vals_off as u64) << 32);
+                    let va = (vals_len as u64) | ((aux_a as u64) << 32);
+                    unsafe {
+                        f_pub.clone().launch(cfg, (self.tabs.get_mut(), &d_aux64, out_off, self.cap as u64, ks, rc, sv, va, aux_b))
+                    }
+                    .map_err(|e| format!("k_sc_tab_pub_gen: {e}"))?;
+                }
+            }
+        }
+        self.dev.synchronize().map_err(|e| format!("cuda tables sync: {e}"))?;
+        drop(temp_uploads);
+        let flag = self.dev.dtoh_sync_copy(&d_flag).map_err(|e| format!("cuda tables flag read: {e}"))?;
+        self.base_ok = Some(host_base_ok && flag[0] == 0);
+        CUDA_SC_TABLES.fetch_add(n_dispatches, Ordering::Relaxed);
+        CUDA_SC_PUB_GENS.fetch_add(pub_gen_count, Ordering::Relaxed);
+        for (i, &c) in pub_gen_kinds.iter().enumerate() {
+            if c > 0 {
+                CUDA_SC_PUB_GENS_BY_KIND[i].fetch_add(c, Ordering::Relaxed);
+            }
+        }
+        Ok(DeviceTableOutcome::Built)
+    }
+
+    pub fn try_to_vecs(&self) -> Result<Vec<Vec<Fp2>>, String> {
+        check_sc_tab_download_fault()?;
+        let raw = ZeroHostU64(
+            self.dev
+                .dtoh_sync_copy(self.tabs.get())
+                .map_err(|e| format!("cuda tables download: {e}"))?,
+        );
+        Ok((0..self.k)
+            .map(|t| {
+                let base = t * self.cap * 2;
+                (0..self.cap)
+                    .map(|i| Fp2::new(Fp(raw.0[base + 2 * i]), Fp(raw.0[base + 2 * i + 1])))
+                    .collect()
+            })
+            .collect())
+    }
+
+    pub fn to_vecs(&self) -> Vec<Vec<Fp2>> {
+        self.try_to_vecs().expect("cuda tables download")
+    }
+}
+
+pub struct CudaRounds {
+    dev: Arc<CudaDevice>,
+    k: usize,
+    n_vars: usize,
+    degree: usize,
+    cap: usize,
+    len: usize,
+    tabs: Pooled,
+    coefs: CudaSlice<u64>,
+    part: ZeroDevU64,
+    xtabs: Option<Pooled>,
+    dummy_xtabs: CudaSlice<u64>,
+    pipes: Arc<CudaCachedSlotPipes>,
+    next: usize,
+    pending: Option<Vec<Fp2>>,
+    recover_one: bool,
+    unmasked_claim: Option<Fp2>,
+    cap_log: u32,
+    per: usize,
+    fold_r: Option<(usize, Fp2)>,
+    mat_pending: bool,
+}
+
+fn build_cuda_rounds(
+    dev: Arc<CudaDevice>,
+    tabs: Pooled,
+    k: usize,
+    cap: usize,
+    degree: usize,
+    coefs: &[Fp2],
+    pipes: Arc<CudaCachedSlotPipes>,
+) -> Result<CudaRounds, String> {
+    let mut cf_u64 = as_u64s_f2(coefs);
+    if cf_u64.is_empty() {
+        cf_u64.push(0);
+        cf_u64.push(0);
+    }
+    let d_coefs = dev.htod_sync_copy(&cf_u64).map_err(|e| format!("cuda sc coefs upload: {e}"))?;
+    let cap_log: u32 = std::env::var("HL_CUDA_SC_THREADS")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(17)
+        .clamp(8, 22);
+    let per: usize = std::env::var("HL_CUDA_SC_PER")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(1)
+        .max(1);
+    let t0n = cuda_sc_threads(cap / 2, per, cap_log);
+    let n_sg = t0n.div_ceil(32);
+    let part = ZeroDevU64::new(
+        &dev,
+        unsafe { dev.alloc::<u64>(n_sg * (degree + 1) * 2) }
+            .map_err(|e| format!("cuda sc part alloc: {e}"))?,
+    );
+    let xtabs = if pipes.m > 0 {
+        Some(Pooled::take(&dev, pipes.m * cap * 2)?)
+    } else {
+        None
+    };
+    let dummy_xtabs = dev.htod_sync_copy(&[0u64; 2]).map_err(|e| format!("cuda sc dummy upload: {e}"))?;
+    let mat_pending = pipes.m > 0;
+    CUDA_SC_SLOTS.fetch_add(1, Ordering::Relaxed);
+    Ok(CudaRounds {
+        dev,
+        k,
+        n_vars: cap.trailing_zeros() as usize,
+        degree,
+        cap,
+        len: cap,
+        tabs,
+        coefs: d_coefs,
+        part,
+        xtabs,
+        dummy_xtabs,
+        pipes,
+        next: 0,
+        pending: None,
+        recover_one: false,
+        unmasked_claim: None,
+        cap_log,
+        per,
+        fold_r: None,
+        mat_pending,
+    })
+}
+
+pub fn cuda_rounds(
+    kernel_src: &str,
+    tables: &[Vec<Fp2>],
+    degree: usize,
+    coefs: &[Fp2],
+    base: &[bool],
+) -> Result<Option<CudaRounds>, String> {
+    check_sc_round_fault()?;
+    if tables.is_empty() || degree == 0 {
+        return Err("cuda sumcheck: no tables or degree 0".into());
+    }
+    let cap = tables[0].len();
+    if !cap.is_power_of_two() || cap < 2 || tables.iter().any(|t| t.len() != cap) {
+        return Err("cuda sumcheck: table lengths".into());
+    }
+    let k = tables.len();
+    if base.len() != k {
+        return Err("cuda sumcheck: base flags".into());
+    }
+    let mut flat = ZeroHostU64(vec![0u64; k * cap * 2]);
+    let typed_ok: bool = flat
+        .0
+        .par_chunks_mut(cap * 2)
+        .zip(tables.par_iter())
+        .zip(base.par_iter())
+        .map(|((d, t), &b)| {
+            let mut ok = true;
+            for (pair, v) in d.chunks_exact_mut(2).zip(t.iter()) {
+                pair[0] = v.c0.0;
+                pair[1] = v.c1.0;
+                ok &= !b || v.c1.0 == 0;
+            }
+            ok
+        })
+        .reduce(|| true, |a, b| a && b);
+    if !typed_ok {
+        return Ok(None);
+    }
+    let g_lock = gpu().ok_or_else(init_err)?;
+    let dev = g_lock.lock().unwrap().dev.clone();
+    let pipes = cuda_slot_pipes_for_src(&dev, kernel_src, k, degree, coefs.len(), base)?;
+    let mut tabs = Pooled::take(&dev, flat.0.len())?;
+    dev.htod_sync_copy_into(&flat.0, tabs.get_mut())
+        .map_err(|e| format!("cuda sumcheck tables upload: {e}"))?;
+    Ok(Some(build_cuda_rounds(dev, tabs, k, cap, degree, coefs, pipes)?))
+}
+
+pub fn cuda_rounds_cached(
+    cached: &Arc<CudaCachedSlotPipes>,
+    _label: String,
+    tables: &[Vec<Fp2>],
+    degree: usize,
+    coefs: &[Fp2],
+) -> Result<Option<CudaRounds>, String> {
+    check_sc_round_fault()?;
+    if tables.is_empty() || degree == 0 {
+        return Err("cuda sumcheck: no tables or degree 0".into());
+    }
+    let cap = tables[0].len();
+    if !cap.is_power_of_two() || cap < 2 || tables.iter().any(|t| t.len() != cap) {
+        return Err("cuda sumcheck: table lengths".into());
+    }
+    let k = tables.len();
+    if cached.k != k || cached.degree != degree || cached.base.len() != k || cached.cf_len != coefs.len() {
+        return Err("cuda sumcheck: cached pipeline metadata mismatch".into());
+    }
+    let mut flat = ZeroHostU64(vec![0u64; k * cap * 2]);
+    let typed_ok: bool = flat
+        .0
+        .par_chunks_mut(cap * 2)
+        .zip(tables.par_iter())
+        .zip(cached.base.par_iter())
+        .map(|((d, t), &b)| {
+            let mut ok = true;
+            for (pair, v) in d.chunks_exact_mut(2).zip(t.iter()) {
+                pair[0] = v.c0.0;
+                pair[1] = v.c1.0;
+                ok &= !b || v.c1.0 == 0;
+            }
+            ok
+        })
+        .reduce(|| true, |a, b| a && b);
+    if !typed_ok {
+        return Ok(None);
+    }
+    let g_lock = gpu().ok_or_else(init_err)?;
+    let dev = g_lock.lock().unwrap().dev.clone();
+    let mut tabs = Pooled::take(&dev, flat.0.len())?;
+    dev.htod_sync_copy_into(&flat.0, tabs.get_mut())
+        .map_err(|e| format!("cuda sumcheck tables upload: {e}"))?;
+    Ok(Some(build_cuda_rounds(dev, tabs, k, cap, degree, coefs, cached.clone())?))
+}
+
+pub fn cuda_rounds_owned(
+    kernel_src: &str,
+    t: CudaTables,
+    degree: usize,
+    coefs: &[Fp2],
+    base: &[bool],
+) -> Result<CudaRounds, (Option<CudaTables>, Option<String>)> {
+    if let Err(e) = check_sc_round_fault() {
+        return Err((Some(t), Some(e)));
+    }
+    if base.len() != t.k {
+        return Err((Some(t), Some("cuda sumcheck: base flags length mismatch".into())));
+    }
+    // [CUDA-AUDIT R1/N5] Always refuse unbuilt `CudaTables` (`base_ok == None`), even when
+    // every `base` flag is false, so uninitialized `t.tabs` can never enter sumcheck.
+    if t.base_ok.is_none() {
+        return Err((
+            Some(t),
+            Some("cuda sumcheck: CudaTables::build_planned was not run (base_ok unset)".into()),
+        ));
+    }
+    if t.base_ok == Some(false) {
+        return Err((Some(t), None));
+    }
+    let dev = t.dev.clone();
+    let pipes = match cuda_slot_pipes_for_src(&dev, kernel_src, t.k, degree, coefs.len(), base) {
+        Ok(p) => p,
+        Err(e) => return Err((Some(t), Some(e))),
+    };
+    let (k, cap, tabs) = (t.k, t.cap, t.tabs);
+    build_cuda_rounds(dev, tabs, k, cap, degree, coefs, pipes).map_err(|e| (None, Some(e)))
+}
+
+pub fn cuda_rounds_owned_cached(
+    cached: &Arc<CudaCachedSlotPipes>,
+    _label: String,
+    t: CudaTables,
+    degree: usize,
+    coefs: &[Fp2],
+) -> Result<CudaRounds, (Option<CudaTables>, Option<String>)> {
+    if let Err(e) = check_sc_round_fault() {
+        return Err((Some(t), Some(e)));
+    }
+    if cached.k != t.k || cached.degree != degree || cached.base.len() != t.k || cached.cf_len != coefs.len() {
+        return Err((Some(t), Some("cuda sumcheck: cached pipeline metadata mismatch".into())));
+    }
+    // [CUDA-AUDIT R1/N5] Always refuse unbuilt `CudaTables` (`base_ok == None`), even when
+    // every `base` flag is false, so uninitialized `t.tabs` can never enter sumcheck.
+    if t.base_ok.is_none() {
+        return Err((
+            Some(t),
+            Some("cuda sumcheck: CudaTables::build_planned was not run (base_ok unset)".into()),
+        ));
+    }
+    if t.base_ok == Some(false) {
+        return Err((Some(t), None));
+    }
+    let (dev, k, cap, tabs) = (t.dev, t.k, t.cap, t.tabs);
+    build_cuda_rounds(dev, tabs, k, cap, degree, coefs, cached.clone()).map_err(|e| (None, Some(e)))
+}
+
+impl Drop for CudaRounds {
+    fn drop(&mut self) {
+        if let Some(p) = self.pending.as_mut() {
+            zeroize_fp2_slice(p);
+        }
+    }
+}
+
+impl CudaRounds {
+    pub fn recover_one(mut self, initial_unmasked_claim: Option<Fp2>) -> Self {
+        assert!(self.degree >= 1, "claim recovery requires degree >= 1");
+        self.recover_one = true;
+        self.unmasked_claim = initial_unmasked_claim;
+        self
+    }
+
+    pub fn with_host_tail(self, poly: &(dyn Fn(&[Fp2]) -> Fp2 + Sync)) -> CudaTailedRounds<'_> {
+        #[cfg(test)]
+        let tl = SC_HOST_TAIL_OVERRIDE.with(|c| c.get());
+        #[cfg(not(test))]
+        let tl: Option<bool> = None;
+        let on = tl.unwrap_or_else(|| {
+            std::env::var("HL_CUDA_HOST_TAIL")
+                .or_else(|_| std::env::var("HL_METAL_HOST_TAIL"))
+                .map(|v| v != "0")
+                .unwrap_or(true)
+        });
+        let (degree, n_vars) = (self.degree, self.n_vars);
+        CudaTailedRounds {
+            dev: Some(self),
+            host: Vec::new(),
+            poly,
+            on,
+            degree,
+            n_vars,
+            next: 0,
+            pending: None,
+            recover_one: false,
+            unmasked_claim: None,
+            host_rounds: 0,
+            cached_finals: None,
+        }
+    }
+
+    fn launch_fold(&mut self, half: usize, r: Fp2, fold_xtabs: bool) -> Result<(), String> {
+        let f = self.dev.get_func(MODULE, "k_sc_fold_tables").ok_or("k_sc_fold_tables missing")?;
+        let cfg = LaunchConfig {
+            grid_dim: (half.div_ceil(256) as u32, self.k as u32, 1),
+            block_dim: (256, 1, 1),
+            shared_mem_bytes: 0,
+        };
+        unsafe {
+            f.clone().launch(cfg, (self.tabs.get_mut(), half as u64, self.cap as u64, self.k as u32, r.c0.0, r.c1.0))
+        }
+        .map_err(|e| format!("k_sc_fold_tables: {e}"))?;
+        if fold_xtabs {
+            if let Some(xt) = self.xtabs.as_mut() {
+                let cfg_x = LaunchConfig {
+                    grid_dim: (half.div_ceil(256) as u32, self.pipes.m as u32, 1),
+                    block_dim: (256, 1, 1),
+                    shared_mem_bytes: 0,
+                };
+                unsafe {
+                    f.launch(cfg_x, (xt.get_mut(), half as u64, self.cap as u64, self.pipes.m as u32, r.c0.0, r.c1.0))
+                }
+                .map_err(|e| format!("k_sc_fold_tables (xtabs): {e}"))?;
+            }
+        }
+        Ok(())
+    }
+
+    fn try_round(&mut self, j: usize) -> Result<Vec<Fp2>, String> {
+        check_sc_round_fault()?;
+        check_sc_round_n_fault(j)?;
+        if j != self.next || j >= self.n_vars || self.pending.is_some() {
+            return Err(format!("cuda sumcheck: round order mismatch (got {j}, expected {})", self.next));
+        }
+        if let Some((fh, r)) = self.fold_r.take() {
+            self.launch_fold(fh, r, true)?;
+        }
+        if std::mem::replace(&mut self.mat_pending, false) {
+            if let Some(xt) = self.xtabs.as_mut() {
+                let f_mat = self
+                    .dev
+                    .get_func(self.pipes.mod_name, "k_sc_mat")
+                    .ok_or("k_sc_mat missing")?;
+                let cfg_m = LaunchConfig {
+                    grid_dim: (self.cap.div_ceil(256) as u32, 1, 1),
+                    block_dim: (256, 1, 1),
+                    shared_mem_bytes: 0,
+                };
+                unsafe { f_mat.launch(cfg_m, (self.tabs.get(), xt.get_mut(), &self.coefs, self.cap as u64)) }
+                    .map_err(|e| format!("k_sc_mat: {e}"))?;
+            }
+        }
+        let half = self.len / 2;
+        let claim = if self.recover_one { self.unmasked_claim } else { None };
+        let eval_one = claim.is_none();
+        let nthreads = cuda_sc_threads(half, self.per, self.cap_log);
+        let n_sg = nthreads.div_ceil(32);
+        let de = self.pipes.de;
+        let np = if eval_one { de + 1 } else { de };
+        let total_threads = n_sg * 32 * np;
+        let fname = if j == 0 { "k_sc_round0" } else { "k_sc_round" };
+        let f = self
+            .dev
+            .get_func(self.pipes.mod_name, fname)
+            .ok_or_else(|| format!("{fname} missing in {}", self.pipes.mod_name))?;
+        let cfg = LaunchConfig {
+            grid_dim: (total_threads.div_ceil(256) as u32, 1, 1),
+            block_dim: (256, 1, 1),
+            shared_mem_bytes: 0,
+        };
+        let xtabs_ref: &CudaSlice<u64> = self
+            .xtabs
+            .as_ref()
+            .map(|p| p.get())
+            .unwrap_or(&self.dummy_xtabs);
+        unsafe {
+            f.launch(
+                cfg,
+                (
+                    self.tabs.get(),
+                    self.part.slice_mut(),
+                    &self.coefs,
+                    half as u64,
+                    self.cap as u64,
+                    u32::from(eval_one),
+                    nthreads as u32,
+                    xtabs_ref,
+                ),
+            )
+        }
+        .map_err(|e| format!("{fname}: {e}"))?;
+
+        let d1 = self.degree + 1;
+        let need_u64 = n_sg * d1 * 2;
+        let p = ZeroHostU64(
+            self.dev
+                .dtoh_sync_copy(&self.part.slice().slice(0..need_u64))
+                .map_err(|e| format!("cuda sumcheck partials download: {e}"))?,
+        );
+        let mut sums = vec![Fp2::ZERO; d1];
+        for (d, s) in sums.iter_mut().enumerate() {
+            if (d != 1 || eval_one) && d <= de {
+                let base = d * n_sg * 2;
+                let mut a = Fp2::ZERO;
+                for g in 0..n_sg {
+                    a = a.add(Fp2::new(Fp(p.0[base + 2 * g]), Fp(p.0[base + 2 * g + 1])));
+                }
+                *s = a;
+            }
+        }
+        if let Some(claim) = claim {
+            sums[1] = claim.sub(sums[0]);
+        }
+        cuda_extrapolate(&mut sums, de);
+        self.pending = Some(sums.clone());
+        CUDA_SC_ROUNDS.fetch_add(1, Ordering::Relaxed);
+        Ok(sums)
+    }
+
+    fn try_fold(&mut self, r: Fp2) -> Result<(), String> {
+        let sums = self.pending.take().ok_or_else(|| "cuda sumcheck: fold needs a round".to_string())?;
+        if self.recover_one {
+            self.unmasked_claim = Some(zkp_core::mle::interpolate_eval(&sums, r));
+        }
+        let half = self.len / 2;
+        if self.next + 1 < self.n_vars {
+            self.fold_r = Some((half, r));
+        } else {
+            self.launch_fold(half, r, false)?;
+            self.dev.synchronize().map_err(|e| format!("cuda sc final fold sync: {e}"))?;
+        }
+        self.len = half;
+        self.next += 1;
+        Ok(())
+    }
+
+    fn finals_inner(&self) -> Result<Vec<Fp2>, String> {
+        if self.next != self.n_vars || self.pending.is_some() || self.fold_r.is_some() {
+            return Err("cuda sumcheck: finals called before all folds completed".into());
+        }
+        let mut out = Vec::with_capacity(self.k);
+        for t in 0..self.k {
+            let off = t * self.cap * 2;
+            let pair = self
+                .dev
+                .dtoh_sync_copy(&self.tabs.get().slice(off..off + 2))
+                .map_err(|e| format!("cuda sc final read: {e}"))?;
+            out.push(Fp2::new(Fp(pair[0]), Fp(pair[1])));
+        }
+        Ok(out)
+    }
+
+    pub fn final_tables(&self) -> Vec<Vec<Fp2>> {
+        self.finals_inner()
+            .expect("cuda sumcheck final tables")
+            .into_iter()
+            .map(|v| vec![v])
+            .collect()
+    }
+
+    fn try_into_host(mut self) -> Result<(Vec<Vec<Fp2>>, bool, Option<Fp2>), String> {
+        if let Some((fh, r)) = self.fold_r.take() {
+            self.launch_fold(fh, r, false)?;
+            self.dev.synchronize().map_err(|e| format!("cuda sc fold-to-host sync: {e}"))?;
+        }
+        let mut tables = Vec::with_capacity(self.k);
+        for t in 0..self.k {
+            let off = t * self.cap * 2;
+            let raw = ZeroHostU64(
+                self.dev
+                    .dtoh_sync_copy(&self.tabs.get().slice(off..off + self.len * 2))
+                    .map_err(|e| format!("cuda sc tail download: {e}"))?,
+            );
+            tables.push(
+                raw.0
+                    .chunks_exact(2)
+                    .map(|c| Fp2::new(Fp(c[0]), Fp(c[1])))
+                    .collect(),
+            );
+        }
+        Ok((tables, self.recover_one, self.unmasked_claim))
+    }
+}
+
+pub struct CudaTailedRounds<'p> {
+    dev: Option<CudaRounds>,
+    host: Vec<Vec<Fp2>>,
+    poly: &'p (dyn Fn(&[Fp2]) -> Fp2 + Sync),
+    on: bool,
+    degree: usize,
+    n_vars: usize,
+    next: usize,
+    pending: Option<Vec<Fp2>>,
+    recover_one: bool,
+    unmasked_claim: Option<Fp2>,
+    host_rounds: usize,
+    cached_finals: Option<Vec<Fp2>>,
+}
+
+impl Drop for CudaTailedRounds<'_> {
+    fn drop(&mut self) {
+        zeroize_fp2_vecs(&mut self.host);
+        if let Some(p) = self.pending.as_mut() {
+            zeroize_fp2_slice(p);
+        }
+    }
+}
+
+impl CudaTailedRounds<'_> {
+    pub fn final_tables(&self) -> Vec<Vec<Fp2>> {
+        if let Some(f) = &self.cached_finals {
+            return f.iter().map(|&v| vec![v]).collect();
+        }
+        match &self.dev {
+            Some(d) => d.final_tables(),
+            None => self.host.iter().map(|t| vec![t[0]]).collect(),
+        }
+    }
+
+    fn host_round(&mut self) -> Vec<Fp2> {
+        let k = self.host.len();
+        let half = self.host[0].len() / 2;
+        let claim = if self.recover_one { self.unmasked_claim } else { None };
+        let eval_one = claim.is_none();
+        let mut acc = vec![Fp2::ZERO; self.degree + 1];
+        let (mut cur, mut dif) = (vec![Fp2::ZERO; k], vec![Fp2::ZERO; k]);
+        for i in 0..half {
+            for (t, tb) in self.host.iter().enumerate() {
+                cur[t] = tb[i];
+                dif[t] = tb[i + half].sub(tb[i]);
+            }
+            acc[0] = acc[0].add((self.poly)(&cur));
+            for d in 1..=self.degree {
+                for t in 0..k {
+                    cur[t] = cur[t].add(dif[t]);
+                }
+                if d != 1 || eval_one {
+                    acc[d] = acc[d].add((self.poly)(&cur));
+                }
+            }
+        }
+        if let Some(claim) = claim {
+            acc[1] = claim.sub(acc[0]);
+        }
+        self.pending = Some(acc.clone());
+        self.host_rounds += 1;
+        acc
+    }
+
+    fn try_round(&mut self, j: usize) -> Result<Vec<Fp2>, String> {
+        if j != self.next {
+            return Err(format!("cuda sumcheck: round order mismatch (got {j}, expected {})", self.next));
+        }
+        if let Some(d) = self.dev.as_mut() {
+            let half = d.len / 2;
+            // Switch to host tail once remaining pairs are tiny (<= 256) and at least one GPU round ran.
+            if !self.on || j == 0 || half > 256 {
+                return d.try_round(j);
+            }
+            let dev = self.dev.take().ok_or_else(|| "cuda sumcheck: missing device evaluator".to_string())?;
+            let (tables, recover_one, unmasked_claim) = dev.try_into_host()?;
+            self.host = tables;
+            self.recover_one = recover_one;
+            self.unmasked_claim = unmasked_claim;
+        }
+        if self.pending.is_some() {
+            return Err("cuda sumcheck: round needs preceding fold".into());
+        }
+        Ok(self.host_round())
+    }
+
+    fn try_fold(&mut self, r: Fp2) -> Result<(), String> {
+        match self.dev.as_mut() {
+            Some(d) => d.try_fold(r)?,
+            None => {
+                let sums = self.pending.take().ok_or_else(|| "cuda sumcheck: fold needs a round".to_string())?;
+                if self.recover_one {
+                    self.unmasked_claim = Some(zkp_core::mle::interpolate_eval(&sums, r));
+                }
+                let half = self.host[0].len() / 2;
+                for tb in self.host.iter_mut() {
+                    let (lo, hi) = tb.split_at_mut(half);
+                    for (a, b) in lo.iter_mut().zip(hi.iter()) {
+                        *a = a.add(r.mul(b.sub(*a)));
+                    }
+                    tb.truncate(half);
+                }
+            }
+        }
+        self.next += 1;
+        Ok(())
+    }
+
+    fn try_finals(&self) -> Result<Vec<Fp2>, String> {
+        if self.next != self.n_vars {
+            return Err(format!("cuda sumcheck: finals need all folds (got {}, expected {})", self.next, self.n_vars));
+        }
+        match &self.dev {
+            Some(d) => d.finals_inner(),
+            None => {
+                if self.pending.is_some() {
+                    return Err("cuda sumcheck: pending round at host finals".into());
+                }
+                Ok(self.host.iter().map(|t| t[0]).collect())
+            }
+        }
+    }
+
+    pub fn try_masked_prove(
+        &mut self,
+        mask: &zkp_core::sumcheck::CfsMask,
+        c: Fp2,
+        tr: &mut Transcript,
+    ) -> Result<(Vec<Vec<Fp2>>, Vec<Fp2>, Vec<Fp2>), String> {
+        assert!(!c.is_zero(), "zero mask challenge: abandon proof attempt");
+        assert_eq!(self.degree, mask.degree, "masked evaluator degree mismatch");
+        assert!(self.n_vars <= mask.n_vars, "masked evaluator variable count");
+        tr.set_masker(Box::new(zkp_core::sumcheck::CfsMasker {
+            mask: mask.clone(),
+            c,
+            challenges: Vec::new(),
+        }));
+        let run: Result<(Vec<Fp2>, Vec<Fp2>), String> = (|| {
+            let mut challenges = Vec::with_capacity(self.n_vars);
+            for j in 0..self.n_vars {
+                let sums = self.try_round(j)?;
+                if sums.len() != self.degree + 1 {
+                    return Err(format!("cuda sumcheck: round length mismatch ({} != {})", sums.len(), self.degree + 1));
+                }
+                tr.absorb_fp2(b"sc-round", &sums);
+                let r = tr.challenge_fp2();
+                self.try_fold(r)?;
+                challenges.push(r);
+            }
+            let finals = self.try_finals()?;
+            Ok((challenges, finals))
+        })();
+        let (_, masked) = tr.take_masker();
+        let (challenges, finals) = run?;
+        self.cached_finals = Some(finals.clone());
+        Ok((masked, challenges, finals))
+    }
+}
+
+#[cfg(test)]
+mod neon51_stage5_cuda_tests {
+    use super::*;
+
+    #[test]
+    fn host_zeroize_guards_clear_memory_on_drop() {
+        // Pure-CPU check for F5 / R3 / N4 host zeroization helpers AND their Drop impls:
+        // each Drop impl increments its test-only cleared-word counter ONLY AFTER verifying
+        // every word in the owned buffer is zero, so emptying Drop or removing zeroize fails!
+        let mut raw64 = vec![0xA5A5_5A5A_1234_5678u64; 128];
+        zeroize_u64_slice(&mut raw64);
+        assert!(raw64.iter().all(|&w| w == 0u64), "zeroize_u64_slice must clear all u64 words");
+        let u64_before = ZERO_HOST_U64_CLEARED_WORDS.load(Ordering::Relaxed);
+        let z64 = ZeroHostU64(vec![0xDEAD_BEEF_CAFE_BABEu64; 16]);
+        drop(z64);
+        assert_eq!(
+            ZERO_HOST_U64_CLEARED_WORDS.load(Ordering::Relaxed) - u64_before,
+            16,
+            "R3 VIOLATION: ZeroHostU64::drop must zeroize all 16 words on drop"
+        );
+
+        let mut raw32 = vec![0xCAFE_BABEu32; 64];
+        zeroize_u32_slice(&mut raw32);
+        assert!(raw32.iter().all(|&w| w == 0u32), "zeroize_u32_slice must clear all u32 words");
+        let u32_before = ZERO_HOST_U32_CLEARED_WORDS.load(Ordering::Relaxed);
+        let z32 = ZeroHostU32(vec![0x1234_5678u32; 16]);
+        drop(z32);
+        assert_eq!(
+            ZERO_HOST_U32_CLEARED_WORDS.load(Ordering::Relaxed) - u32_before,
+            16,
+            "R3 VIOLATION: ZeroHostU32::drop must zeroize all 16 words on drop"
+        );
+
+        let mut fp2v = vec![vec![Fp2::new(Fp(123), Fp(456)); 32]];
+        zeroize_fp2_vecs(&mut fp2v);
+        assert!(fp2v[0].iter().all(|v| v.c0.0 == 0 && v.c1.0 == 0));
+        // N4: ZeroHostFp2Vecs must zeroize on normal drop AND on panic unwind!
+        let fp2_before = ZERO_HOST_FP2_CLEARED_ELEMS.load(Ordering::Relaxed);
+        let pan = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let _zfp2 = ZeroHostFp2Vecs(vec![vec![Fp2::new(Fp(777), Fp(888)); 24]]);
+            panic!("simulated panic in host_fill");
+        }));
+        assert!(pan.is_err());
+        assert_eq!(
+            ZERO_HOST_FP2_CLEARED_ELEMS.load(Ordering::Relaxed) - fp2_before,
+            24,
+            "N4 VIOLATION: ZeroHostFp2Vecs::drop must zeroize all 24 Fp2 elements on panic unwind"
+        );
+    }
+
+    const F7_DUMMY_SLOT_KERNEL: &str = r#"
+#define SC_DE 2u
+#define SC_M 0u
+__device__ __forceinline__ fp2 eval_poly(const fp2* t, const fp2* cf) { (void)cf; return f2_mul(t[0], t[1]); }
+extern "C" __global__ void k_sc_round0(const ulong* tabs, ulong* part, const ulong* cf, ulong half, ulong cap, uint eval_one, uint nthreads, const ulong* xtabs) {}
+extern "C" __global__ void k_sc_round(const ulong* tabs, ulong* part, const ulong* cf, ulong half, ulong cap, uint eval_one, uint nthreads, const ulong* xtabs) {}
+"#;
+
+    /// CPU-only NVRTC compile check (runs with `HL_GPU=0`, no GPU required):
+    /// compiles both `kernels.cu` and every inline CUDA kernel text used by tests
+    /// so syntax/type errors in CUDA sources fail without needing a card.
+    #[test]
+    fn nvrtc_compiles_all_static_and_test_kernels() {
+        let ptx_main = compile_ptx_with_opts(KSRC, CompileOptions::default())
+            .expect("NVRTC must compile kernels.cu on CPU");
+        assert!(!ptx_main.to_src().is_empty(), "kernels.cu PTX must be non-empty");
+        let f7_full = format!("#define SC_K 2u\n#define SC_D 2u\n{CUDA_SC_PRELUDE}\n{F7_DUMMY_SLOT_KERNEL}");
+        let ptx_f7 = compile_ptx_with_opts(&f7_full, CompileOptions::default())
+            .expect("NVRTC must compile F7_DUMMY_SLOT_KERNEL on CPU");
+        assert!(!ptx_f7.to_src().is_empty(), "F7_DUMMY_SLOT_KERNEL PTX must be non-empty");
+    }
+
+    #[test]
+    fn stage5_sumcheck_and_tables_real_3b_parity_counter_and_faults() {
+        assert!(enabled(), "run with HL_GPU=1 on a CUDA machine");
+        // [CUDA-AUDIT F7 & R1] Direct unit check: cached pipeline cf_len mismatch and unbuilt
+        // CudaTables (`base_ok == None`) must return an explicit error with text (`Some(msg)`),
+        // counting as a decline and failing closed under `HL_GPU_REQUIRED=1`!
+        {
+            use crate::gpu::{LocalDeclinesGuard, RequiredGuard};
+            let cached = cuda_slot_pipes_get_or_compile(
+                b"f7-test-topo".to_vec(),
+                2,
+                2,
+                1,
+                || (F7_DUMMY_SLOT_KERNEL.to_string(), 1, vec![true, true]),
+            )
+            .expect("compile F7 dummy pipe")
+            .expect("pipe present");
+            // Short coefs (len=0 < cf_len=1) must return Err on cuda_rounds_cached!
+            let tabs = vec![vec![Fp2::ONE; 4], vec![Fp2::ONE; 4]];
+            assert!(
+                cuda_rounds_cached(&cached, "f7".into(), &tabs, 2, &[]).is_err(),
+                "F7: cuda_rounds_cached must reject cf_len mismatch"
+            );
+            // [R1] Unbuilt CudaTables (`base_ok == None`) must return Err((Some(_), Some(msg)))
+            // on BOTH cuda_rounds_owned_cached AND cuda_rounds_owned so argument.rs declines & fails closed!
+            let ct1 = CudaTables::new(2, 4).expect("CudaTables::new");
+            let r1 = cuda_rounds_owned_cached(&cached, "f7".into(), ct1, 2, &[Fp2::ONE]);
+            let err_msg = match r1 {
+                Err((Some(_), Some(msg))) => msg,
+                _ => panic!("R1: unbuilt CudaTables (base_ok=None) must return Err((Some(_), Some(msg)))"),
+            };
+            assert!(err_msg.contains("base_ok"), "R1: unexpected message: {err_msg}");
+            {
+                let _req = RequiredGuard::set(Some(false));
+                let _loc = LocalDeclinesGuard::enter();
+                crate::gpu::declined("[ZK60-GPU] slot sumcheck", &err_msg);
+                assert_eq!(crate::gpu::declines(), 1, "R1: unbuilt CudaTables must count as a decline");
+            }
+            {
+                let _req = RequiredGuard::set(Some(true));
+                let _loc = LocalDeclinesGuard::enter();
+                let pan = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    crate::gpu::declined("[ZK60-GPU] slot sumcheck", &err_msg);
+                }));
+                let msg = pan
+                    .err()
+                    .and_then(|p| {
+                        p.downcast_ref::<String>()
+                            .cloned()
+                            .or_else(|| p.downcast_ref::<&str>().map(|s| s.to_string()))
+                    })
+                    .unwrap_or_default();
+                assert!(
+                    msg.contains("HL_GPU_REQUIRED") && msg.contains("base_ok"),
+                    "R1: unbuilt CudaTables must fail closed under HL_GPU_REQUIRED=1, got: {msg:?}"
+                );
+            }
+            let ct1b = CudaTables::new(2, 4).expect("CudaTables::new");
+            let r1b = cuda_rounds_owned("", ct1b, 2, &[Fp2::ONE], &[true, true]);
+            assert!(
+                matches!(r1b, Err((Some(_), Some(ref m))) if m.contains("base_ok")),
+                "R1: cuda_rounds_owned with base_ok=None must return Err((Some(_), Some(msg)))"
+            );
+            // [CUDA-AUDIT N5] Unbuilt CudaTables (`base_ok == None`) MUST be refused even when
+            // all `base` flags are false, on BOTH `cuda_rounds_owned` and `cuda_rounds_owned_cached`!
+            let cached_ext = cuda_slot_pipes_get_or_compile(
+                b"n5-all-false-topo".to_vec(),
+                2,
+                2,
+                1,
+                || (F7_DUMMY_SLOT_KERNEL.to_string(), 1, vec![false, false]),
+            )
+            .expect("compile N5 dummy pipe")
+            .expect("pipe present");
+            let ct_n5a = CudaTables::new(2, 4).expect("CudaTables::new");
+            let rn5a = cuda_rounds_owned("", ct_n5a, 2, &[Fp2::ONE], &[false, false]);
+            assert!(
+                matches!(rn5a, Err((Some(_), Some(ref m))) if m.contains("base_ok")),
+                "N5 VIOLATION: cuda_rounds_owned must refuse base_ok=None even with all-false base"
+            );
+            let ct_n5b = CudaTables::new(2, 4).expect("CudaTables::new");
+            let rn5b = cuda_rounds_owned_cached(&cached_ext, "n5".into(), ct_n5b, 2, &[Fp2::ONE]);
+            assert!(
+                matches!(rn5b, Err((Some(_), Some(ref m))) if m.contains("base_ok")),
+                "N5 VIOLATION: cuda_rounds_owned_cached must refuse base_ok=None even with all-false base"
+            );
+            // [CUDA-AUDIT N3] Empty job list (`jobs.is_empty()`) must return `NothingPlanned`
+            // (valid host route, 0 declines under HL_GPU_REQUIRED=1), whereas a real decline
+            // (empty Plane backing slice) must return `Declined`!
+            {
+                use crate::gpu::DeviceTableOutcome;
+                let _req = RequiredGuard::set(Some(true));
+                let _loc = LocalDeclinesGuard::enter();
+                let mut ct_empty = CudaTables::new(2, 4).expect("CudaTables::new");
+                let out_empty = ct_empty
+                    .build_planned_outcome([&[], &[], &[], &[]], &[false, false], false, false, |_| {})
+                    .expect("empty build_planned_outcome");
+                assert_eq!(
+                    out_empty,
+                    DeviceTableOutcome::NothingPlanned,
+                    "N3 VIOLATION: empty jobs must return NothingPlanned (not Declined)"
+                );
+                assert_eq!(crate::gpu::declines(), 0);
+                // Real decline (Plane job referencing empty slice with slice OOB): returns Declined!
+                let mut ct_dec = CudaTables::new(2, 4).expect("CudaTables::new");
+                ct_dec.plan_plane(0, 0, 2, vec![(0, Fp2::ONE)], 0, 0, vec![], vec![], vec![], vec![]);
+                let out_dec = ct_dec
+                    .build_planned_outcome([&[], &[], &[], &[]], &[false, false], false, false, |_| {})
+                    .expect("declined build_planned_outcome");
+                assert_eq!(
+                    out_dec,
+                    DeviceTableOutcome::Declined,
+                    "N3 VIOLATION: invalid/unresolvable plane job must return Declined"
+                );
+            }
+            // Mismatched cf_len on cuda_rounds_owned_cached must return Err((Some(_), Some(_)))!
+            let mut ct2 = CudaTables::new(2, 4).expect("CudaTables::new");
+            ct2.base_ok = Some(true);
+            let r2 = cuda_rounds_owned_cached(&cached, "f7".into(), ct2, 2, &[]);
+            assert!(matches!(r2, Err((Some(_), Some(_)))), "F7: cuda_rounds_owned_cached must reject cf_len mismatch");
+            // Mismatched base.len() on cuda_rounds_owned must return Err((Some(_), Some(_)))!
+            let ct3 = CudaTables::new(2, 4).expect("CudaTables::new");
+            let r3 = cuda_rounds_owned("", ct3, 2, &[Fp2::ONE], &[true]);
+            assert!(matches!(r3, Err((Some(_), Some(_)))), "F7: cuda_rounds_owned must reject base.len() mismatch");
+        }
+        crate::private_block::stage5_cuda_parity_and_faults_for_test();
     }
 }

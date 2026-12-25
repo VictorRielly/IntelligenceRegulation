@@ -112,6 +112,26 @@ fn product(c: &Coef, factors: &[Ex], cf: &mut Vec<Fp2>) -> Ex {
 /// table is extension-valued (found 2026-10-31: a kernel typed for all rounds
 /// moved the golden digests; the base check on upload cannot see it because it
 /// runs before the first fold).
+/// [NEON-51 Stage 5] CUDA round kernels generated from the exact same `SlotIr`
+/// node graph (`node_pass`, `lin_plan`, `evaluated_degree`) as `msl_round_kernels`.
+/// Uses 32-lane warp shuffle SoA reduction (`__shfl_down_sync`) so partials are
+/// tiny (`ceil(nthreads / 32) * (D + 1)` elements) and NVRTC compiles each unique
+/// slot topology once per process.
+#[cfg(feature = "gpu-cuda")]
+pub(super) fn cuda_round_kernels(ir: &SlotIr) -> (String, String, Vec<Fp2>, Vec<bool>) {
+    let base: Vec<bool> = ir.tables.iter().map(|t| t.field() == FieldKind::Base).collect();
+    let plan = lin_plan(ir);
+    let (mut k0, cf0) = cuda_gen_kernel(ir, &base, "k_sc_round0", &plan);
+    let (k1, cf1) = cuda_gen_kernel(ir, &vec![false; base.len()], "k_sc_round", &plan);
+    assert_eq!(cf0.len(), cf1.len(), "both CUDA kernels read the same coefficient buffer");
+    if !plan.is_empty() {
+        let (km, cfm) = cuda_gen_mat_kernel(ir, &base, &plan);
+        assert!(cfm == cf0, "CUDA materialization kernel reads the same coefficient buffer");
+        k0.push_str(&km);
+    }
+    (k0, k1, cf0, base)
+}
+
 pub(super) fn msl_round_kernels(ir: &SlotIr) -> (String, String, Vec<Fp2>, Vec<bool>) {
     let base: Vec<bool> = ir.tables.iter().map(|t| t.field() == FieldKind::Base).collect();
     let plan = lin_plan(ir);
@@ -534,6 +554,127 @@ fn gen_mat_kernel(ir: &SlotIr, base: &[bool], plan: &[(usize, Mat)]) -> (String,
         s.push_str(&format!("    xtabs[({j}UL * a.cap + x) * 2UL] = m{j}.c0;\n    xtabs[({j}UL * a.cap + x) * 2UL + 1UL] = m{j}.c1;\n"));
     }
     s.push_str("}\n");
+    (s, cf)
+}
+
+#[cfg(feature = "gpu-cuda")]
+fn cuda_gen_mat_kernel(ir: &SlotIr, base: &[bool], plan: &[(usize, Mat)]) -> (String, Vec<Fp2>) {
+    let k = ir.tables.len();
+    let (body, _outs, mats, cf) = node_pass(ir, base, plan, false, true);
+    let mut s = String::new();
+    s.push_str("extern \"C\" __global__ void k_sc_mat(const ulong* __restrict__ tabs,\n");
+    s.push_str("                                    ulong* __restrict__ xtabs,\n");
+    s.push_str("                                    const ulong* __restrict__ cf,\n");
+    s.push_str("                                    ulong cap) {\n");
+    s.push_str("    ulong x = (ulong)blockIdx.x * (ulong)blockDim.x + (ulong)threadIdx.x;\n");
+    s.push_str("    if (x >= cap) { return; }\n");
+    for t in 0..k {
+        if base[t] {
+            s.push_str(&format!("    ulong v{t} = tabs[({t}ULL * cap + x) * 2ULL];\n"));
+        } else {
+            s.push_str(&format!("    fp2 v{t} = f2(tabs[({t}ULL * cap + x) * 2ULL], tabs[({t}ULL * cap + x) * 2ULL + 1ULL]);\n"));
+        }
+    }
+    s.push_str(&body);
+    for (j, m) in mats.iter().enumerate() {
+        s.push_str(&format!("    fp2 m{j} = {};\n", ext_of(m)));
+        s.push_str(&format!("    xtabs[({j}ULL * cap + x) * 2ULL] = m{j}.c0;\n    xtabs[({j}ULL * cap + x) * 2ULL + 1ULL] = m{j}.c1;\n"));
+    }
+    s.push_str("}\n");
+    (s, cf)
+}
+
+#[cfg(feature = "gpu-cuda")]
+fn cuda_gen_kernel(ir: &SlotIr, base: &[bool], name: &str, plan: &[(usize, Mat)]) -> (String, Vec<Fp2>) {
+    let base: Vec<bool> = base.to_vec();
+    let k = ir.tables.len();
+    let m = plan.len();
+    let (mut body, outs, mats, cf) = node_pass(ir, &base, plan, true, false);
+    body.push_str("            fp2 out = f2(0ULL, 0ULL);\n");
+    for p in &outs {
+        body.push_str(&format!("            out = f2_add(out, {});\n", ext_of(p)));
+    }
+    let mut s = String::new();
+    s.push_str(&format!(
+        "// slot {} ({}) at {}: {} tables ({} base), {} nodes, {} terms\n",
+        ir.slot,
+        ir.name,
+        ir.profile,
+        k,
+        base.iter().filter(|b| **b).count(),
+        ir.nodes.len(),
+        ir.terms.len()
+    ));
+    if name == "k_sc_round0" {
+        if let Some(de) = evaluated_degree(ir) {
+            s.push_str(&format!("#define SC_DE {de}u\n"));
+        }
+        if m > 0 {
+            s.push_str(&format!("#define SC_M {m}u\n"));
+        }
+    }
+    s.push_str("#ifndef SC_DE\n#define SC_DE SC_D\n#endif\n");
+    s.push_str(&format!("extern \"C\" __global__ void {name}(const ulong* __restrict__ tabs,\n"));
+    s.push_str(concat!(
+        "                                    ulong* __restrict__ part,\n",
+        "                                    const ulong* __restrict__ cf,\n",
+        "                                    ulong nhalf,\n",
+        "                                    ulong cap,\n",
+        "                                    uint eval_one,\n",
+        "                                    uint nthreads,\n",
+    ));
+    s.push_str("                                    const ulong* __restrict__ xtabs) {\n");
+    s.push_str(concat!(
+        "    (void)xtabs;\n",
+        "    uint tid = blockIdx.x * blockDim.x + threadIdx.x;\n",
+        "    uint np = (eval_one != 0u) ? (SC_DE + 1u) : SC_DE;\n",
+        "    uint n_sg = (nthreads + 31u) >> 5;\n",
+        "    uint grp = tid >> 5;\n",
+        "    if (grp >= n_sg * np) { return; }\n",
+        "    uint di = grp % np;\n",
+        "    uint sg = grp / np;\n",
+        "    uint lane = tid & 31u;\n",
+        "    uint gid = sg * 32u + lane;\n",
+        "    uint d = (eval_one != 0u || di == 0u) ? di : (di + 1u);\n",
+        "    ulong dd = (ulong)d;\n",
+        "    fp2 acc = f2(0ULL, 0ULL);\n",
+        "    if (gid < nthreads && (d != 1u || eval_one != 0u)) {\n",
+        "        for (ulong i = (ulong)gid; i < nhalf; i += (ulong)nthreads) {\n",
+    ));
+    for t in 0..k {
+        let f = if base[t] { ("ulong", "ln_base") } else { ("fp2", "ln_ext") };
+        s.push_str(&format!(
+            "            {} v{t} = {}(tabs, ({t}ULL * cap + i) * 2ULL, ({t}ULL * cap + i + nhalf) * 2ULL, d, dd);\n",
+            f.0, f.1
+        ));
+    }
+    for (j, me) in mats.iter().enumerate() {
+        let f = if me.base { ("ulong", "ln_base") } else { ("fp2", "ln_ext") };
+        s.push_str(&format!(
+            "            {} v{} = {}(xtabs, ({j}ULL * cap + i) * 2ULL, ({j}ULL * cap + i + nhalf) * 2ULL, d, dd);\n",
+            f.0,
+            k + j,
+            f.1
+        ));
+    }
+    s.push_str(&body);
+    s.push_str(concat!(
+        "            acc = f2_add(acc, out);\n",
+        "        }\n",
+        "    }\n",
+        "    for (int delta = 16; delta > 0; delta >>= 1) {\n",
+        "        ulong o0 = __shfl_down_sync(0xFFFFFFFFu, acc.c0, delta);\n",
+        "        ulong o1 = __shfl_down_sync(0xFFFFFFFFu, acc.c1, delta);\n",
+        "        acc.c0 = gl_add(acc.c0, o0);\n",
+        "        acc.c1 = gl_add(acc.c1, o1);\n",
+        "    }\n",
+        "    if (lane == 0u) {\n",
+        "        ulong o = ((ulong)d * (ulong)n_sg + (ulong)sg) * 2ULL;\n",
+        "        part[o] = acc.c0;\n",
+        "        part[o + 1ULL] = acc.c1;\n",
+        "    }\n",
+        "}\n",
+    ));
     (s, cf)
 }
 

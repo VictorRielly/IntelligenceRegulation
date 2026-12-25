@@ -164,6 +164,10 @@ pub use token_io::classify_cli::{classify_check_serve_command, classify_export_j
 mod token_io;
 mod wire;
 mod witness;
+#[cfg(test)]
+pub(crate) use witness::{matmul_dispatch_for_test, with_device_products};
+#[cfg(all(test, feature = "gpu-cuda"))]
+pub(crate) use range16_tests::stage5_cuda_parity_and_faults_for_test;
 // The production CLI bridge for a real multi-block run (prove / verify), over
 // `run::prove_run` and `run::verify_run_from_dir`. Only its two command entry
 // points are public; it adds no protocol code.
@@ -403,9 +407,9 @@ mod s33_tests;
 // [ZK60-METAL M3] also compiled under `gpu-metal`: the Apple GPU evaluates the
 // zero-checks from this IR (private_block/metal_slot.rs), and only when
 // HL_GPU=1. Default and CUDA builds still never compile it.
-#[cfg(any(test, feature = "gpu-metal"))]
+#[cfg(any(test, feature = "gpu-metal", feature = "gpu-cuda"))]
 mod slot_ir;
-#[cfg(feature = "gpu-metal")]
+#[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
 mod metal_slot;
 #[cfg(test)]
 mod slot_ir_tests;

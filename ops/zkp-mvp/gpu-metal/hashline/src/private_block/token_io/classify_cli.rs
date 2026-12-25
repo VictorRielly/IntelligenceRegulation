@@ -933,6 +933,7 @@ fn prove_with_input(
     shared: Option<SharedProve<'_>>,
     prepared: Option<PreparedProof>,
 ) -> Result<(), String> {
+    crate::gpu::require_live()?;
     if classify_host_fast_on() {
         return prove_with_public_fast(f, shared, prepared);
     }

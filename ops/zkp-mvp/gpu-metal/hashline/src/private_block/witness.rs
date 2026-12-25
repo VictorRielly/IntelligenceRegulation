@@ -790,6 +790,43 @@ pub(crate) fn device_products_made() -> usize {
     DEVICE_MADE.with(|c| c.get())
 }
 
+/// tests: invoke `witness.rs`'s real device-with-CPU-fallback dispatch (`on_device` -> `tiled16` -> `on_device_split` -> scalar).
+#[cfg(test)]
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn matmul_dispatch_for_test(
+    t: usize,
+    x: &[i64],
+    xs: usize,
+    w: &[i8],
+    inner: usize,
+    outer: usize,
+    os: usize,
+    out_len: usize,
+    in_out: bool,
+) -> Vec<i64> {
+    if let Some(out) = on_device(t, x, xs, w, inner, outer, os, out_len, in_out) {
+        return out;
+    }
+    if let Some(x16) = narrow16(x) {
+        return tiled16(t, &x16, xs, w, inner, outer, os, out_len, in_out);
+    }
+    if let Some(out) = on_device_split(t, x, xs, w, inner, outer, os, out_len, in_out) {
+        return out;
+    }
+    let mut out = vec![0i64; out_len];
+    for r in 0..t {
+        for j in 0..outer {
+            let mut sum = 0i64;
+            for i in 0..inner {
+                let wv = if in_out { w[i * outer + j] } else { w[j * inner + i] };
+                sum += x[r * xs + i] * i64::from(wv);
+            }
+            out[r * os + j] = sum;
+        }
+    }
+    out
+}
+
 /// [A16] tests: this thread's products are pinned by [`with_device_products`] (A16_OVERLAP
 /// then stays off: a product made on another thread would not see the switch or count)
 #[cfg(test)]

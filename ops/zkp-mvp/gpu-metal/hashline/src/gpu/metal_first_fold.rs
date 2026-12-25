@@ -52,6 +52,11 @@ static FIRST_FOLD_METAL_ROUNDS: AtomicU64 = AtomicU64::new(0);
 static FIRST_FOLD_METAL_FALLBACKS: AtomicU64 = AtomicU64::new(0);
 static FIRST_FOLD_METAL_NANOS: AtomicU64 = AtomicU64::new(0);
 
+static FIRST_FOLD_CUDA_CALLS: AtomicU64 = AtomicU64::new(0);
+static FIRST_FOLD_CUDA_ROUNDS: AtomicU64 = AtomicU64::new(0);
+static FIRST_FOLD_CUDA_FALLBACKS: AtomicU64 = AtomicU64::new(0);
+static FIRST_FOLD_CUDA_NANOS: AtomicU64 = AtomicU64::new(0);
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct FirstFoldMetalStats {
     pub calls: u64,
@@ -76,7 +81,31 @@ pub fn reset_first_fold_metal_stats() {
     FIRST_FOLD_METAL_NANOS.store(0, Ordering::Relaxed);
 }
 
-#[cfg(all(test, feature = "gpu-metal", not(feature = "gpu-cuda")))]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct FirstFoldCudaStats {
+    pub calls: u64,
+    pub rounds: u64,
+    pub fallbacks: u64,
+    pub nanos: u64,
+}
+
+pub fn first_fold_cuda_stats() -> FirstFoldCudaStats {
+    FirstFoldCudaStats {
+        calls: FIRST_FOLD_CUDA_CALLS.load(Ordering::Relaxed),
+        rounds: FIRST_FOLD_CUDA_ROUNDS.load(Ordering::Relaxed),
+        fallbacks: FIRST_FOLD_CUDA_FALLBACKS.load(Ordering::Relaxed),
+        nanos: FIRST_FOLD_CUDA_NANOS.load(Ordering::Relaxed),
+    }
+}
+
+pub fn reset_first_fold_cuda_stats() {
+    FIRST_FOLD_CUDA_CALLS.store(0, Ordering::Relaxed);
+    FIRST_FOLD_CUDA_ROUNDS.store(0, Ordering::Relaxed);
+    FIRST_FOLD_CUDA_FALLBACKS.store(0, Ordering::Relaxed);
+    FIRST_FOLD_CUDA_NANOS.store(0, Ordering::Relaxed);
+}
+
+#[cfg(all(test, any(feature = "gpu-metal", feature = "gpu-cuda")))]
 static FIRST_FOLD_STATS_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 /// Runtime selection for the first B6b row-fold bulk backend.
@@ -84,11 +113,23 @@ static FIRST_FOLD_STATS_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 pub enum FirstFoldBackendMode {
     Cpu,
     Metal,
+    Cuda,
 }
 
 /// Pure selector helper, mirroring `metal_wide::select_mode_from_parts`.
 pub fn select_first_fold_mode_from_parts(
     metal_compiled: bool,
+    gpu_enabled: bool,
+    gpu_required: bool,
+    override_val: Option<&str>,
+) -> Result<FirstFoldBackendMode, String> {
+    select_first_fold_mode_for_target(metal_compiled, false, gpu_enabled, gpu_required, override_val)
+}
+
+/// Target-aware selector supporting both Metal (`gpu-metal`) and CUDA (`gpu-cuda`).
+pub fn select_first_fold_mode_for_target(
+    metal_compiled: bool,
+    cuda_compiled: bool,
     gpu_enabled: bool,
     gpu_required: bool,
     override_val: Option<&str>,
@@ -116,15 +157,59 @@ pub fn select_first_fold_mode_from_parts(
                 }
                 return Ok(FirstFoldBackendMode::Metal);
             }
+            "cuda" => {
+                if !cuda_compiled {
+                    return Err(
+                        "HL_B6B_FIRST_FOLD=cuda requested, but binary was built without gpu-cuda"
+                            .to_string(),
+                    );
+                }
+                if !gpu_enabled {
+                    if gpu_required {
+                        return Err(
+                            "HL_B6B_FIRST_FOLD=cuda requested with HL_GPU_REQUIRED=1, but HL_GPU is not enabled"
+                                .to_string(),
+                        );
+                    }
+                    return Ok(FirstFoldBackendMode::Cpu);
+                }
+                return Ok(FirstFoldBackendMode::Cuda);
+            }
+            "gpu" => {
+                if !cuda_compiled && !metal_compiled {
+                    return Err(
+                        "HL_B6B_FIRST_FOLD=gpu requested, but binary was built without GPU support"
+                            .to_string(),
+                    );
+                }
+                if !gpu_enabled {
+                    if gpu_required {
+                        return Err(
+                            "HL_B6B_FIRST_FOLD=gpu requested with HL_GPU_REQUIRED=1, but HL_GPU is not enabled"
+                                .to_string(),
+                        );
+                    }
+                    return Ok(FirstFoldBackendMode::Cpu);
+                }
+                return Ok(if cuda_compiled {
+                    FirstFoldBackendMode::Cuda
+                } else {
+                    FirstFoldBackendMode::Metal
+                });
+            }
             other => {
                 return Err(format!(
-                    "HL_B6B_FIRST_FOLD={other:?} is invalid (expected auto, cpu, or metal)"
+                    "HL_B6B_FIRST_FOLD={other:?} is invalid (expected auto, cpu, metal, cuda, or gpu)"
                 ));
             }
         }
     }
-    if metal_compiled && gpu_enabled {
+    if cuda_compiled && gpu_enabled {
+        Ok(FirstFoldBackendMode::Cuda)
+    } else if metal_compiled && gpu_enabled {
         Ok(FirstFoldBackendMode::Metal)
+    } else if gpu_required && (cuda_compiled || metal_compiled) {
+        Err("HL_GPU_REQUIRED=1 with unset HL_B6B_FIRST_FOLD, but HL_GPU is not enabled".to_string())
     } else {
         Ok(FirstFoldBackendMode::Cpu)
     }
@@ -132,11 +217,25 @@ pub fn select_first_fold_mode_from_parts(
 
 impl FirstFoldBackendMode {
     pub fn from_env() -> Result<Self, String> {
+        let cuda_compiled = cfg!(feature = "gpu-cuda");
         let metal_compiled = cfg!(all(feature = "gpu-metal", not(feature = "gpu-cuda")));
-        let gpu_enabled = metal_compiled && crate::gpu::enabled();
+        let gpu_enabled = (cuda_compiled || metal_compiled) && crate::gpu::enabled();
         let gpu_required = crate::gpu::required();
         let ov = std::env::var("HL_B6B_FIRST_FOLD").ok();
-        select_first_fold_mode_from_parts(metal_compiled, gpu_enabled, gpu_required, ov.as_deref())
+        let mode = select_first_fold_mode_for_target(
+            metal_compiled,
+            cuda_compiled,
+            gpu_enabled,
+            gpu_required,
+            ov.as_deref(),
+        )?;
+        let explicit_cpu = ov
+            .as_deref()
+            .is_some_and(|v| v.trim().eq_ignore_ascii_case("cpu"));
+        if matches!(mode, FirstFoldBackendMode::Cpu) && gpu_required && !explicit_cpu {
+            crate::gpu::require_live()?;
+        }
+        Ok(mode)
     }
 }
 
@@ -165,6 +264,21 @@ impl MetalFirstFoldBackend {
     }
 }
 
+#[derive(Clone, Copy, Debug, Default)]
+pub struct CudaFirstFoldBackend {
+    pub fault: Option<FirstFoldFault>,
+}
+
+impl CudaFirstFoldBackend {
+    pub const fn new() -> Self {
+        Self { fault: None }
+    }
+
+    pub const fn with_fault(fault: FirstFoldFault) -> Self {
+        Self { fault: Some(fault) }
+    }
+}
+
 impl RowFoldBackend for FirstFoldBackendMode {
     fn begin<'a, 'b>(
         &self,
@@ -178,7 +292,28 @@ impl RowFoldBackend for FirstFoldBackendMode {
         match self {
             Self::Cpu => CpuRowFoldBackend.begin(batch, a_message, h_message),
             Self::Metal => MetalFirstFoldBackend::new().begin(batch, a_message, h_message),
+            Self::Cuda => CudaFirstFoldBackend::new().begin(batch, a_message, h_message),
         }
+    }
+}
+
+#[cfg(not(feature = "gpu-cuda"))]
+impl RowFoldBackend for CudaFirstFoldBackend {
+    fn begin<'a, 'b>(
+        &self,
+        batch: &'a Batch<'b>,
+        a_message: &'a [Fp],
+        h_message: &'a [Fp],
+    ) -> Result<Box<dyn RowFoldSession + 'a>, RowFoldBackendError>
+    where
+        'b: 'a,
+    {
+        let err = "cuda_first_fold unavailable: binary built without gpu-cuda feature";
+        if crate::gpu::required() {
+            return Err(RowFoldBackendError(err.to_string()));
+        }
+        FIRST_FOLD_CUDA_FALLBACKS.fetch_add(1, Ordering::Relaxed);
+        CpuRowFoldBackend.begin(batch, a_message, h_message)
     }
 }
 
@@ -202,31 +337,31 @@ impl RowFoldBackend for MetalFirstFoldBackend {
     }
 }
 
-#[cfg(any(test, all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
+#[cfg(any(test, feature = "gpu-metal", feature = "gpu-cuda"))]
 const DEFAULT_FIRST_FOLD_SLOTS: usize = 1;
-#[cfg(any(test, all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
+#[cfg(any(test, feature = "gpu-metal", feature = "gpu-cuda"))]
 const MAX_FIRST_FOLD_SLOTS: usize = 6;
 
-#[cfg(any(test, all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
+#[cfg(any(test, feature = "gpu-metal", feature = "gpu-cuda"))]
 fn parse_first_fold_slots(raw: Option<&str>) -> usize {
     raw.and_then(|s| s.trim().parse::<usize>().ok())
         .map(|n| n.clamp(1, MAX_FIRST_FOLD_SLOTS))
         .unwrap_or(DEFAULT_FIRST_FOLD_SLOTS)
 }
 
-#[cfg(any(test, all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
+#[cfg(any(test, feature = "gpu-metal", feature = "gpu-cuda"))]
 struct FoldSlotGate {
     limit: usize,
     in_flight: std::sync::Mutex<usize>,
     ready: std::sync::Condvar,
 }
 
-#[cfg(any(test, all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
+#[cfg(any(test, feature = "gpu-metal", feature = "gpu-cuda"))]
 struct FoldGpuPermit<'a> {
     gate: &'a FoldSlotGate,
 }
 
-#[cfg(any(test, all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
+#[cfg(any(test, feature = "gpu-metal", feature = "gpu-cuda"))]
 impl FoldSlotGate {
     fn new(limit: usize) -> Self {
         Self {
@@ -236,7 +371,7 @@ impl FoldSlotGate {
         }
     }
 
-    #[cfg(all(feature = "gpu-metal", not(feature = "gpu-cuda")))]
+    #[cfg(any(feature = "gpu-metal", feature = "gpu-cuda"))]
     fn global() -> &'static Self {
         static GATE: std::sync::OnceLock<FoldSlotGate> = std::sync::OnceLock::new();
         GATE.get_or_init(|| {
@@ -255,12 +390,231 @@ impl FoldSlotGate {
     }
 }
 
-#[cfg(any(test, all(feature = "gpu-metal", not(feature = "gpu-cuda"))))]
+#[cfg(any(test, feature = "gpu-metal", feature = "gpu-cuda"))]
 impl Drop for FoldGpuPermit<'_> {
     fn drop(&mut self) {
         let mut active = self.gate.in_flight.lock().unwrap_or_else(|e| e.into_inner());
         *active = active.saturating_sub(1);
         self.gate.ready.notify_one();
+    }
+}
+
+#[cfg(feature = "gpu-cuda")]
+mod cuda_impl {
+    use super::*;
+    use crate::field::Fp2;
+    use std::time::Instant;
+    use zk60_b6b_opening_dev::row_fold::cpu_resume_session;
+
+    enum CudaSessionMode<'a> {
+        Cuda(Box<crate::gpu::cuda::CudaFirstFoldState>),
+        Cpu(Box<dyn RowFoldSession + 'a>),
+        Empty,
+    }
+
+    struct HybridCudaFirstFoldSession<'a, 'b> {
+        batch: &'a Batch<'b>,
+        a_message: &'a [Fp],
+        h_message: &'a [Fp],
+        extent: usize,
+        rounds: usize,
+        round_idx: usize,
+        challenges: Vec<Fp2>,
+        fault: Option<FirstFoldFault>,
+        t0: Instant,
+        mode: CudaSessionMode<'a>,
+        // Must stay LAST: GPU buffers drop before releasing the concurrency slot.
+        _permit: Option<FoldGpuPermit<'static>>,
+    }
+
+    impl<'a, 'b> HybridCudaFirstFoldSession<'a, 'b>
+    where
+        'b: 'a,
+    {
+        fn fallback_or_err(
+            &mut self,
+            site: &str,
+            err: String,
+        ) -> Result<(), RowFoldBackendError> {
+            self.mode = CudaSessionMode::Empty;
+            self._permit = None;
+            if crate::gpu::required() {
+                return Err(RowFoldBackendError(format!(
+                    "cuda_first_fold ({site}) failed with HL_GPU_REQUIRED=1: {err}"
+                )));
+            }
+            FIRST_FOLD_CUDA_FALLBACKS.fetch_add(1, Ordering::Relaxed);
+            crate::gpu::declined("[NEON-51 Stage 4] cuda first fold", &err);
+            let cpu = cpu_resume_session(self.batch, self.a_message, self.h_message, &self.challenges)?;
+            self.mode = CudaSessionMode::Cpu(cpu);
+            Ok(())
+        }
+    }
+
+    impl<'a, 'b> RowFoldSession for HybridCudaFirstFoldSession<'a, 'b>
+    where
+        'b: 'a,
+    {
+        fn round(&mut self, prefix: &[Fp2]) -> Result<[Fp2; 3], RowFoldBackendError> {
+            if prefix.len() != self.round_idx || self.round_idx >= self.rounds {
+                return Err(RowFoldBackendError(format!(
+                    "cuda_first_fold: round prefix len {} out of order (expected {}, rounds {})",
+                    prefix.len(),
+                    self.round_idx,
+                    self.rounds
+                )));
+            }
+            let half = self.extent >> (self.round_idx + 1);
+            if let CudaSessionMode::Cuda(ref mut st) = self.mode {
+                let res = if self.fault == Some(FirstFoldFault::Round(self.round_idx)) {
+                    Err(format!("injected fault at round {}", self.round_idx))
+                } else {
+                    st.run_round(prefix, half)
+                };
+                match res {
+                    Ok(q) => {
+                        FIRST_FOLD_CUDA_ROUNDS.fetch_add(1, Ordering::Relaxed);
+                        return Ok(q);
+                    }
+                    Err(e) => self.fallback_or_err("round", e)?,
+                }
+            }
+            match &mut self.mode {
+                CudaSessionMode::Cpu(cpu) => cpu.round(prefix),
+                _ => Err(RowFoldBackendError("cuda_first_fold: invalid session state".into())),
+            }
+        }
+
+        fn fold_rows(&mut self, x: Fp2) -> Result<(), RowFoldBackendError> {
+            if self.round_idx >= self.rounds {
+                return Err(RowFoldBackendError(
+                    "cuda_first_fold: fold_rows called past final round".into(),
+                ));
+            }
+            let r = self.round_idx;
+            let half = self.extent >> (r + 1);
+            if let CudaSessionMode::Cuda(ref mut st) = self.mode {
+                if self.fault == Some(FirstFoldFault::Fold(r)) {
+                    self.fallback_or_err("fold_rows", format!("injected fault at fold {r}"))?;
+                } else {
+                    st.queue_fold(r, half, x);
+                    self.challenges.push(x);
+                    self.round_idx += 1;
+                    return Ok(());
+                }
+            }
+            match &mut self.mode {
+                CudaSessionMode::Cpu(cpu) => {
+                    cpu.fold_rows(x)?;
+                    self.challenges.push(x);
+                    self.round_idx += 1;
+                    Ok(())
+                }
+                _ => Err(RowFoldBackendError("cuda_first_fold: invalid session state".into())),
+            }
+        }
+
+        fn finish(mut self: Box<Self>) -> Result<Vec<Fp2>, RowFoldBackendError> {
+            if self.round_idx != self.rounds {
+                return Err(RowFoldBackendError(format!(
+                    "cuda_first_fold: finish called at round {} of {}",
+                    self.round_idx, self.rounds
+                )));
+            }
+            let prev = std::mem::replace(&mut self.mode, CudaSessionMode::Empty);
+            match prev {
+                CudaSessionMode::Cuda(st) => {
+                    let res = if self.fault == Some(FirstFoldFault::Finish) {
+                        drop(st);
+                        Err("injected fault at finish".to_string())
+                    } else {
+                        st.run_finish()
+                    };
+                    self._permit = None;
+                    match res {
+                        Ok(msg) => {
+                            FIRST_FOLD_CUDA_NANOS.fetch_add(
+                                self.t0.elapsed().as_nanos().min(u64::MAX as u128) as u64,
+                                Ordering::Relaxed,
+                            );
+                            Ok(msg)
+                        }
+                        Err(e) => {
+                            if crate::gpu::required() {
+                                return Err(RowFoldBackendError(format!(
+                                    "cuda_first_fold (finish) failed with HL_GPU_REQUIRED=1: {e}"
+                                )));
+                            }
+                            FIRST_FOLD_CUDA_FALLBACKS.fetch_add(1, Ordering::Relaxed);
+                            crate::gpu::declined("[NEON-51 Stage 4] cuda first fold", &e);
+                            let cpu = cpu_resume_session(
+                                self.batch,
+                                self.a_message,
+                                self.h_message,
+                                &self.challenges,
+                            )?;
+                            cpu.finish()
+                        }
+                    }
+                }
+                CudaSessionMode::Cpu(cpu) => {
+                    self._permit = None;
+                    cpu.finish()
+                }
+                CudaSessionMode::Empty => {
+                    Err(RowFoldBackendError("cuda_first_fold: session already finished".into()))
+                }
+            }
+        }
+    }
+
+    impl RowFoldBackend for CudaFirstFoldBackend {
+        fn begin<'a, 'b>(
+            &self,
+            batch: &'a Batch<'b>,
+            a_message: &'a [Fp],
+            h_message: &'a [Fp],
+        ) -> Result<Box<dyn RowFoldSession + 'a>, RowFoldBackendError>
+        where
+            'b: 'a,
+        {
+            let t0 = Instant::now();
+            let permit = FoldSlotGate::global().acquire();
+            let init = if self.fault == Some(FirstFoldFault::Begin) {
+                Err("injected fault at begin".to_string())
+            } else {
+                crate::gpu::cuda::CudaFirstFoldState::begin(batch, a_message, h_message)
+            };
+            match init {
+                Ok(st) => {
+                    FIRST_FOLD_CUDA_CALLS.fetch_add(1, Ordering::Relaxed);
+                    Ok(Box::new(HybridCudaFirstFoldSession {
+                        batch,
+                        a_message,
+                        h_message,
+                        extent: batch.extent(),
+                        rounds: batch.rounds(),
+                        round_idx: 0,
+                        challenges: Vec::with_capacity(batch.rounds()),
+                        fault: self.fault,
+                        t0,
+                        mode: CudaSessionMode::Cuda(Box::new(st)),
+                        _permit: Some(permit),
+                    }))
+                }
+                Err(dev_err) => {
+                    drop(permit);
+                    if crate::gpu::required() {
+                        return Err(RowFoldBackendError(format!(
+                            "cuda_first_fold (begin) failed with HL_GPU_REQUIRED=1: {dev_err}"
+                        )));
+                    }
+                    FIRST_FOLD_CUDA_FALLBACKS.fetch_add(1, Ordering::Relaxed);
+                    crate::gpu::declined("[NEON-51 Stage 4] cuda first fold", &dev_err);
+                    CpuRowFoldBackend.begin(batch, a_message, h_message)
+                }
+            }
+        }
     }
 }
 
@@ -1663,6 +2017,34 @@ mod tests {
         );
         assert!(select_first_fold_mode_from_parts(true, false, true, Some("metal")).is_err());
         assert!(select_first_fold_mode_from_parts(true, true, false, Some("bogus")).is_err());
+        // CUDA target selector cases:
+        assert_eq!(
+            select_first_fold_mode_for_target(false, true, true, false, None).unwrap(),
+            FirstFoldBackendMode::Cuda
+        );
+        assert_eq!(
+            select_first_fold_mode_for_target(false, true, true, false, Some("cuda")).unwrap(),
+            FirstFoldBackendMode::Cuda
+        );
+        assert_eq!(
+            select_first_fold_mode_for_target(false, true, true, false, Some("gpu")).unwrap(),
+            FirstFoldBackendMode::Cuda
+        );
+        assert_eq!(
+            select_first_fold_mode_for_target(false, true, false, false, None).unwrap(),
+            FirstFoldBackendMode::Cpu
+        );
+        assert_eq!(
+            select_first_fold_mode_for_target(false, true, false, false, Some("cuda")).unwrap(),
+            FirstFoldBackendMode::Cpu
+        );
+        assert!(select_first_fold_mode_for_target(false, true, false, true, None).is_err());
+        assert!(select_first_fold_mode_for_target(false, true, false, true, Some("cuda")).is_err());
+        assert!(select_first_fold_mode_for_target(false, false, true, false, Some("cuda")).is_err());
+        assert_eq!(
+            select_first_fold_mode_for_target(false, true, true, true, Some("cpu")).unwrap(),
+            FirstFoldBackendMode::Cpu
+        );
     }
 
     #[test]
